@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流體力學的本質｜跟著一團水</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
+main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
+b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
+nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
+h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
+.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
+input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
+details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
+@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
+</style>
+<main>
+<header><b>流體力學　／　跟著一團水</b><small>互動實驗 · 01 – 05</small></header>
+<h1>水往哪裡走？誰在推它？</h1>
+<nav aria-label="選擇實驗"></nav>
+<section>
+<h2 id="question"></h2>
+<canvas role="img" aria-describedby="idea"></canvas>
+<div class="row">
+<label><span id="variable"></span><output></output><input type="range"></label>
+<button id="demo">自動調整</button><button id="play">暫停</button>
+</div>
+</section>
+<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
+<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
+<footer><small id="ref"></small><button id="next"></button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'),c=canvas.getContext('2d')
+const scenes=[
+['水量','管子變窄，同一團水會怎樣？','出口面積占入口',25,100,50,'%',
+'看金色水段。它變薄，也變長，體積仍然一樣。虛線框固定在管上，每秒進、出的水量相等。',
+'把出口縮到一半。每秒要通過同樣多的水，出口平均流速就得加倍。',
+'Q = A₁V₁ = A₂V₂','固定流量 1 m³/s，入口面積 1 m²。每個設定都是一個穩定流況。水不可壓縮，矩形管寬度固定，金色水段代表 0.5 m³。自動調整時只比較各個穩定流況。','F09 · 控制體積與連續方程'],
+['能量','水加速的能量從哪裡來？','出口面積占入口',25,100,50,'%',
+'同一根水平管，前後的壓力差推動水加速。看兩支測壓管，出口越窄，下游水柱越低。',
+'先把出口開到 100%，再縮到 25%。看測壓管上方金色的速度水頭如何補上水柱的落差。',
+'p₁/ρg + V₁²/2g = p₂/ρg + V₂²/2g','沿水平中心流線，穩定、忽略損失、無泵。測壓管通大氣，藍色為壓力水頭，金色為額外標出的速度水頭，合計 1 m。若有摩擦，下游總水頭會降低。','F10–12 · 白努利方程'],
+['推力','速率沒變，為什麼還有力？','轉角',0,90,75,'°',
+'水向上轉彎，動量的變化指向左上方，導板就受到水往右下方的反作用力。兩支箭頭等長、反向。',
+'把轉角拉回 0°。水仍在流，卻不再需要導板幫它轉彎。',
+'F = ṁ |V₂ − V₁| = 2ṁV sin(θ/2)','俯視自由水柱沿光滑導板轉向。兩端均為大氣壓，忽略摩擦，速率 2 m/s，質量流率 10 kg/s。V₂ − V₁ 是向量差。','F14–17 · 動量方程'],
+['靜水壓','水沒動，為什麼還能推牆？','水深',1,4,3,' m',
+'底層的水要托住上方的水重。壓力向各方向作用，在直牆上就形成水平推力，越深越大。',
+'把水深從 2 m 加到 4 m。底部錶壓加倍，受壓面積也加倍，整面牆的合力變成四倍。',
+'p = ρgh　　 F = ½ρgbH²','開口水槽，牆外為大氣。h 是距水面的深度，H 是總水深，牆寬 b = 1 m。金色箭頭長度代表當地錶壓。自動調整比較不同靜止水位。','F01–08 · 靜水壓與合力'],
+['縮尺','河道縮小，水也要跑慢多少？','長度縮為 1 / ',1,16,4,'',
+'看兩列金點跑完各自的河段。模型的水速較慢，路程卻縮得更多，所以反而先到。',
+'把長度縮到 1/4。水速要縮到 1/2，通過時間也縮到 1/2，重力和慣性的相對影響才相同。',
+'Fr = V/√(gL)　　 Vₘ/Vₚ = tₘ/tₚ = √(Lₘ/Lₚ)','同一重力場、幾何相似、重力主導的明渠，特徵水深也按比例縮小。若黏性主導，改看雷諾數。圖中為側視示意。','F22–24 · 福祿相似律']]
+let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let w,h,fs,phase,area=50
+const range=$('input'),gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6'
+function select(i){
+ index=i; t=elapsed=0
+ const [name,q,key,min,max,value,unit,idea,tip,math,note,ref]=scenes[i]
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('#question').textContent=q; $('#variable').textContent=key
+ Object.assign(range,{min,max,step:i===3 ? .1 : 1,value:i<2?area:value})
+ $('#idea').textContent=idea;$('#try').textContent=tip;$('#math').textContent=math
+ $('#note').textContent=note+'　取水密度 1,000 kg/m³，g = 9.81 m/s²。'
+ $('#ref').textContent=ref;$('#next').textContent=i===4?'回到水量 ↺':'下一幕 · '+scenes[i+1][0]+' →'
+ auto=i===3&&playing; phase=Math.acos(1-2*(range.value-min)/(max-min))
+ update()
+}
+scenes.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
+$('#next').onclick=()=>select((index+1)%5)
+range.oninput=()=>{auto=false;update()}
+$('#demo').onclick=()=>{
+ const a=+range.min,b=+range.max
+ phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0
+ auto=!auto;if(auto)playing=true; update()
+}
+$('#play').onclick=()=>{playing=!playing;if(playing&&index===3)auto=true;update()}
+function update(){
+ if(index<2)area=+range.value
+ $('output').textContent=range.value+scenes[index][6]
+ $('#demo').textContent=auto?'固定數值':'自動調整'
+ $('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
+ $('#play').hidden=index===3&&!auto
+ draw()
+}
+function line(points,color,width=1,dash=[]){
+ c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])
+}
+function fill(points,color){
+ c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()
+}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function label(x,y,str,color=ink,size=fs){
+ c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y)
+}
+function arrow(x,y,X,Y,color){
+ const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45)
+ line([[x,y],[X,Y]],color,2.4)
+ fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)
+}
+function water(top,bottom){
+ let g=c.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#168fa7');g.addColorStop(1,'#104675');return g
+}
+function pipe(r,energy){
+ const y=h*(energy ? .655 : .46),d=h*(energy ? .117 : .22),L=w*.92,x0=w*.04
+ // Cumulative volume in an 8 m duct. Invert it so tracers sweep equal volumes per second.
+ const A=u=>1-(1-r)*(.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(u-.34)/.32))))
+ const P=(u,v)=>[x0+L*u,y+v*d*A(u)]
+ const V=[0],N=320
+ for(let j=1;j<=N;j++)V.push(V[j-1]+8*A((j-.5)/N)/N)
+ function pos(s){
+  let lo=0,hi=N
+  while(hi-lo>1){let m=(lo+hi)>>1;if(V[m]<s)lo=m;else hi=m}
+  return (lo+(s-V[lo])/(V[hi]-V[lo]))/N
+ }
+ const edge=v=>Array.from({length:101},(_,j)=>P(j/100,v))
+ fill([...edge(-1),...edge(1).reverse()],water(y-d,y+d))
+ for(let v=-.75;v<1;v+=.25)line(edge(v),'#bdefff30')
+ for(let j=0;j<7;j++)for(let s=(t+j*.127)%.37;s<V[N];s+=.37)dot(...P(pos(s),(j-3)*.25),1.8,'#cafbffac')
+ const end=(t+1.9)%(V[N]+.5)
+ const band=v=>Array.from({length:41},(_,j)=>P(pos(Math.min(V[N],Math.max(0,end-.5+j/80))),v))
+ fill([...band(-1),...band(1).reverse()],'#ffcb60c9')
+ for(let v of [-1,1])line(edge(v),ink,2)
+ if(!energy){
+  const a=P(.2,0)[0],b=P(.8,0)[0],z=d+14
+  line([[a,y-z],[b,y-z],[b,y+z],[a,y+z],[a,y-z]],blue,1.7,[5,5])
+  label(w/2,y-z-18,'固定的控制體積',blue)
+  label(w/2,h-22,'流入 1 m³/s   →   流出 1 m³/s',blue)
+ }else{
+  const H=h*.45
+  line([[w*.11,y-H],[w*.89,y-H]],gold,1,[5,4])
+  label(w*.5,y-H-19,'總水頭 1 m',gold)
+  for(let u of [.2,.8]){
+   const x=P(u,0)[0],k=1/(2*9.81*A(u)**2),top=y-H*(1-k)
+   c.fillStyle=blue;c.fillRect(x-5,top,10,y-top)
+   c.fillStyle=gold;c.fillRect(x-5,y-H,10,H*k)
+   for(let side of [-7,7])line([[x+side,y-H],[x+side,P(u,-1)[1]]],dim,1.5)
+   label(x,h-19,'壓力頭 '+(1-k).toFixed(2)+' m',blue)
+   label(x,h*.095,'速度頭 '+k.toFixed(2)+' m',gold)
+  }
+ }
+ for(let u of [.2,.8])label(P(u,0)[0],energy?h-45:h-52,(1/A(u)).toFixed(2)+' m/s')
+}
+function bend(deg){
+ const a=deg*Math.PI/180,R=Math.min(w*.22,h*.35),x=w*.41,y=h*.6,b=12
+ const point=(s,v=0)=>{
+  if(s<0)return [x+s,y+v]
+  const q=Math.min(a,s/R),l=Math.max(0,s-R*a)
+  return [x+(R+v)*Math.sin(q)+l*Math.cos(q),y-R+(R+v)*Math.cos(q)-l*Math.sin(q)]
+ }
+ const start=-x+w*.05,end=R*a+Math.min(w*.27,h*.19)
+ const path=v=>Array.from({length:181},(_,j)=>point(start+j*(end-start)/180,v))
+ fill([...path(-b),...path(b).reverse()],water(y-55,y+10))
+ line(path(-b),blue,2);line(path(b),dim,5)
+ for(let j=-1;j<=1;j++)for(let s=start+((t*95+30+j*8)%26);s<end;s+=26)dot(...point(s,j*6),2,ink)
+ arrow(w*.07,y-27,x-14,y-27,blue)
+ arrow(...point(end-28),...point(end+6),blue)
+ const [X,Y]=point(R*a/2,b),k=Math.min(w*.15,h*.18)
+ const dx=k*(1-Math.cos(a)),dy=k*Math.sin(a)
+ for(let sign of [-1,1])arrow(X,Y,X+sign*dx,Y+sign*dy,sign===1?gold:blue)
+ label(w*.23,h*.14,'板推水 ↖',blue)
+ label(w*.76,h*.83,'水推板 ↘',gold)
+ label(w*.23,h*.85,'反力 '+(40*Math.sin(a/2)).toFixed(1)+' N',gold)
+}
+function tank(H){
+ const x=w*.54,y=h*.8,d=h*.155*H
+ c.fillStyle=water(y-d,y);c.fillRect(.1*w,y-d,x-.1*w,d)
+ line([[.1*w,h*.12],[.1*w,y],[x,y],[x,h*.12]],dim,5)
+ line([[.1*w,y-d],[x,y-d]],blue,2)
+ label(w*.32,y-d-17,'水面  ·  0 kPa',blue)
+ for(let j=1;j<=8;j++)arrow(x+4,y-d+d*j/8,x+4+w*.36*j/8*H/4,y-d+d*j/8,gold)
+ line([[x+4,y-d],[x+4+w*.36*H/4,y]],gold,1,[4,4])
+ label(w*.75,h*.10,'牆寬 1 m',dim)
+ label(w*.26,h*.92,'底壓 '+(9.81*H).toFixed(1)+' kPa',blue)
+ label(w*.75,h*.92,'合力 '+(4.905*H*H).toFixed(1)+' kN',gold)
+}
+function model(n){
+ for(let i=0;i<2;i++){
+  const scale=i?1/n:1,L=w*.86*scale,y=h*(i ? .9 : .43),x=w*.07,d=46*scale,T=4*Math.sqrt(scale)
+  c.fillStyle=water(y-d,y);c.fillRect(x,y-d,L,d)
+  line([[x,y],[x+L,y]],dim,3);line([[x,y-d],[x+L,y-d]],blue,2)
+  for(let j=0;j<10;j++)dot(x+L*((t/T+j/10)%1),y-d*.5,1.5,ink)
+  dot(x+L*(t%T)/T,y-d*.5,5,gold)
+  label(w/2,y-76,(i?'模型':'原型')+'   '+(8*scale).toFixed(2)+' m   ·   '+(2*Math.sqrt(scale)).toFixed(2)+' m/s   ·   '+T.toFixed(2)+' 秒')
+ }
+}
+function draw(){
+ c.clearRect(0,0,w,h)
+ for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
+ const v=+range.value
+ if(index<2)pipe(v/100,index===1)
+ else if(index===2)bend(v)
+ else if(index===3)tank(v)
+ else model(v)
+}
+function size(){
+ w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(17,w/27))
+ const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.scale(s,s)
+}
+let last=0
+function frame(now){
+ const dt=Math.min(.06,(now-last)/1000);last=now
+ if(playing){
+  t+=dt;elapsed+=dt
+  if(auto){
+   const a=+range.min,b=+range.max
+   range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.72))/2
+   update()
+  }else draw()
+ }
+ requestAnimationFrame(frame)
+}
+size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+</script>
+</html>
