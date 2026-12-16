@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大地工程學的本質｜跟著一顆砂</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
+main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
+b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
+nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
+h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
+.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
+input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
+details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
+@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
+</style>
+<main>
+<header><b>大地工程學　／　跟著一顆砂</b><small>互動實驗 · 01 – 05</small></header>
+<h1>泡著水的顆粒，會沉多少、會不會滑？</h1>
+<nav aria-label="選擇實驗"></nav>
+<section>
+<h2 id="question"></h2>
+<canvas role="img" aria-describedby="idea"></canvas>
+<div class="row">
+<label><span id="variable"></span><output></output><input type="range"></label>
+<button id="demo">自動調整</button><button id="play">暫停</button>
+</div>
+</section>
+<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
+<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
+<footer><small id="ref"></small><button id="next"></button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
+const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a',sand='#c9a86a',gw=9.81
+let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+const Gs=2.65,e0=.7,ic=(Gs-1)/(1+e0)
+
+const S=[
+{name:'三相',q:'一塊土，其實是顆粒、水、空氣三樣',key:'含水量 w',min:0,max:26,value:15,step:.1,unit:' %',
+idea:'設土粒體積為 1，孔隙就是 e。加水只是把孔隙裡的空氣換成水，土粒和孔隙的大小都不變。',
+tip:'把含水量拉到 26% 左右。孔隙全部填滿，飽和度到 100%，這時的單位重就是飽和單位重。',
+math:'S e = G_s w　　 γ = (G_s + S e) γ_w / (1 + e)　　 γ_d = G_s γ_w / (1 + e)',
+note:'G_s = 2.65，孔隙比 e = 0.70 固定（加水不膨脹）。γ_w = 9.81 kN/m³。飽和時 w = e/G_s = 26.4%。',
+ref:'G01～G02 · 三相方塊圖與單位重',draw:phases},
+{name:'有效應力',q:'地下水位一升，土就變「輕」？',key:'地下水位深度',min:0,max:8,value:3,step:.1,unit:' m',
+idea:'總應力由顆粒骨架和孔隙水一起扛。水位以下的水壓把顆粒托起來，骨架實際承受的只剩有效應力。',
+tip:'把地下水位從 8 m 升到地表。總應力變大，底部的有效應力卻變小：強度和沉陷都只聽有效應力。',
+math:'σ = Σ γ_i h_i　　 u = γ_w h_w　　 σ′ = σ − u',
+note:'8 m 均質砂層：水位以上 γ = 17 kN/m³，水位以下 γ_sat = 19.5 kN/m³，γ_w = 9.81 kN/m³，靜水壓。',
+ref:'G06 · 有效應力剖面',draw:stress},
+{name:'流砂',q:'水往上衝，砂什麼時候浮起來？',key:'水力坡降 i',min:0,max:1.3,value:.5,step:.01,unit:'',
+idea:'水往上流時會推著顆粒走。坡降大到把土的浮重抵銷，顆粒之間不再互相壓住，砂就浮起來，這就是流砂。',
+tip:'把坡降拉過 0.97。有效應力歸零，砂開始翻滾。安全係數 FS = i_c / i 跌破 1。',
+math:'i_c = γ′/γ_w = (G_s − 1)/(1 + e)　　 σ′ = (γ′ − i γ_w) L',
+note:'G_s = 2.65，e = 0.70，砂柱長 L = 1 m，向上穩態滲流。左邊的水槽高出 h = iL。',
+ref:'G09、G20 · 向上滲流、流砂與開挖底面砂湧',draw:boil},
+{name:'壓密',q:'黏土要多久才沉完？',key:'加載後時間',min:0,max:20,value:3,step:.1,unit:' 年',
+idea:'黏土透水差，加載的瞬間全由水撐住。水從上下兩面慢慢排走，超額孔隙水壓降下去，地面才一點一點沉。',
+tip:'看中間那條曲線：離排水面最遠的中心最慢消散。排水路徑減半，時間只要四分之一。',
+math:'T_v = c_v t / H_dr²　　 U = 1 − Σ (2/M²) e^(−M² T_v)，M = π(2m+1)/2',
+note:'8 m 厚黏土層，上下皆為砂（雙面排水，H_dr = 4 m），c_v = 2 m²/年，最終沉陷 40 cm，初始超額孔隙水壓沿深度均勻。U = 50% 時 T_v = 0.197，U = 90% 時 T_v = 0.848。',
+ref:'G10～G12 · 壓密沉陷與時間',draw:consol},
+{name:'剪力',q:'加壓加到多大，土會剪壞？',key:'最大主應力 σ₁′',min:100,max:300,value:200,step:1,unit:' kPa',
+idea:'莫爾圓畫出土裡每一個面上的應力。圓越撐越大，碰到破壞線的那一刻就剪壞，破壞面就在切點那個方向。',
+tip:'把 σ₁′ 拉到 300 kPa。圓剛好碰到破壞線，破壞面和水平面夾 60°，也就是 45° + φ′/2。',
+math:'τ_f = c′ + σ′ tan φ′　　 sin φ_m = (σ₁′ − σ₃′)/(σ₁′ + σ₃′)',
+note:'正常壓密砂，c′ = 0，φ′ = 30°，圍壓 σ₃′ = 100 kPa 固定，σ₁′ 為垂直方向。圖中 FS = tan φ′ / tan φ_m 為強度的安全係數。',
+ref:'G15～G17 · 莫爾圓、Mohr-Coulomb 與三軸試驗',draw:mohr}]
+
+function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
+function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
+function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
+function axes(x0,y0,W,H,xr,yr,xl,yl){
+ line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
+ label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
+ return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
+}
+// 偽隨機但固定的顆粒位置
+const frac=x=>x-Math.floor(x),hash=(j,k)=>frac(Math.sin(j*12.9898+k*78.233)*43758.5453)
+const grains=Array.from({length:70},(_,j)=>[hash(j,1),hash(j,2),.7+hash(j,3)*.5])
+
+// ---------- 01 三相 ----------
+function phases(wp){
+ const wv=wp/100,Sr=Math.min(1,wv*Gs/e0),Vw=Sr*e0,Va=e0-Vw
+ const gam=(Gs+Sr*e0)*gw/(1+e0),gd=Gs*gw/(1+e0)
+ const x0=w*.36,bw=w*.15,top=h*.1,H=h*.8,k=H/(1+e0)
+ const ys=top+H-k,yw=ys-Vw*k
+ c.fillStyle=sand;c.fillRect(x0,ys,bw,k)
+ c.fillStyle=water(yw,ys);c.fillRect(x0,yw,bw,Vw*k)
+ c.fillStyle='#2b4f66';c.fillRect(x0,top,bw,Va*k)
+ c.strokeStyle=ink;c.lineWidth=1.4;c.strokeRect(x0,top,bw,H)
+ label(x0+bw/2,top+H-k/2,'土粒',ink);if(Vw*k>fs*1.4)label(x0+bw/2,yw+Vw*k/2,'水',ink);if(Va*k>fs*1.4)label(x0+bw/2,top+Va*k/2,'空氣',dim)
+ label(x0+bw+10,top+H-k/2,'V_s = 1',ink,fs,'left');label(x0+bw+10,yw+Vw*k/2,'V_w = Se = '+Vw.toFixed(2),blue,fs,'left')
+ if(Va>.02)label(x0+bw+10,top+Va*k/2,'V_a = '+Va.toFixed(2),dim,fs,'left')
+ label(x0-10,top+H-k/2,'W_s = '+(Gs*gw).toFixed(1)+' kN',ink,fs,'right');label(x0-10,yw+Vw*k/2,'W_w = '+(Vw*gw).toFixed(1)+' kN',blue,fs,'right')
+ label(x0-10,top+fs*.6,'e = 0.70',dim,fs,'right')
+ const bx=w*.74,by=h*.14,bs=Math.min(w*.2,h*.5)
+ c.fillStyle='#2b4f66';c.fillRect(bx,by,bs,bs);c.fillStyle=water(by,by+bs);c.fillRect(bx,by+bs*(1-Sr),bs,bs*Sr)
+ c.save();c.beginPath();c.rect(bx,by,bs,bs);c.clip()
+ for(const [u,v,r] of grains)dot(bx+u*bs,by+v*bs,r*bs*.075,sand)
+ c.restore();c.strokeStyle=ink;c.strokeRect(bx,by,bs,bs)
+ label(bx+bs/2,by+bs+fs*1.2,'飽和度 S = '+(Sr*100).toFixed(0)+'%',gold)
+ label(bx+bs/2,by+bs+fs*2.6,'γ = '+gam.toFixed(2)+'　γ_d = '+gd.toFixed(2),ink,fs*.9)
+}
+// ---------- 02 有效應力 ----------
+function stress(zw){
+ const D=8,g1=17,gs=19.5,sig=z=>z<=zw?g1*z:g1*zw+gs*(z-zw),u=z=>Math.max(0,z-zw)*gw,se=z=>sig(z)-u(z)
+ const cx=w*.06,cw=w*.18,top=h*.12,H=h*.76,Z=z=>top+H*z/D
+ c.fillStyle='#6b5a3e';c.fillRect(cx,top,cw,H)
+ c.fillStyle='#1c6f8ccc';c.fillRect(cx,Z(zw),cw,Z(D)-Z(zw))
+ c.save();c.beginPath();c.rect(cx,top,cw,H);c.clip();for(const [u2,v,r] of grains)dot(cx+u2*cw,top+v*H,r*3,'#c9a86a90');c.restore()
+ line([[cx-8,Z(zw)],[cx+cw+8,Z(zw)]],blue,2);fill([[cx+cw+12,Z(zw)-1],[cx+cw+22,Z(zw)-1],[cx+cw+17,Z(zw)+7]],blue)
+ label(cx+cw/2,top-fs*.7,'地表',dim,fs*.85)
+ const [X,Y]=axes(w*.42,top,w*.5,H,[0,170],[D,0],'應力 (kPa)','深度 (m)')
+ for(const z of [2,4,6,8])label(X(0)-6,Y(z),String(z),dim,fs*.8,'right')
+ const zs=Array.from({length:161},(_,j)=>j*D/160)
+ line(zs.map(z=>[X(sig(z)),Y(z)]),ink,2);line(zs.map(z=>[X(u(z)),Y(z)]),blue,2);line(zs.map(z=>[X(se(z)),Y(z)]),gold,2.4)
+ const Lx=X(170),Ly=Y(.4)
+ label(Lx,Ly,'8 m 深處 (kPa)',dim,fs*.85,'right')
+ label(Lx,Ly+fs*1.4,'總應力 σ = '+sig(D).toFixed(1),ink,fs,'right')
+ label(Lx,Ly+fs*2.8,'水壓 u = '+u(D).toFixed(1),blue,fs,'right')
+ label(Lx,Ly+fs*4.2,'有效應力 σ′ = '+se(D).toFixed(1),gold,fs,'right')
+}
+// ---------- 03 流砂 ----------
+function boil(i){
+ const fsv=i>0?ic/i:Infinity,boiling=i>=ic,L=1,se=Math.max(0,(ic-i)*gw*L)
+ const cx=w*.42,cw=w*.2,bot=h*.84,colH=h*.42,top=bot-colH,hp=colH*i
+ // 供水槽
+ const tx=w*.12,tw=w*.1,tl=top-hp
+ c.fillStyle=water(tl,bot);c.fillRect(tx,tl,tw,bot-tl+10);c.fillRect(tx,bot,cx-tx+cw,12)
+ line([[tx,tl-h*.0],[tx,bot+12],[cx+cw,bot+12],[cx+cw,top-h*.12]],dim,2);line([[tx+tw,tl-30],[tx+tw,bot]],dim,2);line([[cx,top-h*.12],[cx,bot]],dim,2)
+ c.fillStyle=water(top-h*.08,bot);c.fillRect(cx,top-h*.08,cw,colH+h*.08)
+ line([[tx,tl],[tx+tw,tl]],blue,2);line([[cx,top-h*.08],[cx+cw,top-h*.08]],blue,2)
+ if(i>0){line([[tx+tw+6,tl],[cx-6,tl]],gold,1,[4,4]);line([[cx-6,top-h*.08],[cx-30,top-h*.08]],gold,1,[4,4]);label(tx+tw+10,(tl+top-h*.08)/2,'h = iL',gold,fs*.9,'left')}
+ c.save();c.beginPath();c.rect(cx,top-h*.12,cw,colH+h*.12);c.clip()
+ for(const [u,v,r] of grains){const lift=boiling?(i-ic)*colH*.35*(.5+v)+Math.sin(t*4+u*20)*6:0,jig=boiling?Math.cos(t*5+v*17)*4:0
+  dot(cx+u*cw+jig,top+v*colH-lift,r*5,sand)}
+ for(let j=0;j<12;j++){const y=bot-((t*(20+i*90)+j*colH/12)%colH);dot(cx+cw*((j*.41)%1),y,1.6,'#cafbffc0')}
+ c.restore()
+ const x2=w*.7
+ label(x2,h*.22,'臨界坡降 i_c = '+ic.toFixed(2),dim,fs,'left')
+ label(x2,h*.38,'FS = i_c / i = '+(isFinite(fsv)?fsv.toFixed(2):'∞'),boiling?red:gold,fs*1.1,'left')
+ label(x2,h*.54,'底部 σ′ = '+se.toFixed(2)+' kPa',ink,fs,'left')
+ label(x2,h*.7,boiling?'有效應力歸零：流砂！':'顆粒還壓得住',boiling?red:blue,fs,'left')
+}
+// ---------- 04 壓密 ----------
+function consol(ty){
+ const Hdr=4,cv=2,Sf=40,Tv=cv*ty/(Hdr*Hdr)
+ const uz=Z=>{if(Tv<=0)return 1;let s=0;for(let m=0;m<80;m++){const M=Math.PI*(2*m+1)/2;s+=2/M*Math.sin(M*Z)*Math.exp(-M*M*Tv)};return Math.max(0,Math.min(1,s))}
+ let U=1;if(Tv<=0)U=0;else{for(let m=0;m<80;m++){const M=Math.PI*(2*m+1)/2;U-=2/(M*M)*Math.exp(-M*M*Tv)}}
+ U=Math.max(0,Math.min(1,U))
+ const cx=w*.06,cw=w*.3,top=h*.2,H=h*.62,drop=U*h*.08
+ c.fillStyle=sand;c.fillRect(cx,top-h*.06+drop,cw,h*.06);c.fillRect(cx,top+H,cw,h*.06)
+ for(let j=0;j<40;j++){const z=(j+.5)/40,uu=uz(z*2);c.fillStyle='rgba(96,232,221,'+(.12+.75*uu)+')';c.fillRect(cx,top+drop+(H-drop)*j/40,cw,(H-drop)/40+1)}
+ line([[cx,top+drop],[cx+cw,top+drop]],ink,1.5);line([[cx-6,top],[cx+cw+6,top]],dim,1,[4,4])
+ label(cx+cw/2,top+drop+(H-drop)/2,'黏土 8 m',ink);label(cx+cw/2,top-h*.03+drop,'砂',ink,fs*.85);label(cx+cw/2,top+H+h*.03,'砂',ink,fs*.85)
+ if(U<.98)for(let j=0;j<6;j++){const a=(t*.8+j/6)%1;dot(cx+cw*(.1+.16*j),top+drop+(H-drop)*(.5-.5*a),2,'#ffffffb0');dot(cx+cw*(.18+.16*j),top+drop+(H-drop)*(.5+.5*a),2,'#ffffffb0')}
+ label(cx+cw+10,top+drop/2,'沉陷 '+(Sf*U).toFixed(1)+' cm',gold,fs,'left')
+ const [X,Y]=axes(w*.5,h*.12,w*.42,h*.7,[0,1.05],[8,0],'超額孔隙水壓 u/u₀','深度 (m)')
+ for(const tv of [.05,.2,.5]){const zs=Array.from({length:81},(_,j)=>j/40);line(zs.map(Z=>[X(uz2(Z,tv)),Y(Z*4)]),'#ffffff28',1)}
+ const zs=Array.from({length:121},(_,j)=>j/60);line(zs.map(Z=>[X(uz(Z)),Y(Z*4)]),gold,2.4)
+ label(X(1.05),Y(8)-fs*2.6,'T_v = '+Tv.toFixed(3),ink,fs,'right');label(X(1.05),Y(8)-fs*1.2,'平均壓密度 U = '+(U*100).toFixed(0)+'%',gold,fs,'right')
+}
+function uz2(Z,Tv){let s=0;for(let m=0;m<60;m++){const M=Math.PI*(2*m+1)/2;s+=2/M*Math.sin(M*Z)*Math.exp(-M*M*Tv)};return Math.max(0,Math.min(1,s))}
+// ---------- 05 剪力 ----------
+function mohr(s1){
+ const s3=100,phi=30*Math.PI/180,cen=(s1+s3)/2,R=(s1-s3)/2,phim=Math.asin(R/cen),fail=s1>=299.5
+ const x0=w*.07,y0=h*.84,sc=Math.min(w*.6/330,h*.72/180),X=s=>x0+s*sc,Y=tau=>y0-tau*sc
+ line([[X(0),Y(0)],[X(330),Y(0)]],dim,1.2);line([[X(0),Y(0)],[X(0),Y(180)]],dim,1.2)
+ label(X(330),Y(0)-fs*.8,'σ′ (kPa)',dim,fs*.85,'right');label(X(0)+6,Y(180)-fs*.2,'τ (kPa)',dim,fs*.85,'left')
+ const ex=Math.min(330,180/Math.tan(phi));line([[X(0),Y(0)],[X(ex),Y(ex*Math.tan(phi))]],red,2);label(X(ex)-4,Y(ex*Math.tan(phi))+fs*1.1,'破壞線 φ′ = 30°',red,fs*.9,'right')
+ c.beginPath();c.arc(X(cen),Y(0),R*sc,Math.PI,2*Math.PI);c.strokeStyle=fail?red:gold;c.lineWidth=2.4;c.stroke()
+ dot(X(s3),Y(0),4,ink);dot(X(s1),Y(0),4,ink);label(X(s3),Y(0)+fs*1,'σ₃′',ink,fs*.9);label(X(s1),Y(0)+fs*1,'σ₁′',ink,fs*.9)
+ if(fail){const tx=cen-R*Math.sin(phi),ty=R*Math.cos(phi);dot(X(tx),Y(ty),6,red)}
+ // 試體
+ const bx=w*.8,by=h*.48,bs=Math.min(w*.11,h*.26)
+ c.fillStyle='#6b5a3e';c.fillRect(bx-bs/2,by-bs/2,bs,bs)
+ const a1=12+28*(s1-100)/200
+ arrow(bx,by-bs/2-a1-8,bx,by-bs/2-4,gold);arrow(bx,by+bs/2+a1+8,bx,by+bs/2+4,gold)
+ arrow(bx-bs/2-22,by,bx-bs/2-4,by,blue);arrow(bx+bs/2+22,by,bx+bs/2+4,by,blue)
+ if(fail){const dx=bs/2/Math.tan(60*Math.PI/180);line([[bx-dx,by+bs/2],[bx+dx,by-bs/2]],red,2.4);label(bx,by+bs/2+a1+fs*2.2,'破壞面與水平夾 60°',red,fs*.9)}
+ else label(bx,by+bs/2+a1+fs*2.2,'動員 φ_m = '+(phim*180/Math.PI).toFixed(1)+'°',gold,fs*.9)
+ label(bx,by-bs/2-a1-fs*1.6,'FS = '+(Math.tan(phi)/Math.tan(Math.max(phim,1e-6))).toFixed(2),fail?red:ink,fs)
+}
+
+const dec=s=>(String(s).split('.')[1]||'').length
+function select(i){
+ index=i;t=elapsed=0;auto=false;const s=S[i]
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('#question').textContent=s.q;$('#variable').textContent=s.key
+ Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
+ $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
+ $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
+ update()
+}
+S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
+$('#next').onclick=()=>select((index+1)%S.length)
+range.oninput=()=>{auto=false;update()}
+$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
+$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
+function update(){
+ const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
+ $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
+ draw()
+}
+function draw(){
+ c.clearRect(0,0,w,h)
+ for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
+ S[index].draw(+range.value)
+}
+function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
+let last=0
+function frame(now){
+ const dt=Math.min(.06,(now-last)/1000);last=now
+ if(playing){t+=dt;elapsed+=dt
+  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
+ requestAnimationFrame(frame)
+}
+size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+</script>
+</html>
