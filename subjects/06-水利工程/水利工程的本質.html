@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水利工程的本質｜跟著一道浪與一場洪水</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
+main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
+b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
+nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
+h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
+.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
+input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
+details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
+@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
+</style>
+<main>
+<header><b>水利工程　／　跟著一道浪與一場洪水</b><small>互動實驗 · 01 – 05</small></header>
+<h1>浪怎麼打上岸、洪水怎麼擋、值不值得擋？</h1>
+<nav aria-label="選擇實驗"></nav>
+<section>
+<h2 id="question"></h2>
+<canvas role="img" aria-describedby="idea"></canvas>
+<div class="row">
+<label><span id="variable"></span><output></output><input type="range"></label>
+<button id="demo">自動調整</button><button id="play">暫停</button>
+</div>
+</section>
+<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
+<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
+<footer><small id="ref"></small><button id="next"></button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
+const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a',sand='#c9a86a',g=9.81
+const frac=x=>x-Math.floor(x),hash=(j,k)=>frac(Math.sin(j*12.9898+k*78.233)*43758.5453)
+let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+
+const S=[
+{name:'深水波',q:'週期長一倍，浪會跑快幾倍？',key:'週期 T',min:4,max:16,value:8,step:.1,unit:' s',
+idea:'在深海，波長和週期的平方成正比，波速和週期成正比。長週期的湧浪跑得快，常比颱風本身先到岸邊。',
+tip:'把週期從 8 秒拉到 16 秒。波速加倍，波長變成四倍。',
+math:'L₀ = gT²/(2π) ≈ 1.56 T²　　 C₀ = L₀/T = gT/(2π) ≈ 1.56 T',
+note:'深水條件 h > L₀/2，海底不影響波浪。圖中水平方向 0～420 m 按比例，波高為示意。g = 9.81 m/s²。',
+ref:'海岸工程 · 波浪基本量（L₀、C₀ 為海岸計算的第一步）',draw:deep},
+{name:'淺化',q:'浪走進淺水，為什麼突然變高？',key:'水深 h',min:.5,max:60,value:10,step:.1,unit:' m',
+idea:'浪碰到海底就開始變慢，能量擠在更短的距離裡，波高跟著改變。到了太淺的地方，浪撐不住自己的高度就碎掉。',
+tip:'把水深從 60 m 慢慢降到 2 m。波高先略降、再快速升高，碰到虛線就碎波。',
+math:'ω² = g k tanh(kh)　　 K_s = √(C_g0 / C_g)　　 碎波約 H/h ≥ 0.78',
+note:'週期 T = 8 s，深水波高 H₀ = 1.5 m，正向入射（不計折射），不計摩擦。橫軸為對數刻度。分散關係以牛頓法求解。C_g = C·½(1 + 2kh/sinh 2kh)。',
+ref:'海岸工程 · 分散關係、淺化與碎波',draw:shoal},
+{name:'突堤',q:'蓋一道突堤，沙會怎麼跑？',key:'突堤長度',min:0,max:100,value:60,step:1,unit:' %',
+idea:'斜向入射的浪推著沙沿著海岸跑。突堤擋住沿岸漂沙：上游那側一直堆，下游那側沒有沙補，就被刷退。',
+tip:'看上游堆到突堤尖端後，沙開始繞過去。突堤越長，攔住的沙越多，下游侵蝕也越嚴重。',
+math:'突堤效應：上游淤積、下游侵蝕　　 沙繞過堤頭後漂沙恢復',
+note:'俯視示意，不是數值模擬。浪由左上方斜向入射，沿岸漂沙由左往右。突堤長度以最大長度的百分比表示。',
+ref:'海岸工程 · 漂沙、突堤效應與防護工法',draw:groin},
+{name:'合理化公式',q:'地面鋪上水泥，洪峰多出多少？',key:'逕流係數 C',min:.2,max:.95,value:.6,step:.01,unit:'',
+idea:'開發把草地換成屋頂和柏油，雨水來不及入滲就流走，逕流係數變大，洪峰跟著等比例變大。多出來的部分就要靠滯洪或出流管制擋下。',
+tip:'把 C 從 0.3 拉到 0.9。洪峰變成三倍，排水路也得跟著放大三倍。',
+math:'Q = C I A / 360（Q：m³/s，I：mm/hr，A：公頃）',
+note:'集水面積 A = 50 公頃，降雨強度 I = 80 mm/hr（延時取集流時間）。開發前以 C = 0.3 為基準比較。',
+ref:'排水工程 · 合理化公式、逕流分擔與出流管制',draw:rational},
+{name:'期望損失',q:'堤防加高到幾年一次，才划算？',key:'保護標準 T',min:2,max:200,value:25,step:1,unit:' 年',
+idea:'每年的期望損失是「損失 × 發生機率」的總和，也就是曲線下的面積。堤防擋掉超越機率大於 1/T 的洪水，剩下金色那一塊。',
+tip:'把保護標準從 2 年拉到 50 年。前面每加一點都省很多；越往後，多加的堤防只換到一條細細的面積。',
+math:'EAD = ∫ D(p) dp　　 年效益 = EAD（無堤） − EAD（有堤）',
+note:'損失－超越機率表（億元）：p = 0.5 → 0、0.2 → 2、0.1 → 5、0.05 → 8、0.02 → 12、0.01 → 15、0.005 → 18，點間線性內插。假設堤防在設計洪水以內完全不淹，忽略 p < 0.005 的尾端。',
+ref:'防洪工程 · 洪災期望年損失',draw:ead}]
+
+function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
+function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
+function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
+function axes(x0,y0,W,H,xr,yr,xl,yl){
+ line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
+ label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
+ return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
+}
+
+// ---------- 01 深水波 ----------
+function deep(T){
+ const L0=g*T*T/(2*Math.PI),C0=L0/T,x0=w*.04,W=w*.92,span=420,X=x=>x0+W*x/span,ym=h*.46,a=h*.08
+ const xs=Array.from({length:301},(_,j)=>j*span/300),eta=x=>a*Math.cos(2*Math.PI*(x/L0-t/T))
+ fill([...xs.map(x=>[X(x),ym-eta(x)]),[X(span),h*.86],[X(0),h*.86]],water(ym-a,h*.86))
+ line(xs.map(x=>[X(x),ym-eta(x)]),blue,2)
+ let xc=((t/T)%1)*L0;while(xc<span){dot(X(xc),ym-a,4,gold);xc+=L0}
+ const s0=((t/T)%1)*L0;if(s0+L0<=span){line([[X(s0),ym-a-h*.09],[X(s0+L0),ym-a-h*.09]],gold,1.4);line([[X(s0),ym-a-h*.11],[X(s0),ym-a-h*.07]],gold,1.4);line([[X(s0+L0),ym-a-h*.11],[X(s0+L0),ym-a-h*.07]],gold,1.4);label(X(s0+L0/2),ym-a-h*.09-fs*.8,'L₀ = '+L0.toFixed(1)+' m',gold)}
+ else label(X(span)-4,ym-a-h*.09,'L₀ = '+L0.toFixed(1)+' m（超出畫面）',gold,fs,'right')
+ for(const m of [0,100,200,300,400]){line([[X(m),h*.86],[X(m),h*.88]],dim,1);label(X(m),h*.86+fs*.9,m+' m',dim,fs*.8)}
+ label(w*.5,h*.72,'波速 C₀ = '+C0.toFixed(2)+' m/s　　深水條件 h > '+(L0/2).toFixed(0)+' m',ink)
+}
+// ---------- 02 淺化 ----------
+const T2=8,H0=1.5,om=2*Math.PI/T2,Cg0=g*T2/(4*Math.PI)
+function waveAt(hd){let k=om*om/g/Math.sqrt(Math.tanh(om*om*hd/g));for(let j=0;j<50;j++){const th=Math.tanh(k*hd),f=g*k*th-om*om,df=g*th+g*k*hd*(1-th*th);k-=f/df}
+ const C=om/k,n=.5*(1+2*k*hd/Math.sinh(2*k*hd)),Cg=n*C,Ks=Math.sqrt(Cg0/Cg);return {L:2*Math.PI/k,C,Ks,H:Ks*H0}}
+function shoal(hd){
+ const r=waveAt(hd),brk=r.H/hd>=.78
+ const lx=v=>Math.log10(v),[X,Y]=axes(w*.08,h*.12,w*.56,h*.68,[lx(60),lx(.5)],[0,3.2],'','波高 H (m)')
+ label(X(lx(15)),Y(0)+fs*2.2,'水深 h (m)　← 深　　淺 →',dim,fs*.85)
+ for(const m of [50,20,10,5,2,1]){label(X(lx(m)),Y(0)+fs*.9,String(m),dim,fs*.8)}
+ const hs=Array.from({length:200},(_,j)=>60*Math.pow(.5/60,j/199))
+ fill([...hs.map(v=>[X(lx(v)),Y(Math.min(3.2,.78*v))]),[X(lx(.5)),Y(3.2)],[X(lx(60)),Y(3.2)]],'#ff9b8a00')
+ line(hs.map(v=>[X(lx(v)),Y(Math.min(3.2,.78*v))]),red,1.4,[5,4]);label(X(lx(1.2)),Y(.78*1.2)+fs*1.1,'碎波線 H = 0.78h',red,fs*.85,'right')
+ const curve=[];for(const v of hs){const q=waveAt(v);if(q.H/v>=.78)break;curve.push([X(lx(v)),Y(q.H)])}
+ line(curve,blue,2.2);line([[X(lx(60)),Y(H0)],[X(lx(.5)),Y(H0)]],dim,1,[3,5]);label(X(lx(60))+6,Y(H0)-fs*.7,'H₀ = 1.5 m',dim,fs*.85,'left')
+ dot(X(lx(hd)),Y(Math.min(3.2,r.H)),7,brk?red:gold)
+ const tx=w*.7
+ label(tx,h*.2,'L = '+r.L.toFixed(1)+' m',ink,fs,'left');label(tx,h*.2+fs*1.5,'C = '+r.C.toFixed(2)+' m/s',ink,fs,'left')
+ label(tx,h*.2+fs*3,'K_s = '+r.Ks.toFixed(3),ink,fs,'left');label(tx,h*.2+fs*4.6,'H = '+r.H.toFixed(2)+' m',gold,fs*1.1,'left')
+ label(tx,h*.2+fs*6.3,brk?'已碎波':hd/r.L>=.5?'深水':hd/r.L<=.05?'淺水':'過渡水深',brk?red:dim,fs,'left')
+}
+// ---------- 03 突堤 ----------
+function groin(pct){
+ const shore=h*.66,gx=w*.5,gl=h*.42*pct/100,cyc=14,tc=t%cyc,grow=Math.min(1,tc/9)
+ const fillH=Math.min(gl,h*.42*.9*grow),spread=w*.38
+ c.fillStyle=water(0,shore);c.fillRect(0,0,w,shore);c.fillStyle=sand;c.fillRect(0,shore,w,h-shore)
+ // 浪峰：斜向入射
+ for(let j=-6;j<14;j++){const off=((t*30)%60)+j*60;line([[off-h*.6,0],[off+h*.15,shore*.92]],'#ffffff30',1.5)}
+ // 上游堆積、下游侵蝕
+ if(pct>0){fill([[gx-spread*fillH/(h*.42),shore],[gx,shore-fillH],[gx,shore]],sand)
+  fill([[gx,shore],[gx+spread*fillH/(h*.42),shore],[gx,shore+fillH*.55]],water(shore,shore+fillH))}
+ c.fillStyle='#8c9aa3';c.fillRect(gx-4,shore-gl,8,gl+6)
+ // 漂沙粒子
+ for(let j=0;j<22;j++){let u=(t*.06+j/22)%1,x=w*u,y=shore-6
+  if(pct>0&&x<gx){const d=gx-x,f=Math.max(0,fillH-d*(h*.42)/spread);y=shore-f-6}
+  if(pct>0&&x>=gx-6&&fillH<gl-2&&x<gx+6)continue
+  if(pct>0&&x>gx){const d=x-gx,e=Math.max(0,fillH*.55-d*(h*.42)/spread*.55);y=shore+e-6;if(fillH<gl-2&&u<.75)continue}
+  dot(x,y,2.2,'#7a5a2a')}
+ arrow(w*.06,shore+h*.12,w*.2,shore+h*.12,'#5a3a1a');label(w*.21,shore+h*.12,' 沿岸漂沙',ink,fs*.9,'left')
+ if(pct>0){label(gx-w*.13,shore-fillH*.35-fs*1.2,'上游堆積',gold);label(gx+w*.15,shore-fs*1.4,'下游侵蝕 ↓',red)}
+ label(w*.97,h*.08,'示意圖',dim,fs*.85,'right')
+ label(w*.03,h*.08,pct===0?'沒有突堤：漂沙順順通過':fillH>=gl-2?'堆到堤頭，沙開始繞過去':'突堤攔沙中',ink,fs,'left')
+}
+// ---------- 04 合理化公式 ----------
+function rational(C){
+ const I=80,A=50,Q=C*I*A/360,Q0=.3*I*A/360
+ const x0=w*.06,y0=h*.14,W=w*.46,H=h*.62
+ fill([[x0,y0+H*.2],[x0+W*.4,y0],[x0+W,y0+H*.1],[x0+W*.95,y0+H*.75],[x0+W*.55,y0+H],[x0+W*.1,y0+H*.85]],'#2d5a3c')
+ const n=Math.round(C*20);for(let j=0;j<n;j++){const u=hash(j,1),v=hash(j,2);c.fillStyle='#7f8a90';c.fillRect(x0+W*(.12+.7*u),y0+H*(.15+.65*v),W*.08,H*.07)}
+ for(let j=0;j<40;j++){const x=x0+W*((j*.271)%1),y=((t*160+j*41)%(y0+H))-10;line([[x,y],[x-2,y+7]],blue,1.3)}
+ const ox=x0+W*.55,oy=y0+H;arrow(ox,oy-6,ox+w*.05,oy+h*.08,blue)
+ const bx=w*.66,bh=h*.6,by=h*.16,bw=w*.08,sc=bh/11.5
+ c.fillStyle=dim;c.fillRect(bx,by+bh-Q0*sc,bw,Q0*sc);c.fillStyle=gold;c.fillRect(bx+bw*1.6,by+bh-Q*sc,bw,Q*sc)
+ line([[bx-6,by+bh],[bx+bw*2.9,by+bh]],dim,1.2)
+ label(bx+bw/2,by+bh-Q0*sc-fs*.8,Q0.toFixed(2),dim,fs*.9);label(bx+bw*2.1,by+bh-Q*sc-fs*.8,Q.toFixed(2),gold,fs*.9)
+ label(bx+bw/2,by+bh+fs*1,'開發前',ink,fs*.85);label(bx+bw*2.1,by+bh+fs*1,'現在',ink,fs*.85)
+ label(bx+bw*1.3,by-fs*.6,'洪峰 Q (m³/s)',dim,fs*.85)
+ label(x0,y0+H+fs*1.6,'灰塊＝不透水面　　多出 '+(Q-Q0).toFixed(2)+' m³/s 要靠滯洪擋下',Q>Q0?gold:dim,fs*.9,'left')
+}
+// ---------- 05 期望損失 ----------
+const PT=[[.5,0],[.2,2],[.1,5],[.05,8],[.02,12],[.01,15],[.005,18]]
+function Dp(p){if(p>=.5)return 0;if(p<=.005)return 18;for(let j=0;j<PT.length-1;j++){const [a,da]=PT[j],[b,db]=PT[j+1];if(p<=a&&p>=b)return da+(db-da)*(a-p)/(a-b)}return 0}
+function EADbelow(pT){let s=0;const n=4000;for(let j=0;j<n;j++){const p=.005+(pT-.005)*(j+.5)/n;s+=Dp(p)*(pT-.005)/n}return Math.max(0,s)}
+function ead(T){
+ const pT=Math.max(.005,1/T),full=EADbelow(.5),rest=EADbelow(pT),ben=full-rest
+ const [X,Y]=axes(w*.08,h*.12,w*.6,h*.68,[0,.5],[0,20],'','損失 (億元)')
+ label(X(.25),Y(0)+fs*2.2,'年超越機率 p',dim,fs*.85)
+ for(const p of [0,.1,.2,.3,.4,.5])label(X(p),Y(0)+fs*.9,p.toFixed(1),dim,fs*.8)
+ const ps=Array.from({length:301},(_,j)=>.005+j*(.495)/300)
+ fill([...ps.filter(p=>p>=pT).map(p=>[X(p),Y(Dp(p))]),[X(.5),Y(0)],[X(pT),Y(0)]],'#2b9fc055')
+ fill([...ps.filter(p=>p<=pT).map(p=>[X(p),Y(Dp(p))]),[X(pT),Y(Dp(pT))],[X(pT),Y(0)],[X(.005),Y(0)]],'#ffcb60c9')
+ line(ps.map(p=>[X(p),Y(Dp(p))]),ink,2);PT.forEach(([p,d])=>dot(X(p),Y(d),3.5,ink))
+ line([[X(pT),Y(0)],[X(pT),Y(20)]],gold,1.2,[4,4]);label(X(pT)+6,Y(15.5),'1/T = '+pT.toFixed(3),gold,fs*.9,'left')
+ const tx=w*.74
+ label(tx,h*.18,'無堤 EAD',dim,fs*.9,'left');label(tx,h*.18+fs*1.4,full.toFixed(3)+' 億/年',ink,fs,'left')
+ label(tx,h*.42,'剩餘 EAD（金）',gold,fs*.9,'left');label(tx,h*.42+fs*1.4,rest.toFixed(3)+' 億/年',gold,fs,'left')
+ label(tx,h*.66,'年效益（藍）',blue,fs*.9,'left');label(tx,h*.66+fs*1.4,ben.toFixed(3)+' 億/年',blue,fs,'left')
+}
+
+const dec=s=>(String(s).split('.')[1]||'').length
+function select(i){
+ index=i;t=elapsed=0;auto=false;const s=S[i]
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('#question').textContent=s.q;$('#variable').textContent=s.key
+ Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
+ $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
+ $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
+ update()
+}
+S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
+$('#next').onclick=()=>select((index+1)%S.length)
+range.oninput=()=>{auto=false;update()}
+$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
+$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
+function update(){
+ const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
+ $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
+ draw()
+}
+function draw(){
+ c.clearRect(0,0,w,h)
+ for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
+ S[index].draw(+range.value)
+}
+function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
+let last=0
+function frame(now){
+ const dt=Math.min(.06,(now-last)/1000);last=now
+ if(playing){t+=dt;elapsed+=dt
+  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
+ requestAnimationFrame(frame)
+}
+size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+</script>
+</html>
