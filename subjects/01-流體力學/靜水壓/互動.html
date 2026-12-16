@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>水深加倍，推力呢？｜靜水壓實驗</title>
+<title>水沒動，為什麼能推牆？｜靜水壓實驗</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f6f4eb;color:#102f32;margin:0;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
@@ -30,90 +30,207 @@ p{margin:10px 0 0}
 details{padding:18px 0}summary{cursor:pointer;font-weight:600}
 @media(max-width:850px){
 main{max-width:650px;margin:14px auto}section{display:block}figure{width:100%}aside{padding:16px}h1{margin:16px 0}text{font-size:25px}figcaption{font-size:12px;gap:10px;padding:8px 3%}hr{margin:14px 0 8px}strong,output{font-size:22px}header{font-size:14px}small{font-size:10px}}
+
+body{background:#f5f4ed;color:#102f32}
+header{color:#285751}
+h1{font-family:"Songti TC","Noto Serif TC",serif;font-weight:750;margin:22px 0;letter-spacing:.02em;text-wrap:balance}
+#steps{justify-content:start;gap:24px;margin-bottom:15px}
+#steps button{flex:none;border:0;border-radius:0;background:none;color:#506762;padding:0 2px;border-bottom:3px solid transparent}
+#steps button[aria-pressed=true],#steps button:hover{color:#006c63;border-color:#008474}
+#steps span{font:600 13px monospace;margin-right:7px}
+section{box-shadow:0 14px 34px #123d3810}
+figure{background:#082e3e}
+figcaption{justify-content:center;gap:16px;background:#062936;color:#e2f6f6}
+aside{padding:26px 3%;justify-content:center}
+h2{margin:0;font-size:23px;letter-spacing:.02em;line-height:1.4}
+#story{margin:10px 0 18px;color:#334e50;line-height:1.8}
+#why{border-left:3px solid #ca8334;border-radius:0 8px 8px 0}
+#next{background:#075950;color:white;margin-top:18px;flex:none;border:none}
+#next:hover{background:#003c3a}
+[hidden]{display:none!important}
+#scene text{paint-order:stroke;stroke:#062a3c99;stroke-width:4px;stroke-linejoin:round}
+#scene .dark{fill:#123941;stroke:none}
+@media(max-width:850px){
+ #steps{gap:0;justify-content:space-between;margin-bottom:8px}
+ #steps button{font-size:14px}#steps span{font-size:11px;margin-right:3px}
+ aside{padding:16px}h2{font-size:20px}#story{margin:6px 0 10px;line-height:1.6}
+ #next{margin-top:12px}h1{margin:16px 0 4px}
+ figcaption{gap:6px;font-size:12px}
+}
+@media(max-width:370px){#steps span,header small{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .glint{animation:glimmer 5s ease-in-out infinite alternate}
+ @keyframes glimmer{to{opacity:.4;transform:translateX(6px)}}
+}
 </style>
 <main>
 <header><span>◒　流體力學　／　靜水壓</span><small>01　 HYDROSTATICS</small></header>
-<h1>水深加倍，推力變幾倍？</h1>
+<h1></h1>
+<nav id="steps" aria-label="實驗步驟">
+<button><span>01</span>水裡的壓力</button>
+<button><span>02</span>閘門的兩側</button>
+<button><span>03</span>整面牆的力</button>
+</nav>
 <section>
 <figure>
-<svg viewBox="0 0 660 460" role="img" aria-label="水庫側剖面，牆右側三角形表示錶壓分布。可上下拖動水面。">
+<svg viewBox="0 0 660 460" role="img" aria-label="靜水壓互動實驗">
 <defs>
 <linearGradient id="sky" x2="0" y2="1">
-<stop stop-color="#80c6c2"/><stop offset=".5" stop-color="#ffe4b6"/></linearGradient>
-<linearGradient id="sea" x2=".18" y2="1">
-<stop stop-color="#16b4b6"/><stop offset=".6" stop-color="#00647c"/><stop offset="1" stop-color="#003453"/></linearGradient>
+<stop stop-color="#76b8cc"/><stop offset=".26" stop-color="#ffdcaa"/><stop offset=".56" stop-color="#ffb381"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fff9ce"/><stop offset="1" stop-color="#ffedbc" stop-opacity="0"/></radialGradient>
+<linearGradient id="sea" x2=".12" y2="1">
+<stop stop-color="#1cbab6"/><stop offset=".33" stop-color="#007e96"/><stop offset="1" stop-color="#042941"/></linearGradient>
+<linearGradient id="steel"><stop stop-color="#fff3d3"/><stop offset=".22" stop-color="#bbcbc5"/><stop offset=".75" stop-color="#779494"/><stop offset="1" stop-color="#42646a"/></linearGradient>
 <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#bfe3d3" opacity=".18" fill="none"/></pattern>
-<pattern id="wall" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#768f86" stroke-width="2"/></pattern>
-<clipPath id="lake"><rect id="water" width="314" height="400"/></clipPath>
+<clipPath id="left"><rect width="314" height="460"/></clipPath>
+<clipPath id="right"><rect x="340" width="320" height="460"/></clipPath>
+<clipPath id="basin"><rect width="660" height="400"/></clipPath>
+<g id="land">
+<rect width="660" height="400" fill="url(#sky)"/>
+<circle cx="208" cy="68" r="148" fill="url(#halo)"/><circle cx="208" cy="68" r="34" fill="#fff9d4"/>
+<path fill="#91acaa" d="M0 81L79 52 130 85 167 99 218 90 241 105 379 48 482 100 592 38 660 99V400H0Z"/>
+<path fill="#ffe3b4" d="M305 79L379 48 432 75 399 67 389 71 376 59 363 71 361 64Z"/>
+<path fill="#58888b" d="M0 37L60 70 85 75 151 115 199 126 288 109 387 134 468 74 498 81 533 60 660 107V400H0Z"/>
+<path d="M242 41q7 -3 12 4q4 -8 12 -8M272 54q5 -3 9 2q3 -6 8 -5M291 28q5 -2 8 2q3 -6 8 -5" fill="none" stroke="#275664" stroke-width="2"/>
+<g id="forest"/>
+</g>
+<path id="fish" d="M0 0Q12 -10 26 -2L34 -7 32 0 34 7 26 2Q12 10 0 0" fill="#042f45"/>
+<g id="gate">
+<rect x="314" y="39" width="26" height="361" fill="url(#steel)"/>
+<rect x="307" y="32" width="40" height="12" rx="3" fill="#244a51"/>
+<path d="M320 55V400M333 55V400" stroke="#294f54" stroke-width="2" stroke-dasharray="4 16"/>
+</g>
 </defs>
-<rect width="660" height="400" fill="url(#grid)"/>
-<rect width="314" height="400" fill="url(#sky)"/>
-<circle cx="207" cy="73" r="40" fill="#fff3c6"/>
-<path fill="#7ca9a0" d="M0 134L85 80 141 121 189 108 222 128 314 63V400H0Z"/>
-<path fill="#497f77" d="M0 55L34 74 68 110 101 119 176 173 235 140 261 128 314 118V400H0Z"/>
-<path fill="#23565b" d="M0 106L65 151 100 161 186 224 314 148V400H0Z"/>
-<g id="forest"></g>
-<g clip-path="url(#lake)">
-<rect id="blue" width="314" height="400" fill="url(#sea)"/>
-<g id="rays"></g><g id="dust"></g>
-</g>
-<rect x="314" y="45" width="26" height="355" fill="#dfe0cb"/>
-<rect x="314" y="45" width="26" height="355" fill="url(#wall)"/>
-<path d="M0 400H660" stroke="#92afa9" stroke-width="2"/>
-<text x="390" y="31" text-anchor="middle">直牆</text>
-<text x="540" y="55" text-anchor="middle" style="fill:#ffcf83">錶壓分布</text>
-<g id="surface">
-<path d="M0 0H314" stroke="#c2ffed" stroke-width="4"/>
-<rect x="117" y="-16" width="80" height="32" rx="16" fill="#fffdf0"/>
-<path d="M141 -4H173M141 4H173" stroke="#075950" stroke-width="3"/>
-</g>
-<path id="depth" stroke="white" fill="none" stroke-width="2"/>
-<text id="height" x="50"></text>
-<g id="plot"></g>
-<text x="158" y="439" text-anchor="middle">水庫剖面</text>
-<text x="500" y="439" text-anchor="middle" id="base"></text>
+<g id="scene"></g>
 </svg>
 <figcaption><span>↕ 拖動水面</span><span id="legend" style="color:#ffd08b">→ 箭頭越長，當地水壓越大</span></figcaption>
 </figure>
 <aside>
-<div class="line"><label for="level">水深 H</label><output for="level"></output></div>
+<h2></h2><p id="story"></p><div class="line"><label for="level">水深 H</label><output for="level"></output></div>
 <input id="level" type="range" min="1" max="4" step=".1" value="2">
-<nav aria-label="比較水深"><button>2 m 基準</button><button>4 m 加倍</button></nav>
-<hr>
+<nav id="preset" aria-label="比較水深"><button>2 m 基準</button><button>4 m 加倍</button></nav>
+<div id="numbers"><hr>
 <div class="line">底部錶壓 <strong id="pressure"></strong></div>
 <div class="line">整面牆合力 <strong id="force"></strong></div>
-<em>牆寬固定 1 m，合力水平向右。</em>
+<em>牆寬固定 1 m，合力水平向右。</em></div>
 <p id="why" aria-live="polite"></p>
-</aside>
+<button id="next"></button></aside>
 </section>
-<details><summary>為什麼看三角形面積？</summary>
+<details id="more"><summary></summary><div></div></details>
+<details id="formula"><summary>為什麼看三角形面積？</summary>
 <p>水面錶壓為零，往下每深 1 m，錶壓就增加 9.81 kPa。取一條水平窄帶，它受到的推力等於當地錶壓乘上窄帶面積。</p>
-<p>把所有窄帶的推力加起來，就得到壓力三角形面積乘牆寬。三角形的平均壓力是底壓的一半。</p>
+<p>把所有窄帶的推力加起來，就得到壓力三角形面積乘牆寬。牆面上的平均錶壓是底壓的一半。</p>
 <p>底壓 p = ρgH　　合力 F = ½ × p × H × b = ½ρgbH²</p>
 <p>假設淡水靜止，水面和牆外都通大氣。水密度 ρ = 1,000 kg/m³，重力加速度 g = 9.81 m/s²，牆寬 b = 1 m。圖中只比較各水位靜止後的結果。</p>
 </details>
 </main>
 <script>
 const $=s=>document.querySelector(s), level=$('#level'), svg=$('svg')
-const buttons=document.querySelectorAll('button')
+const buttons=document.querySelectorAll('#preset button')
 let seed=521
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
 function repeat(n,fn){return Array.from({length:n},(_,i)=>fn(i)).join('')}
-$('#forest').innerHTML=repeat(80,i=>{
- const x=i*4,h=9+random()*34,y=x<186?114+x*.64:232-(x-186)*.59
- return '<path fill="#23565b" d="M'+x+' '+y+'l6 -'+h+' 6 '+h+'Z"/>'
-})
-$('#dust').innerHTML=repeat(110,()=>'<circle fill="white" opacity=".25" cx="'+random()*314+'" cy="'+random()*400+'" r="'+random()*2+'"/>')
-$('#rays').innerHTML=repeat(12,()=>'<path fill="white" opacity=".045" d="M'+random()*480+' 0h'+random()*38+'l-240 400Z"/>')
+
+// Fixed scenery keeps the ridges and underwater light aligned as water levels change.
+$('#forest').innerHTML=['#326d72','#174c59'].map((color,k)=>{
+ const ridge=x=>83+64*k+Math.sin(x/84)*33+Math.sin(x/27)*6+Math.min(x,660-x)*.31
+ return '<g fill="'+color+'"><path d="M0 400'+repeat(67,i=>'L'+i*10+' '+ridge(i*10))+'V400Z"/>'+
+ repeat(220,i=>{
+  const x=i*3,h=9+random()*(19+15*k)
+  return '<path transform="translate('+x+' '+(ridge(x)+3)+') scale('+h/40+')" d="M0 -40L5 -22H3L8 -12H5L11 0H-11L-5 -12H-8L-3 -22H-5Z"/>'
+ })+'</g>'
+}).join('')
+const dust=repeat(180,()=>'<circle fill="white" opacity=".26" cx="'+random()*660+'" cy="'+random()*330+'" r="'+random()*1.6+'"/>')
+const rays=repeat(36,()=>'<path fill="white" opacity=".046" d="M'+random()*850+' 0h'+random()*35+'l-240 380Z"/>')
+const glints=repeat(65,()=>'<path stroke="#ecfff4" opacity=".45" d="M'+random()*660+' '+random()*14+'h'+random()*30+'"/>')
+function lake(y,clip='basin'){
+ return `<g clip-path="url(#basin)"><g clip-path="url(#${clip})"><g transform="translate(0 ${y})">
+ <rect width="660" height="${400-y}" fill="url(#sea)"/>${rays+dust}
+ <g class="glint">${glints}</g><path d="M0 0H660" stroke="#c8fff4" stroke-width="4"/>
+ </g></g></g>`
+}
+function handle(x,y){
+ return `<g transform="translate(${x} ${y})"><rect x="-38" y="-16" width="76" height="32" rx="16" fill="#fffdf0"/>
+ <path d="M-14 -4H14M-14 4H14" stroke="#075950" stroke-width="3"/></g>`
+}
+function label(x,y,str,cls=''){
+ return `<text class="${cls}" x="${x}" y="${y}" text-anchor="middle">${str}</text>`
+}
+function arrow(x,y,len,angle=0,color='#ffcf73'){
+ if(!len)return ''
+ const head=Math.min(len*.55,13)
+ return `<g transform="translate(${x} ${y}) rotate(${angle})" fill="${color}">
+ <rect width="${len-head+1}" y="-3" height="6" rx="2"/>
+ <path d="M${len} 0l-${head} -8v16Z"/></g>`
+}
+const views=[
+ ['水沒動，為什麼還能推牆？','把手掌直立，伸進水裡。','整池水靜止時，水分子仍在運動，和手掌接觸時會傳遞動量。無數次微小的推擠，合起來就是水對手掌的力。把垂直於掌面的推力除以受力面積，得到的就是平均壓力。',
+ '探頭上方的水深','為什麼重力向下，水卻能往旁邊推？',
+ '想像一小柱靜止的水。底面受到向上的力，要平衡頂面向下的力和整柱水的重量。所以往下越深，壓力越高。|用手往下壓一袋裝滿水、封好口的軟袋，側面也會鼓起來。手只往下壓，袋裡的水卻會向各面施力。水的重量也能讓下方的壓力升高。|在靜水中，同一點各方向的壓力相同。力的方向則由接觸面決定。靜水不能維持沿著表面拉扯的剪力，所以它垂直推著接觸面。底板受力向下，側牆受力就朝旁邊。|圓形是同一點的放大示意。箭頭表示各方向的錶壓，已扣除大氣壓。'],
+ ['閘門會被往哪邊推？','試著把右邊的水放掉。','左邊的水向右推，右邊的水向左推。水總是垂直推著接觸面，所以直立的閘門受到水平推力。比較同一排的箭頭，看看哪邊推得更用力。',
+ '右側水深','閘門沒動，代表水的推力抵消了嗎？',
+ '不一定。兩邊等水位時，每一小塊門板兩側都受到一樣大的壓力，方向相反。|水位不同時，水對閘門有水平淨推力。固定閘門的支座也會施力，讓閘門保持靜止。這裡兩側都是淡水，水面都通大氣。'],
+ ['水深加倍，推力變幾倍？','把牆切成一條條窄帶。','越靠近底部，水壓越大。把每條窄帶受到的力加起來，就得到整面牆的推力。看看右邊的三角形怎麼變。','左側水深']
+]
+let step=0
+const tabs=document.querySelectorAll('#steps button')
+function select(i){
+ step=i
+ const [title,heading,story,key,question,detail]=views[i]
+ $('h1').textContent=title
+ $('h2').textContent=heading
+ $('#story').textContent=story
+ $('label').textContent=key
+ $('#more').hidden=i===2
+ if(detail){
+  $('#more summary').textContent=question
+  $('#more div').innerHTML=detail.split('|').map(t=>'<p>'+t+'</p>').join('')
+ }
+ document.querySelectorAll('details').forEach(el=>el.open=false)
+ $('#numbers').hidden=$('#formula').hidden=i!==2
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ Object.assign(level,{min:[1,0,1][i],max:[2.5,4,4][i],value:[2,3,2][i]})
+ buttons.forEach((b,j)=>b.textContent=[['淺水 1 m','深水 2.5 m'],['右側放空','兩側等高'],['2 m 基準','4 m 加倍']][i][j])
+ $('#next').textContent=['下一步　把手掌換成閘門 →','下一步　算整面牆的力 →','回到水裡的壓力 ↺'][i]
+ $('figcaption span').textContent=['↕ 拖動水面','↕ 拖右側水面','↕ 拖左側水面'][i]
+ render()
+}
 function render(){
- const H=+level.value,d=80*H,y=400-d,L=70*H,r=H/2
+ const H=+level.value
  $('output').textContent=H.toFixed(1)+' m'
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',H===2+2*i))
- for(const id of ['#water','#blue']){ $(id).setAttribute('y',y); $(id).setAttribute('height',d) }
- $('#surface').setAttribute('transform','translate(0 '+y+')')
- $('#depth').setAttribute('d','M25 '+y+'h18m-9 0V400m-9 0h18')
- $('#height').setAttribute('y',y+d/2+8)
- $('#height').textContent=H.toFixed(1)+' m'
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',H===presets[step][j]))
+ const y=400-80*H
+ let art='<use href="#land"/>'
+ if(step===0){
+  const top=y-110, L=H*19
+  art+=lake(top)+handle(490,top)+`<path d="M80 ${top}h20m-10 0V290m-10 0h20" stroke="white" fill="none" stroke-width="2"/>`
+  art+=label(155,(top+290)/2+8,H.toFixed(1)+' m')
+  art+='<g opacity=".65"><use href="#fish" x="486" y="319"/><use href="#fish" x="532" y="302"/><use href="#fish" x="557" y="329"/></g>'
+  art+='<circle cx="330" cy="290" r="43" stroke="#ffda8c" stroke-width="2" fill="#042739"/><circle cx="330" cy="290" r="34" fill="none" stroke="#94d7cd" stroke-dasharray="2 5"/>'
+  art+=label(330,298,'探頭')+repeat(8,i=>`<g transform="rotate(${45*i} 330 290)">${arrow(378+L,290,L,180)}</g>`)
+  art+=label(330,440,'同一點，從各方向量到的壓力都相同')
+  $('#legend').textContent='箭頭表示水對探頭的推力'
+  $('#why').textContent=H<1.5?'水位降低，上方的水變輕了。左右兩支箭頭雖然變短，仍然一樣長，所以探頭沒有被推向任何一側。':'下層的水要托住上方的水重。水越深，壓力越大。試著降低水位，看看左右兩支箭頭會不會跟著變短。'
+ }else if(step===1){
+  art+=lake(160,'left')+(H?lake(y,'right'):'<rect x="340" width="320" height="400" fill="#113747" opacity=".6"/>')+'<use href="#gate"/>'+handle(505,y)
+  art+=label(152,133,'左側 3 m')+label(504,y-30,H?'右側 '+H.toFixed(1)+' m':'右側空氣')
+  for(let z=180;z<400;z+=40){
+   art+=arrow(314-(z-160)*.76,z,(z-160)*.76)
+   if(z>y)art+=arrow(340+(z-y)*.76,z,(z-y)*.76,180,'#e1fcff')
+  }
+  art+=label(330,440,H===3?'兩側等壓，水平淨推力為零':H<3?'水對閘門的淨推力向右 →':'← 水對閘門的淨推力向左')
+  $('#legend').textContent='同一排箭頭，越長推得越用力'
+  $('#why').textContent=H===3?'每一排的兩支箭頭都一樣長。兩側的水都在推，合起來卻是零。':H===0?'右邊只剩空氣。兩側的大氣壓抵消後，左邊水重造成的推力就顯現了。':H<3?'左側水位較高。就算兩邊都有水，左邊仍然推得比較用力。':'右邊水位超過左邊了，推力也跟著反向。'
+ }else{
+  art+=lake(y,'left')+'<rect x="340" width="320" height="400" fill="#103744"/><rect x="340" width="320" height="400" fill="url(#grid)"/><use href="#gate"/>'+handle(155,y)
+  art+=label(500,51,'錶壓分布')+label(158,439,'水庫剖面')+'<g id="plot"/><text x="500" y="439" text-anchor="middle" id="base"/>'
+ }
+ $('#scene').innerHTML=art
+ svg.setAttribute('aria-label',$('h1').textContent+' '+$('label').textContent+H+' m')
+ if(step===2)triangle(H)
+}
+function triangle(H){
+ const y=400-80*H,d=80*H,L=70*H,r=H/2
  const pressure=(9.81*H).toFixed(2)
  $('#base').textContent='底壓 '+pressure+' kPa'
  $('#pressure').innerHTML=pressure+' <em>kPa</em>'
@@ -130,14 +247,24 @@ function render(){
  $('#legend').textContent=H===4?'每一塊都等於 2 m 的壓力三角形':'→ 箭頭越長，當地水壓越大'
  $('#why').textContent=H===4?'數數看，這裡有四個一樣大的三角形。水深和底壓各變成 2 倍，合力就是 2 × 2 = 4 倍。':H===2?'記住這個三角形。按「4 m 加倍」，看看大三角形裡能放進幾個它。':'與 2 m 相比，水深和底壓各為 '+r.toFixed(2)+' 倍。合力是兩者相乘，約為 '+(r*r).toFixed(2)+' 倍。'
 }
-buttons.forEach((b,i)=>b.onclick=()=>{level.value=2+2*i;render()})
+
+const presets=[[1,2.5],[0,3],[2,4]]
+tabs.forEach((b,i)=>b.onclick=()=>select(i))
+buttons.forEach((b,i)=>b.onclick=()=>{level.value=presets[step][i];render()})
+$('#next').onclick=()=>{select((step+1)%3);$('h1').scrollIntoView({block:'start'})}
 level.oninput=render
+function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
 function drag(e){
- const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
- level.value=(400-p.y)/80;render()
+ level.value=((step===0?290:400)-point(e).y)/80
+ render()
 }
-svg.onpointerdown=e=>{if(new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x>314)return;svg.setPointerCapture(e.pointerId);drag(e)}
+svg.onpointerdown=e=>{
+ const {x,y}=point(e)
+ if((step===1&&x<340)||(step===2&&x>314)||y>420)return
+ svg.setPointerCapture(e.pointerId)
+ drag(e)
+}
 svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))drag(e)}
-render()
+select(0)
 </script>
 </html>
