@@ -4,112 +4,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>水沒動，為什麼能推牆？｜靜水壓實驗</title>
 <style>
+:root{color-scheme:dark;--sea:#72efdb;--fog:#a8c5cb;--rule:#ffffff20;--sun:#ffd290}
 *{box-sizing:border-box}
-body{background:#f6f4eb;color:#102f32;margin:0;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{width:min(1140px,94%);margin:24px auto}
-header,section,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{border-bottom:1px solid #a5b8af;padding-bottom:14px;font-weight:650;letter-spacing:.1em}
-small{font:600 12px monospace;letter-spacing:.13em;color:#47655e}
-h1{font-size:clamp(26px,4vw,50px);letter-spacing:-.03em;line-height:1.25;margin:24px 0}
-section{align-items:stretch;gap:0;background:#fffef8;border:1px solid #c4d0c6;border-radius:20px;overflow:hidden}
-figure{margin:0;width:66%;background:#0d3138;color:white;display:flex;flex-direction:column}
-svg{width:100%;display:block;flex:1;touch-action:pan-x;user-select:none;cursor:ns-resize}
-text{fill:white;font-weight:550;font-size:19px}
-figcaption{padding:12px 5%;display:flex;gap:24px;font-size:14px;color:#d0e5df}
-aside{flex:1;padding:3%;display:flex;flex-direction:column;justify-content:center}
-output,strong{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700}
-output{color:#007970}
-input{width:100%;margin:12px 0 16px;accent-color:#007970;height:26px;cursor:pointer}
-button{font:inherit;font-weight:600;color:inherit;cursor:pointer;background:transparent;border:1px solid #abbfb5;border-radius:10px;min-height:44px;flex:1}
-button[aria-pressed=true],button:hover{background:#075950;color:white}
-hr{width:100%;border:0;border-top:1px solid #d1dcd5;margin:22px 0 14px}
-em{font-size:14px;font-style:normal}
-#force{color:#b74915}
-p{margin:10px 0 0}
-#why{background:#f6efdd;padding:12px 16px;border-radius:10px;font-size:15px}
-details{padding:18px 0}summary{cursor:pointer;font-weight:600}
-@media(max-width:850px){
-main{max-width:650px;margin:14px auto}section{display:block}figure{width:100%}aside{padding:16px}h1{margin:16px 0}text{font-size:25px}figcaption{font-size:12px;gap:10px;padding:8px 3%}hr{margin:14px 0 8px}strong,output{font-size:22px}header{font-size:14px}small{font-size:10px}}
-
-body{background:#f5f4ed;color:#102f32}
-header{color:#285751}
-h1{font-family:"Songti TC","Noto Serif TC",serif;font-weight:750;margin:22px 0;letter-spacing:.02em;text-wrap:balance}
-#steps{justify-content:start;gap:24px;margin-bottom:15px}
-#steps button{flex:none;border:0;border-radius:0;background:none;color:#506762;padding:0 2px;border-bottom:3px solid transparent}
-#steps button[aria-pressed=true],#steps button:hover{color:#006c63;border-color:#008474}
-#steps span{font:600 13px monospace;margin-right:7px}
-section{box-shadow:0 14px 34px #123d3810}
-figure{background:#082e3e}
-figcaption{justify-content:center;gap:16px;background:#062936;color:#e2f6f6}
-aside{padding:26px 3%;justify-content:center}
-h2{margin:0;font-size:23px;letter-spacing:.02em;line-height:1.4}
-#story{margin:10px 0 18px;color:#334e50;line-height:1.8}
-#why{border-left:3px solid #ca8334;border-radius:0 8px 8px 0}
-#next{background:#075950;color:white;margin-top:18px;flex:none;border:none}
-#next:hover{background:#003c3a}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#123844,transparent 65%),#06151f;color:#f4f8f6;font:16px/1.65 system-ui,"PingFang TC",sans-serif;min-height:100vh}
+main{width:min(94%,1380px);margin:auto;padding-bottom:40px}
+header,.line,.intro,nav,section,figcaption,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:77px;border-bottom:1px solid var(--rule);font-weight:600;letter-spacing:.08em}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:42px;color:var(--sea)}
+small,.kicker,nav span{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.14em;color:var(--sea)}
+small{padding-left:16px;border-left:1px solid #ffffff40}
+button,summary,input{cursor:pointer}
+button{color:inherit;font:inherit;border:1px solid var(--rule);background:#ffffff04;min-height:44px;border-radius:12px;transition:border-color .2s}
+button:hover{background:#ffffff10;border-color:#ffffff55}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tools button{width:44px;border-radius:50%;display:grid;place-items:center}
+.tools svg{width:19px;stroke:currentColor;stroke-width:1.8;fill:none}
+.intro{margin:30px 0 24px;flex-wrap:wrap}
+h1{font:700 clamp(30px,3.25vw,52px)/1.3 "Songti TC","Noto Serif TC",serif;margin:0;letter-spacing:.04em}
+#steps{gap:3px;padding:4px;border:1px solid var(--rule);border-radius:30px;background:#03141c80}
+#steps button{border:0;border-radius:24px;font-size:15px;padding:0 17px;color:#bad1d7}
+#steps span{margin-right:7px;color:inherit}
+#steps button[aria-pressed=true]{color:#072727;background:var(--sea);font-weight:650}
+section{border:1px solid #ffffff24;background:linear-gradient(115deg,#0b2836,#0c222e);border-radius:24px;overflow:hidden;align-items:stretch;gap:0;box-shadow:0 26px 60px #0003}
+figure{flex:1.95;min-width:0;margin:0;display:flex;flex-direction:column;justify-content:center;background:#041722;position:relative}
+#pool{width:100%;display:block;touch-action:pan-x;user-select:none;cursor:ns-resize}
+text{font-weight:550;font-size:18px;fill:white;paint-order:stroke;stroke:#061b2d80;stroke-width:3px;stroke-linejoin:round}
+figcaption{padding:10px 5% 18px;font-size:14px;color:#b5d3db;flex-wrap:wrap}
+#legend{color:var(--sun)}
+aside{flex:1;min-width:320px;padding:clamp(22px,2.65vw,46px);display:flex;flex-direction:column;justify-content:center}
+h2{font-size:clamp(21px,1.8vw,29px);line-height:1.4;margin:10px 0 0}
+p{margin:10px 0;color:#c2d6dd}
+#story{margin-bottom:18px}
+.line{font-size:15px;color:#cee3e8}
+output,strong{color:var(--sea);font:550 25px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+input{appearance:none;width:100%;background:transparent;margin:0 0 10px;height:32px}
+input::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,var(--sea) var(--percent),#ffffff25 var(--percent))}
+input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;border:4px solid #072e39;background:white;box-shadow:0 0 0 2px var(--sea),0 0 20px #4bfedc80}
+input::-moz-range-track{height:5px;background:#ffffff30}
+input::-moz-range-progress{height:5px;background:var(--sea)}
+#preset button{flex:1;color:#d9f1f3;font-size:15px}
+#preset button[aria-pressed=true]{background:#70f6e114;color:var(--sea);border-color:#70f6e188}
+#why{color:#ffdaa1;border-left:2px solid #f5bf71;padding-left:15px;font-size:15px;margin:22px 0}
+#next{background:var(--sea);color:#062b2e;font-weight:700;min-height:50px}
+#next:hover{background:#a2ffef}
+#compare{width:100%;margin-top:10px;color:var(--sun);border-color:#ffd29066}
+hr{margin:20px 0 10px;border:0;border-top:1px solid var(--rule)}
+em{font-size:14px;color:var(--fog);font-style:normal}
+#force{color:var(--sun)}
+details{padding:20px 4px;border-bottom:1px solid var(--rule)}
+summary{color:#d8efed;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'＋';color:var(--sea);margin-right:12px}
+details[open] summary:before{content:'−'}
+details p{max-width:48em;margin-left:28px}
 [hidden]{display:none!important}
-#scene text{paint-order:stroke;stroke:#062a3c99;stroke-width:4px;stroke-linejoin:round}
-#scene .dark{fill:#123941;stroke:none}
-@media(max-width:850px){
- #steps{gap:0;justify-content:space-between;margin-bottom:8px}
- #steps button{font-size:14px}#steps span{font-size:11px;margin-right:3px}
- aside{padding:16px}h2{font-size:20px}#story{margin:6px 0 10px;line-height:1.6}
- #next{margin-top:12px}h1{margin:16px 0 4px}
- figcaption{gap:6px;font-size:12px}
+@keyframes light{to{opacity:.22}}
+@keyframes motes{to{transform:translate(7px,-13px);opacity:.7}}
+@keyframes reveal{from{opacity:0;transform:translateY(6px)}}
+.glint{animation:light 3s ease-in-out infinite alternate}
+.motes{animation:motes 9s ease-in-out infinite alternate}
+#plot circle{animation:reveal .65s both}
+.paused *{animation:none!important;transition:none!important}
+#pool .ray{filter:drop-shadow(0 0 4px #ffba4d75)}
+@media(max-width:1030px){
+ main{max-width:790px}.intro{margin:20px 0;gap:16px}
+ section{display:block}aside{min-width:0}#steps{width:100%}#steps button{flex:1;padding:0}
 }
-@media(max-width:370px){#steps span,header small{display:none}}
-@media(prefers-reduced-motion:no-preference){
- .glint{animation:glimmer 5s ease-in-out infinite alternate}
- @keyframes glimmer{to{opacity:.4;transform:translateX(6px)}}
+@media(max-width:650px){
+ main{width:94%}header{height:60px}.brand{gap:9px;font-size:14px}.brand svg{width:32px}small{display:none}
+ .tools{gap:5px}.tools button{width:40px;min-height:40px}
+ .intro{margin:15px 0;gap:12px}h1{font-size:clamp(22px,6.65vw,34px)}
+ #steps button{font-size:14px;min-height:40px}#steps span{font-size:10px;margin-right:3px}
+ section{border-radius:18px}text{font-size:24px}figcaption{padding:4px 4% 12px;font-size:12px;gap:2px}
+ aside{padding:18px}h2{font-size:20px;margin-top:3px}#story{margin:5px 0 12px;font-size:15px}
+ #why{margin:14px 0}output,strong{font-size:21px}
 }
+@media(max-width:375px){#steps span{display:none}figcaption{font-size:11px}}
 </style>
 <main>
-<header><span>◒　流體力學　／　靜水壓</span><small>01　 HYDROSTATICS</small></header>
+<header>
+<div class="brand">
+<svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+<path d="M2 17Q12 9 22 17T42 17M2 25Q12 17 22 25T42 25M6 32Q12 26 22 32T38 32"/>
+<circle cx="27" cy="7" r="5" fill="#ffd290" stroke="none"/></svg>
+流體力學　/　靜水壓 <small>HYDROSTATICS</small></div>
+<div class="tools">
+<button id="motion" title="暫停動態" aria-label="暫停動態"><svg viewBox="0 0 24 24"><path d="M8 4V20M16 4V20"/></svg></button>
+<button id="expand" title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div></header>
+<div class="intro">
 <h1></h1>
 <nav id="steps" aria-label="實驗步驟">
 <button><span>01</span>水裡的壓力</button>
 <button><span>02</span>閘門的兩側</button>
 <button><span>03</span>整面牆的力</button>
-</nav>
+</nav></div>
 <section>
 <figure>
-<svg viewBox="0 0 660 460" role="img" aria-label="靜水壓互動實驗">
+<svg id="pool" viewBox="0 0 660 460" role="img" aria-label="靜水壓互動實驗">
 <defs>
-<linearGradient id="sky" x2="0" y2="1">
-<stop stop-color="#76b8cc"/><stop offset=".26" stop-color="#ffdcaa"/><stop offset=".56" stop-color="#ffb381"/></linearGradient>
-<radialGradient id="halo"><stop stop-color="#fff9ce"/><stop offset="1" stop-color="#ffedbc" stop-opacity="0"/></radialGradient>
-<linearGradient id="sea" x2=".12" y2="1">
-<stop stop-color="#1cbab6"/><stop offset=".33" stop-color="#007e96"/><stop offset="1" stop-color="#042941"/></linearGradient>
+<image id="panorama" href="山湖剖面.jpg" width="660" height="440"/>
+<linearGradient id="surfaceLight"><stop stop-color="#193444"/><stop offset=".2" stop-color="#efa65a"/><stop offset=".25" stop-color="#e89c63"/><stop offset=".52" stop-color="#40596b"/><stop offset="1" stop-color="#0c3843"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#041722" stop-opacity="0"/><stop offset="1" stop-color="#041722"/></linearGradient>
+<radialGradient id="glass" cx=".42" cy=".32" r=".68">
+<stop stop-color="#15526a"/><stop offset=".8" stop-color="#051e33"/><stop offset="1" stop-color="#176077"/></radialGradient>
+<linearGradient id="rim" x2=".6" y2="1">
+<stop stop-color="white"/><stop offset=".25" stop-color="#6caeb2"/><stop offset=".47" stop-color="#214558"/><stop offset=".79" stop-color="#547782"/><stop offset="1" stop-color="#98f2ec"/></linearGradient>
 <linearGradient id="steel"><stop stop-color="#fff3d3"/><stop offset=".22" stop-color="#bbcbc5"/><stop offset=".75" stop-color="#779494"/><stop offset="1" stop-color="#42646a"/></linearGradient>
 <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#bfe3d3" opacity=".18" fill="none"/></pattern>
 <clipPath id="left"><rect width="314" height="460"/></clipPath>
 <clipPath id="right"><rect x="340" width="320" height="460"/></clipPath>
 <clipPath id="basin"><rect width="660" height="400"/></clipPath>
-<g id="land">
-<rect width="660" height="400" fill="url(#sky)"/>
-<circle cx="208" cy="68" r="148" fill="url(#halo)"/><circle cx="208" cy="68" r="34" fill="#fff9d4"/>
-<path fill="#91acaa" d="M0 81L79 52 130 85 167 99 218 90 241 105 379 48 482 100 592 38 660 99V400H0Z"/>
-<path fill="#ffe3b4" d="M305 79L379 48 432 75 399 67 389 71 376 59 363 71 361 64Z"/>
-<path fill="#58888b" d="M0 37L60 70 85 75 151 115 199 126 288 109 387 134 468 74 498 81 533 60 660 107V400H0Z"/>
-<path d="M242 41q7 -3 12 4q4 -8 12 -8M272 54q5 -3 9 2q3 -6 8 -5M291 28q5 -2 8 2q3 -6 8 -5" fill="none" stroke="#275664" stroke-width="2"/>
-<g id="forest"/>
+<clipPath id="skyline"><rect width="660" height="129"/></clipPath>
+<g id="land"><rect y="127" width="660" height="273" fill="url(#surfaceLight)"/>
+<g id="ripples"/>
+<rect y="127" width="660" height="273" fill="url(#fade)" opacity=".65"/>
+<g clip-path="url(#skyline)"><use href="#panorama" y="-10"/></g></g>
+<g id="gauge">
+<circle r="51" fill="#071c26" stroke="url(#rim)" stroke-width="5"/>
+<circle r="46" fill="url(#glass)" stroke="#6ff9e3" stroke-width="1"/>
+<path d="M-37 -21A43 43 0 0 1 26 -34Q-12 -38 -37 -12Z" fill="#e2ffff" opacity=".25"/>
+<circle r="42" fill="none" stroke="#c9fffe" stroke-dasharray="1 4.5" stroke-width="3" opacity=".75"/>
 </g>
-<path id="fish" d="M0 0Q12 -10 26 -2L34 -7 32 0 34 7 26 2Q12 10 0 0" fill="#042f45"/>
 <g id="gate">
 <rect x="314" y="39" width="26" height="361" fill="url(#steel)"/>
 <rect x="307" y="32" width="40" height="12" rx="3" fill="#244a51"/>
 <path d="M320 55V400M333 55V400" stroke="#294f54" stroke-width="2" stroke-dasharray="4 16"/>
 </g>
 </defs>
+<use href="#land"/>
 <g id="scene"></g>
 </svg>
 <figcaption><span>↕ 拖動水面</span><span id="legend" style="color:#ffd08b">→ 箭頭越長，當地水壓越大</span></figcaption>
 </figure>
 <aside>
-<h2></h2><p id="story"></p><div class="line"><label for="level">水深 H</label><output for="level"></output></div>
+<div class="kicker"></div><h2></h2><p id="story"></p><div class="line"><label for="level">水深 H</label><output for="level"></output></div>
 <input id="level" type="range" min="1" max="4" step=".1" value="2">
 <nav id="preset" aria-label="比較水深"><button>2 m 基準</button><button>4 m 加倍</button></nav>
-<div id="numbers"><hr>
+<div id="numbers"><button id="compare" hidden></button><hr>
 <div class="line">底部錶壓 <strong id="pressure"></strong></div>
 <div class="line">整面牆合力 <strong id="force"></strong></div>
 <em>牆寬固定 1 m，合力水平向右。</em></div>
@@ -125,33 +158,33 @@ h2{margin:0;font-size:23px;letter-spacing:.02em;line-height:1.4}
 </details>
 </main>
 <script>
-const $=s=>document.querySelector(s), level=$('#level'), svg=$('svg')
+const $=s=>document.querySelector(s), level=$('#level'), svg=$('#pool')
 const buttons=document.querySelectorAll('#preset button')
 let seed=521
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
 function repeat(n,fn){return Array.from({length:n},(_,i)=>fn(i)).join('')}
 
-// Fixed scenery keeps the ridges and underwater light aligned as water levels change.
-$('#forest').innerHTML=['#326d72','#174c59'].map((color,k)=>{
- const ridge=x=>83+64*k+Math.sin(x/84)*33+Math.sin(x/27)*6+Math.min(x,660-x)*.31
- return '<g fill="'+color+'"><path d="M0 400'+repeat(67,i=>'L'+i*10+' '+ridge(i*10))+'V400Z"/>'+
- repeat(220,i=>{
-  const x=i*3,h=9+random()*(19+15*k)
-  return '<path transform="translate('+x+' '+(ridge(x)+3)+') scale('+h/40+')" d="M0 -40L5 -22H3L8 -12H5L11 0H-11L-5 -12H-8L-3 -22H-5Z"/>'
- })+'</g>'
-}).join('')
-const dust=repeat(180,()=>'<circle fill="white" opacity=".26" cx="'+random()*660+'" cy="'+random()*330+'" r="'+random()*1.6+'"/>')
-const rays=repeat(36,()=>'<path fill="white" opacity=".046" d="M'+random()*850+' 0h'+random()*35+'l-240 380Z"/>')
-const glints=repeat(65,()=>'<path stroke="#ecfff4" opacity=".45" d="M'+random()*660+' '+random()*14+'h'+random()*30+'"/>')
+
+// Keep the skyline fixed. Extend the lake surface down to the section line.
+$('#ripples').innerHTML=repeat(1350,()=>{
+ const x=random()*460,y=129+random()*271
+ const highlight=Math.abs(x-144)<random()*35
+ return `<path d="M${x} ${y}h${random()*46}" stroke="${highlight?'#ffe091':random()<.5?'#bfd4cc':'#092436'}" stroke-width="${random()*2.4}" opacity="${random()*.42}"/>`
+})
+const dust=repeat(105,()=>`<circle fill="#dbfff8" opacity="${random()*.58}" cx="${random()*460}" cy="${18+random()*255}" r="${random()*1.45}"/>`)
+const glints=repeat(60,()=>`<path stroke="#ecfff4" opacity=".5" d="M${random()*460} ${random()*6}h${random()*26}"/>`)
 function lake(y,clip='basin'){
- return `<g clip-path="url(#basin)"><g clip-path="url(#${clip})"><g transform="translate(0 ${y})">
- <rect width="660" height="${400-y}" fill="url(#sea)"/>${rays+dust}
- <g class="glint">${glints}</g><path d="M0 0H660" stroke="#c8fff4" stroke-width="4"/>
- </g></g></g>`
+ return `<g clip-path="url(#${clip})">
+ <svg y="${y}" width="660" height="${400-y}" overflow="hidden">
+ <rect width="660" height="330" fill="#031824"/><use href="#panorama" y="-140"/>
+ <rect y="${Math.min(266,366-y)}" width="660" height="34" fill="url(#fade)"/><g class="motes">${dust}</g><g class="glint">${glints}</g>
+ <path d="M0 1H660" stroke="#bafff4" stroke-width="2"/>
+ </svg></g>`
 }
 function handle(x,y){
- return `<g transform="translate(${x} ${y})"><rect x="-38" y="-16" width="76" height="32" rx="16" fill="#fffdf0"/>
- <path d="M-14 -4H14M-14 4H14" stroke="#075950" stroke-width="3"/></g>`
+ return `<g transform="translate(${x} ${y})">
+ <rect x="-29" y="-17" width="58" height="34" rx="17" fill="#032635" stroke="#9ffff3" stroke-width="1.5"/>
+ <path d="M-8 -3L0 -10L8 -3M-8 3L0 10L8 3" fill="none" stroke="#abfff0" stroke-width="3" stroke-linejoin="round"/></g>`
 }
 function label(x,y,str,cls=''){
  return `<text class="${cls}" x="${x}" y="${y}" text-anchor="middle">${str}</text>`
@@ -159,14 +192,14 @@ function label(x,y,str,cls=''){
 function arrow(x,y,len,angle=0,color='#ffcf73'){
  if(!len)return ''
  const head=Math.min(len*.55,13)
- return `<g transform="translate(${x} ${y}) rotate(${angle})" fill="${color}">
+ return `<g transform="translate(${x} ${y}) rotate(${angle})" class="ray" fill="${color}">
  <rect width="${len-head+1}" y="-3" height="6" rx="2"/>
  <path d="M${len} 0l-${head} -8v16Z"/></g>`
 }
 const views=[
- ['水沒動，為什麼還能推牆？','把手掌直立，伸進水裡。','整池水靜止時，水分子仍在運動，和手掌接觸時會傳遞動量。無數次微小的推擠，合起來就是水對手掌的力。把垂直於掌面的推力除以受力面積，得到的就是平均壓力。',
+ ['水沒動，為什麼還能推牆？','水靜止了，分子還在動。','把手掌直立伸進水裡。水分子碰到掌心和手背時，會傳遞動量。無數次微小的推擠合起來，手掌兩面就都受到了力。',
  '探頭上方的水深','為什麼重力向下，水卻能往旁邊推？',
- '想像一小柱靜止的水。底面受到向上的力，要平衡頂面向下的力和整柱水的重量。所以往下越深，壓力越高。|用手往下壓一袋裝滿水、封好口的軟袋，側面也會鼓起來。手只往下壓，袋裡的水卻會向各面施力。水的重量也能讓下方的壓力升高。|在靜水中，同一點各方向的壓力相同。力的方向則由接觸面決定。靜水不能維持沿著表面拉扯的剪力，所以它垂直推著接觸面。底板受力向下，側牆受力就朝旁邊。|圓形是同一點的放大示意。箭頭表示各方向的錶壓，已扣除大氣壓。'],
+ '想像一小柱靜止的水。底面受到向上的力，要平衡頂面向下的力和整柱水的重量。所以往下越深，壓力越高。|用手往下壓一袋裝滿水、封好口的軟袋，側面也會鼓起來。手只往下壓，袋裡的水卻會向各面施力。水的重量也能讓下方的壓力升高。|垂直於表面的力除以受力面積，就是平均壓力。探頭讀數顯示扣掉大氣壓後的錶壓。|在靜水中，同一點各方向的壓力相同。力的方向則由接觸面決定。靜水不能維持沿著表面拉扯的剪力，所以它垂直推著接觸面。底板受力向下，側牆受力就朝旁邊。|圓形是同一點的放大示意。箭頭表示各方向的錶壓，已扣除大氣壓。'],
  ['閘門會被往哪邊推？','試著把右邊的水放掉。','左邊的水向右推，右邊的水向左推。水總是垂直推著接觸面，所以直立的閘門受到水平推力。比較同一排的箭頭，看看哪邊推得更用力。',
  '右側水深','閘門沒動，代表水的推力抵消了嗎？',
  '不一定。兩邊等水位時，每一小塊門板兩側都受到一樣大的壓力，方向相反。|水位不同時，水對閘門有水平淨推力。固定閘門的支座也會施力，讓閘門保持靜止。這裡兩側都是淡水，水面都通大氣。'],
@@ -175,7 +208,10 @@ const views=[
 let step=0
 const tabs=document.querySelectorAll('#steps button')
 function select(i){
+ stopTween()
+ showTiles=true
  step=i
+ $('.kicker').textContent=['01  /  壓力的方向','02  /  力的平衡','03  /  壓力與面積'][i]
  const [title,heading,story,key,question,detail]=views[i]
  $('h1').textContent=title
  $('h2').textContent=heading
@@ -197,22 +233,27 @@ function select(i){
 }
 function render(){
  const H=+level.value
+ level.style.setProperty('--percent',100*(H-level.min)/(level.max-level.min)+'%')
  $('output').textContent=H.toFixed(1)+' m'
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',H===presets[step][j]))
  const y=400-80*H
- let art='<use href="#land"/>'
+ let art=''
  if(step===0){
-  const top=y-110, L=H*19
-  art+=lake(top)+handle(490,top)+`<path d="M80 ${top}h20m-10 0V290m-10 0h20" stroke="white" fill="none" stroke-width="2"/>`
-  art+=label(155,(top+290)/2+8,H.toFixed(1)+' m')
-  art+='<g opacity=".65"><use href="#fish" x="486" y="319"/><use href="#fish" x="532" y="302"/><use href="#fish" x="557" y="329"/></g>'
-  art+='<circle cx="330" cy="290" r="43" stroke="#ffda8c" stroke-width="2" fill="#042739"/><circle cx="330" cy="290" r="34" fill="none" stroke="#94d7cd" stroke-dasharray="2 5"/>'
-  art+=label(330,298,'探頭')+repeat(8,i=>`<g transform="rotate(${45*i} 330 290)">${arrow(378+L,290,L,180)}</g>`)
-  art+=label(330,440,'同一點，從各方向量到的壓力都相同')
-  $('#legend').textContent='箭頭表示水對探頭的推力'
-  $('#why').textContent=H<1.5?'水位降低，上方的水變輕了。左右兩支箭頭雖然變短，仍然一樣長，所以探頭沒有被推向任何一側。':'下層的水要托住上方的水重。水越深，壓力越大。試著降低水位，看看左右兩支箭頭會不會跟著變短。'
+  const top=y-110, L=H*18
+
+  art+=lake(top)+handle(490,top)
+  art+=`<g stroke="#e9fffa" fill="none" opacity=".93"><path d="M55 ${top}h20m-10 0V290m-10 0h20" stroke-width="2"/>
+  ${repeat(Math.floor(H*10),i=>`<path d="M65 ${290-8*i}h${i%5===0?12:5}"/>`)}</g>`
+  art+=label(130,(top+290)/2+8,H.toFixed(1)+' m')
+  art+=`<g transform="translate(330 290)"><use href="#gauge"/>
+  <text text-anchor="middle" y="5" style="font:600 24px ui-monospace,monospace;stroke:none">${(9.81*H).toFixed(1)}</text>
+  <text text-anchor="middle" y="24" style="font:600 14px ui-monospace,monospace;stroke:none;fill:#8afbe9">kPa</text></g>`
+  art+=repeat(8,i=>`<g transform="rotate(${45*i} 330 290)">${arrow(60+330+L,290,L,180)}</g>`)
+  art+=label(330,436,'同一點，各方向的壓力都相同')
+  $('#legend').textContent='箭頭越長，錶壓越大'
+  $('#why').textContent=H<1.5?'水位降低，上方的水變少了。左右兩支箭頭雖然變短，仍然一樣長，所以探頭沒有被推向任何一側。':'下層的水要托住上方的水重。試著降低水位，看左右兩支箭頭會不會也變短。'
  }else if(step===1){
-  art+=lake(160,'left')+(H?lake(y,'right'):'<rect x="340" width="320" height="400" fill="#113747" opacity=".6"/>')+'<use href="#gate"/>'+handle(505,y)
+  art+=lake(160,'left')+(H?lake(y,'right'):'<rect x="340" width="320" height="400" fill="#113747" opacity=".96"/>')+'<use href="#gate"/>'+handle(505,y)
   art+=label(152,133,'左側 3 m')+label(504,y-30,H?'右側 '+H.toFixed(1)+' m':'右側空氣')
   for(let z=180;z<400;z+=40){
    art+=arrow(314-(z-160)*.76,z,(z-160)*.76)
@@ -229,30 +270,73 @@ function render(){
  svg.setAttribute('aria-label',$('h1').textContent+' '+$('label').textContent+H+' m')
  if(step===2)triangle(H)
 }
+let showTiles=true
+$('#compare').onclick=()=>{
+ showTiles=!showTiles
+ triangle(4)
+}
 function triangle(H){
+ const splitView=H===4 && showTiles
+ $('#compare').hidden=H!==4
+ $('#compare').textContent=splitView?'切換成壓力箭頭':'分成四個等大三角形'
+
  const y=400-80*H,d=80*H,L=70*H,r=H/2
  const pressure=(9.81*H).toFixed(2)
  $('#base').textContent='底壓 '+pressure+' kPa'
  $('#pressure').innerHTML=pressure+' <em>kPa</em>'
  $('#force').innerHTML=(4.905*H*H).toFixed(2)+' <em>kN</em>'
  // Each unit triangle spans 2 m of depth and 19.62 kPa of pressure.
- const tiles=H===4?'<path d="M340 240H480V400Z" fill="#ffc476" opacity=".35"/>':''
- const arrows=H===4?[[387,187],[387,347],[433,293],[527,347]].map(([x,Y],i)=>
+ const tiles=splitView?'<path d="M340 240H480V400Z" fill="#ffc476" opacity=".35"/>':''
+ const arrows=splitView?[[387,187],[387,347],[433,293],[527,347]].map(([x,Y],i)=>
   '<circle cx="'+x+'" cy="'+Y+'" r="19" fill="#fff3cd"/><text x="'+x+'" y="'+(Y+8)+'" text-anchor="middle" style="fill:#103338;font-size:24px">'+(i+1)+'</text>').join(''):repeat(Math.round(H*2),i=>{
   const f=(i+1)/Math.round(H*2),x=340+L*f,Y=y+d*f
   return '<path d="M340 '+Y+'H'+x+'m-8 -5l8 5 -8 5" stroke="#ffc473" stroke-width="2" fill="none"/>'
  })
- const split=H===4?'<path d="M340 240H480V400L340 240" fill="none" stroke="white" stroke-width="2.5"/>':''
+ const split=splitView?'<path d="M340 240H480V400L340 240" fill="none" stroke="white" stroke-width="2.5"/>':''
  $('#plot').innerHTML='<path d="M340 '+y+'V400h'+L+'Z" fill="#fa943d" fill-opacity=".28" stroke="#ffbb67" stroke-width="2"/>'+tiles+arrows+split
- $('#legend').textContent=H===4?'每一塊都等於 2 m 的壓力三角形':'→ 箭頭越長，當地水壓越大'
- $('#why').textContent=H===4?'數數看，這裡有四個一樣大的三角形。水深和底壓各變成 2 倍，合力就是 2 × 2 = 4 倍。':H===2?'記住這個三角形。按「4 m 加倍」，看看大三角形裡能放進幾個它。':'與 2 m 相比，水深和底壓各為 '+r.toFixed(2)+' 倍。合力是兩者相乘，約為 '+(r*r).toFixed(2)+' 倍。'
+ $('#legend').textContent=splitView?'每一塊都等於 2 m 的壓力三角形':'→ 箭頭越長，當地水壓越大'
+ $('#why').textContent=H===4&&!showTiles?'牆底的箭頭比 2 m 時長一倍，水下的牆面也高一倍。切換成四個三角形，看看合力如何變化。':splitView?'數數看，這裡有四個一樣大的三角形。水深和底壓各變成 2 倍，合力就是 2 × 2 = 4 倍。':H===2?'記住這個三角形。按「4 m 加倍」，看看大三角形裡能放進幾個它。':'與 2 m 相比，水深和底壓各為 '+r.toFixed(2)+' 倍。合力是兩者相乘，約為 '+(r*r).toFixed(2)+' 倍。'
 }
 
 const presets=[[1,2.5],[0,3],[2,4]]
 tabs.forEach((b,i)=>b.onclick=()=>select(i))
-buttons.forEach((b,i)=>b.onclick=()=>{level.value=presets[step][i];render()})
-$('#next').onclick=()=>{select((step+1)%3);$('h1').scrollIntoView({block:'start'})}
-level.oninput=render
+
+// Animate a sequence of static equilibria. Direct manipulation always takes over.
+let frame, paused=matchMedia('(prefers-reduced-motion:reduce)').matches
+function stopTween(){ cancelAnimationFrame(frame) }
+function preset(target){
+ showTiles=true
+ stopTween()
+ const start=+level.value, begin=performance.now()
+ if(start===target){ render();return }
+ function tick(now){
+  const f=paused?1:Math.min(1,Math.max(0,(now-begin)/950))
+  const before=level.value
+  level.value=start+(target-start)*f*f*(3-2*f)
+  if(level.value!==before)render()
+  if(f<1)frame=requestAnimationFrame(tick)
+ }
+ tick(begin)
+}
+buttons.forEach((b,i)=>b.onclick=()=>preset(presets[step][i]))
+$('#next').onclick=()=>{select((step+1)%3);$('.intro').scrollIntoView({block:'nearest'})}
+level.oninput=()=>{stopTween();render()}
+function motion(){
+ document.body.classList.toggle('paused',paused)
+ const btn=$('#motion')
+ btn.title=paused?'開啟動態':'暫停動態'
+ btn.setAttribute('aria-label',btn.title)
+ btn.querySelector('path').setAttribute('d',paused?'M6 4L20 12L6 20Z':'M8 4V20M16 4V20')
+}
+$('#motion').onclick=()=>{stopTween();paused=!paused;motion()}
+motion()
+$('#expand').hidden=!document.fullscreenEnabled
+$('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onfullscreenchange=()=>{
+ const b=$('#expand')
+ b.title=document.fullscreenElement?'退出全螢幕':'全螢幕'
+ b.setAttribute('aria-label',b.title)
+}
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
 function drag(e){
  level.value=((step===0?290:400)-point(e).y)/80
@@ -261,6 +345,7 @@ function drag(e){
 svg.onpointerdown=e=>{
  const {x,y}=point(e)
  if((step===1&&x<340)||(step===2&&x>314)||y>420)return
+ stopTween()
  svg.setPointerCapture(e.pointerId)
  drag(e)
 }
