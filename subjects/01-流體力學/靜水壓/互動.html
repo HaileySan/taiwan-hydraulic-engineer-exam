@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水深加倍，推力呢？｜靜水壓實驗</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f4eb;color:#102f32;margin:0;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
+main{width:min(1140px,94%);margin:24px auto}
+header,section,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #a5b8af;padding-bottom:14px;font-weight:650;letter-spacing:.1em}
+small{font:600 12px monospace;letter-spacing:.13em;color:#47655e}
+h1{font-size:clamp(26px,4vw,50px);letter-spacing:-.03em;line-height:1.25;margin:24px 0}
+section{align-items:stretch;gap:0;background:#fffef8;border:1px solid #c4d0c6;border-radius:20px;overflow:hidden}
+figure{margin:0;width:66%;background:#0d3138;color:white;display:flex;flex-direction:column}
+svg{width:100%;display:block;flex:1;touch-action:pan-x;user-select:none;cursor:ns-resize}
+text{fill:white;font-weight:550;font-size:19px}
+figcaption{padding:12px 5%;display:flex;gap:24px;font-size:14px;color:#d0e5df}
+aside{flex:1;padding:3%;display:flex;flex-direction:column;justify-content:center}
+output,strong{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700}
+output{color:#007970}
+input{width:100%;margin:12px 0 16px;accent-color:#007970;height:26px;cursor:pointer}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;background:transparent;border:1px solid #abbfb5;border-radius:10px;min-height:44px;flex:1}
+button[aria-pressed=true],button:hover{background:#075950;color:white}
+hr{width:100%;border:0;border-top:1px solid #d1dcd5;margin:22px 0 14px}
+em{font-size:14px;font-style:normal}
+#force{color:#b74915}
+p{margin:10px 0 0}
+#why{background:#f6efdd;padding:12px 16px;border-radius:10px;font-size:15px}
+details{padding:18px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:850px){
+main{max-width:650px;margin:14px auto}section{display:block}figure{width:100%}aside{padding:16px}h1{margin:16px 0}text{font-size:25px}figcaption{font-size:12px;gap:10px;padding:8px 3%}hr{margin:14px 0 8px}strong,output{font-size:22px}header{font-size:14px}small{font-size:10px}}
+</style>
+<main>
+<header><span>◒　流體力學　／　靜水壓</span><small>01　 HYDROSTATICS</small></header>
+<h1>水深加倍，推力變幾倍？</h1>
+<section>
+<figure>
+<svg viewBox="0 0 660 460" role="img" aria-label="水庫側剖面，牆右側三角形表示錶壓分布。可上下拖動水面。">
+<defs>
+<linearGradient id="sky" x2="0" y2="1">
+<stop stop-color="#80c6c2"/><stop offset=".5" stop-color="#ffe4b6"/></linearGradient>
+<linearGradient id="sea" x2=".18" y2="1">
+<stop stop-color="#16b4b6"/><stop offset=".6" stop-color="#00647c"/><stop offset="1" stop-color="#003453"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" stroke="#bfe3d3" opacity=".18" fill="none"/></pattern>
+<pattern id="wall" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#768f86" stroke-width="2"/></pattern>
+<clipPath id="lake"><rect id="water" width="314" height="400"/></clipPath>
+</defs>
+<rect width="660" height="400" fill="url(#grid)"/>
+<rect width="314" height="400" fill="url(#sky)"/>
+<circle cx="207" cy="73" r="40" fill="#fff3c6"/>
+<path fill="#7ca9a0" d="M0 134L85 80 141 121 189 108 222 128 314 63V400H0Z"/>
+<path fill="#497f77" d="M0 55L34 74 68 110 101 119 176 173 235 140 261 128 314 118V400H0Z"/>
+<path fill="#23565b" d="M0 106L65 151 100 161 186 224 314 148V400H0Z"/>
+<g id="forest"></g>
+<g clip-path="url(#lake)">
+<rect id="blue" width="314" height="400" fill="url(#sea)"/>
+<g id="rays"></g><g id="dust"></g>
+</g>
+<rect x="314" y="45" width="26" height="355" fill="#dfe0cb"/>
+<rect x="314" y="45" width="26" height="355" fill="url(#wall)"/>
+<path d="M0 400H660" stroke="#92afa9" stroke-width="2"/>
+<text x="390" y="31" text-anchor="middle">直牆</text>
+<text x="540" y="55" text-anchor="middle" style="fill:#ffcf83">錶壓分布</text>
+<g id="surface">
+<path d="M0 0H314" stroke="#c2ffed" stroke-width="4"/>
+<rect x="117" y="-16" width="80" height="32" rx="16" fill="#fffdf0"/>
+<path d="M141 -4H173M141 4H173" stroke="#075950" stroke-width="3"/>
+</g>
+<path id="depth" stroke="white" fill="none" stroke-width="2"/>
+<text id="height" x="50"></text>
+<g id="plot"></g>
+<text x="158" y="439" text-anchor="middle">水庫剖面</text>
+<text x="500" y="439" text-anchor="middle" id="base"></text>
+</svg>
+<figcaption><span>↕ 拖動水面</span><span id="legend" style="color:#ffd08b">→ 箭頭越長，當地水壓越大</span></figcaption>
+</figure>
+<aside>
+<div class="line"><label for="level">水深 H</label><output for="level"></output></div>
+<input id="level" type="range" min="1" max="4" step=".1" value="2">
+<nav aria-label="比較水深"><button>2 m 基準</button><button>4 m 加倍</button></nav>
+<hr>
+<div class="line">底部錶壓 <strong id="pressure"></strong></div>
+<div class="line">整面牆合力 <strong id="force"></strong></div>
+<em>牆寬固定 1 m，合力水平向右。</em>
+<p id="why" aria-live="polite"></p>
+</aside>
+</section>
+<details><summary>為什麼看三角形面積？</summary>
+<p>水面錶壓為零，往下每深 1 m，錶壓就增加 9.81 kPa。取一條水平窄帶，它受到的推力等於當地錶壓乘上窄帶面積。</p>
+<p>把所有窄帶的推力加起來，就得到壓力三角形面積乘牆寬。三角形的平均壓力是底壓的一半。</p>
+<p>底壓 p = ρgH　　合力 F = ½ × p × H × b = ½ρgbH²</p>
+<p>假設淡水靜止，水面和牆外都通大氣。水密度 ρ = 1,000 kg/m³，重力加速度 g = 9.81 m/s²，牆寬 b = 1 m。圖中只比較各水位靜止後的結果。</p>
+</details>
+</main>
+<script>
+const $=s=>document.querySelector(s), level=$('#level'), svg=$('svg')
+const buttons=document.querySelectorAll('button')
+let seed=521
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function repeat(n,fn){return Array.from({length:n},(_,i)=>fn(i)).join('')}
+$('#forest').innerHTML=repeat(80,i=>{
+ const x=i*4,h=9+random()*34,y=x<186?114+x*.64:232-(x-186)*.59
+ return '<path fill="#23565b" d="M'+x+' '+y+'l6 -'+h+' 6 '+h+'Z"/>'
+})
+$('#dust').innerHTML=repeat(110,()=>'<circle fill="white" opacity=".25" cx="'+random()*314+'" cy="'+random()*400+'" r="'+random()*2+'"/>')
+$('#rays').innerHTML=repeat(12,()=>'<path fill="white" opacity=".045" d="M'+random()*480+' 0h'+random()*38+'l-240 400Z"/>')
+function render(){
+ const H=+level.value,d=80*H,y=400-d,L=70*H,r=H/2
+ $('output').textContent=H.toFixed(1)+' m'
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',H===2+2*i))
+ for(const id of ['#water','#blue']){ $(id).setAttribute('y',y); $(id).setAttribute('height',d) }
+ $('#surface').setAttribute('transform','translate(0 '+y+')')
+ $('#depth').setAttribute('d','M25 '+y+'h18m-9 0V400m-9 0h18')
+ $('#height').setAttribute('y',y+d/2+8)
+ $('#height').textContent=H.toFixed(1)+' m'
+ const pressure=(9.81*H).toFixed(2)
+ $('#base').textContent='底壓 '+pressure+' kPa'
+ $('#pressure').innerHTML=pressure+' <em>kPa</em>'
+ $('#force').innerHTML=(4.905*H*H).toFixed(2)+' <em>kN</em>'
+ // Each unit triangle spans 2 m of depth and 19.62 kPa of pressure.
+ const tiles=H===4?'<path d="M340 240H480V400Z" fill="#ffc476" opacity=".35"/>':''
+ const arrows=H===4?[[387,187],[387,347],[433,293],[527,347]].map(([x,Y],i)=>
+  '<circle cx="'+x+'" cy="'+Y+'" r="19" fill="#fff3cd"/><text x="'+x+'" y="'+(Y+8)+'" text-anchor="middle" style="fill:#103338;font-size:24px">'+(i+1)+'</text>').join(''):repeat(Math.round(H*2),i=>{
+  const f=(i+1)/Math.round(H*2),x=340+L*f,Y=y+d*f
+  return '<path d="M340 '+Y+'H'+x+'m-8 -5l8 5 -8 5" stroke="#ffc473" stroke-width="2" fill="none"/>'
+ })
+ const split=H===4?'<path d="M340 240H480V400L340 240" fill="none" stroke="white" stroke-width="2.5"/>':''
+ $('#plot').innerHTML='<path d="M340 '+y+'V400h'+L+'Z" fill="#fa943d" fill-opacity=".28" stroke="#ffbb67" stroke-width="2"/>'+tiles+arrows+split
+ $('#legend').textContent=H===4?'每一塊都等於 2 m 的壓力三角形':'→ 箭頭越長，當地水壓越大'
+ $('#why').textContent=H===4?'數數看，這裡有四個一樣大的三角形。水深和底壓各變成 2 倍，合力就是 2 × 2 = 4 倍。':H===2?'記住這個三角形。按「4 m 加倍」，看看大三角形裡能放進幾個它。':'與 2 m 相比，水深和底壓各為 '+r.toFixed(2)+' 倍。合力是兩者相乘，約為 '+(r*r).toFixed(2)+' 倍。'
+}
+buttons.forEach((b,i)=>b.onclick=()=>{level.value=2+2*i;render()})
+level.oninput=render
+function drag(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ level.value=(400-p.y)/80;render()
+}
+svg.onpointerdown=e=>{if(new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x>314)return;svg.setPointerCapture(e.pointerId);drag(e)}
+svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))drag(e)}
+render()
+</script>
+</html>
