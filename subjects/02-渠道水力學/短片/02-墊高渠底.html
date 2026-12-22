@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>渠底墊高，水面會升還是降？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const q = 2, g = 9.81, YC = Math.cbrt(q * q / g), EC = 1.5 * YC, E = y => y + q * q / (2 * g * y * y), K = 125
+const deep = e => { let a = YC, b = 4; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; E(m) < e ? a = m : b = m } return a }
+const E1 = E(1.6), DM = E1 - EC
+const beats = [
+  { dur: 8, say: ['一條平穩的渠道，水[g 又深又慢]。', '在渠底墊一塊 40 公分的凸起。'], cut: [0, .5] },
+  { dur: 2, say: '凸起正上方的水面，會怎樣？', ask: { options: ['跟著升高', '反而下降', '不變'], right: 1, yes: '對，反而下降。為什麼？', no: '大部分人都這樣猜。看看實際會怎樣。' } },
+  { dur: 9, say: ['水面掉下去了。', '渠底高了 40 公分，|水深卻少了 [g 48 公分]。'], cut: [0, .45] },
+  { dur: 13, say: ['為什麼？渠底墊高，|就從水的[p 本錢]裡扣掉 40 公分。', '在曲線上，點往左移 40 公分，|沿著上半段滑下來。', '這段曲線越靠近鼻尖越陡，|所以[g 水深]掉得比 40 公分還多。'], cut: [0, .32, .66] },
+  { dur: 11, say: ['再墊高一點呢？|點一路滑到鼻尖，剛好用光本錢。', '這時凸起上面剛好是[h 臨界水深]。|這是能墊高的極限。'], cut: [0, .55] },
+  { dur: 9, say: '做題就三步：先算上游的[p E₁]，|扣掉墊高的 [o Δz]，再回頭解[g 水深]。' },
+  { dur: 2, say: '換你試：上下拖動凸起的高度。|超過極限，上游會發生什麼事？' },
+]
+let dz = .3
+const drag = (x, y) => dz = clamp((470 - y) / K, 0, .9)
+film({
+  title: '渠底墊高，水面會升還是降？', beats, poster: [2, 1], drag, nudge: (dx, dy) => dz = clamp(dz - dy / 200, 0, .9),
+  note: '<p>一句話帶走：E₁ ＝ E₂ ＋ Δz。又深又慢的水，過凸起時水面會降；又淺又快的水剛好相反，會升。</p><p>假設凸起很平順，沒有能量損失，渠寬不變。三次式會解出兩個正的水深，來流又深又慢就取大的那個。</p>',
+  next: '<p>下一支：<a href="03-太窄過不去.html">渠道太窄，水過不去會怎樣？</a></p>',
+  draw(S, now, i) {
+    const z = i < 1 ? .4 * S(0, .55, .85) : i < 4 ? .4 : i === 4 ? lerp(.4, DM, S(4, .05, .5)) : i === 5 ? lerp(DM, .4, S(5, 0, .3)) : lerp(.4, dz, S(6, 0, .3))
+    const e1 = Math.max(E1, EC + z), y1 = deep(e1), hide = i < 2 ? 1 : 0
+    const yb = 470, x0 = 40, x1 = i < 3 ? lerp(760, 760, 0) : lerp(760, 430, S(3, 0, .12)), w = x1 - x0
+    const bump = u => z * ease((u - .3) / .18) * (1 - ease((u - .72) / .16)), choke = E1 < EC + z - 1e-3
+    const lip = clamp((z - .4) / (DM - .4)), sup = e => { let a = .1, b = YC; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; E(m) > e ? a = m : b = m } return a }
+    const surf = u => { const b = bump(u); if (choke && u > .55) { return b + lerp(YC, .5, ease((u - .55) / .3)) } return b + deep(Math.max(EC, e1 - b)) }
+    const pts = curve(u => [x0 + u * w, yb - surf(u) * K + wave(u * w, now) * .5], 0, 1, 90), bed = curve(u => [x0 + u * w, yb - bump(u) * K], 0, 1, 90)
+    fade(1, () => {
+      if (hide) { // 猜之前先蓋住凸起上方的水面
+        const cover = S(0, .5, .6)
+        path([...pts, ...bed.reverse()], { fill: sea(yb - 1.6 * K, yb), close: true }); bed.reverse(); path(pts, { stroke: BLUE })
+        fade(cover, () => { box(x0 + .28 * w, yb - 1.95 * K, .62 * w, 1.0 * K, { fill: '#26344b', r: 14 }); text(x0 + .59 * w, yb - 1.45 * K, '？', { size: 70, color: GOLD }) })
+      } else { path([...pts, ...bed.reverse()], { fill: sea(yb - 1.7 * K, yb), close: true }); bed.reverse(); path(pts, { stroke: BLUE, w: 4 }) }
+      path([...bed, [x1, yb + 30], [x0, yb + 30]], { fill: '#6b5b4b', close: true }); path(bed, { stroke: '#a08a72', w: 4 })
+      for (let r = 1; r <= 3; r++) for (let k = 0; k < 9; k++) { const u = (now * .09 + k / 9 + r * .04) % 1, b = bump(u); if (!hide || u < .27 || u > .9) dot(x0 + u * w, yb - (b + (surf(u) - b) * r / 4) * K, 3, '#d5f0ff') }
+      const xm = x0 + .6 * w
+      fade(S(2, .05, .2) * (1 - S(3, 0, .1)), () => { path([[x0, yb - 1.6 * K], [x1, yb - 1.6 * K]], { stroke: INK, w: 2, dash: [8, 8] }); text(xm, yb - 1.6 * K - 30, '原本的水面', { size: 28 }); fade(S(2, .5, .65), () => { path([[xm, yb - z * K], [xm, yb - surf(.6) * K]], { stroke: PINK }); text(xm + 16, yb - z * K - 60, `${(surf(.6) - z).toFixed(2)} m`, { color: PINK, align: 'left', size: 32 }); path([[130, yb], [130, yb - 1.6 * K]], { stroke: PINK }); text(146, yb - 100, '1.60 m', { color: PINK, align: 'left', size: 32 }) }) })
+      fade(S(0, .85, 1) * (1 - S(3, 0, .1)), () => text(xm, yb + 58, '墊高 0.40 m', { color: ORANGE, size: 28 }))
+    })
+    // 比能曲線
+    fade(S(3, .08, .18), () => {
+      const X = 500, k = 125, Y = yb, pt = v => [X + E(v) * k, Y - v * k]; axes(X, Y, 280, 300, '比能 E', '水深 y')
+      path(curve(pt, .42, 2.05, 90), { stroke: GOLD, w: 4 }); path([[X, Y], [X + 1.9 * k, Y - 1.9 * k]], { stroke: LINE, w: 2, dash: [6, 7] })
+      const s = i === 3 ? S(3, .34, .6) : 1, e = e1 - z * s, a = pt(y1), b = pt(deep(Math.max(EC, e)))
+      dot(...a, 9, BLUE); path([[a[0], a[1]], [X + e * k, a[1]]], { stroke: ORANGE, w: 5 }); text((a[0] + X + e * k) / 2, a[1] - 26, 'Δz', { color: ORANGE, math: true, size: 32 }); path([[X + e * k, a[1]], b], { stroke: DIM, w: 2, dash: [5, 6] }); dot(...b, 11, INK)
+      fade(S(4, .5, .65) * (i < 6 ? 1 - S(5, 0, .2) : choke ? 1 : 0), () => { dot(...pt(YC), 11, PINK); text(X + EC * k + 20, Y - YC * k + 4, '鼻尖', { color: PINK, align: 'left', size: 28 }) })
+      fade(S(5, .1, .2) * (1 - S(6, 0, .3)), () => eq(400, 90, [['E₁', GOLD], '－', ['Δz', ORANGE], '＝', ['E₂', GOLD], '→', ['y₂', BLUE]], 48, S(5, .1, .5)))
+      fade(S(6, .4, 1), () => { grip(x0 + .6 * w, yb - z * K); text(230, 60, `墊高 ${z.toFixed(2)} m`, { color: ORANGE, size: 32 }); text(230, 104, choke ? `上游被迫抬高 ${((y1 - 1.6) * 100).toFixed(0)} cm` : `水面降 ${((1.6 - surf(.6)) * 100).toFixed(0)} cm`, { color: choke ? PINK : BLUE, size: 32 }) })
+    })
+  }
+})
+</script>
+</html>

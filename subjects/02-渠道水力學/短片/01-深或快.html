@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同樣的能量，為什麼有兩種水深？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const q = 2, g = 9.81, YC = Math.cbrt(q * q / g), E = y => y + q * q / (2 * g * y * y), K = 125, X0 = 440, Y0 = 440
+const beats = [
+  { dur: 9, say: ['兩條渠道，每秒流過的水一樣多。|一條[g 又深又慢]，一條[v 又淺又快]。', '它們的能量，可以完全一樣。|怎麼會有兩種答案？'], cut: [0, .5] },
+  { dur: 11, say: ['從渠底算起，水的本錢只有兩種：|[g 水深 y] 加上 [v 速度水頭 V²/2g]。', '兩段接起來的總長，|就叫[p 比能 E]。'], cut: [0, .5] },
+  { dur: 15, say: ['現在把水慢慢壓淺。流量不能變，|所以[g 越淺]，就得[v 跑越快]。', '一開始，[g 水深]省下的比較多，|[p 總長]變短。', '太淺之後，[v 速度]暴增，|[p 總長]又變長了。'], cut: [0, .3, .65] },
+  { dur: 10, say: ['中間有一個最省的點，|叫做[h 臨界水深]。', '這是送出這麼多水，|最少需要的[p 能量]。'], cut: [0, .5] },
+  { dur: 10, say: ['比最省的多一點能量，|一條直線就會切到兩個點。', '上面那點[g 深而慢]，|下面那點[v 淺而快]。這就是兩種水深。'], cut: [0, .5] },
+  { dur: 3, say: '如果能量比鼻尖那一點還小，|這麼多水過得去嗎？', ask: { options: ['過得去', '過不去'], right: 1, yes: '對，過不去。那一點就是底線。', no: '鼻尖左邊沒有曲線，|代表沒有任何水深做得到。' } },
+  { dur: 9, say: '矩形渠道有現成的公式：|[h 臨界水深]只看單寬流量 q，最小[p 比能]是它的 1.5 倍。' },
+  { dur: 2, say: '換你試：上下拖動水面，|看點怎麼沿著曲線走。' },
+]
+let me = 1.4
+const drag = (x, y) => me = clamp((Y0 - y) / K, .33, 2.3)
+film({
+  title: '同樣的能量，為什麼有兩種水深？', beats, poster: [4, 1], drag, nudge: (dx, dy) => me = clamp(me - dy / 180, .33, 2.3),
+  note: '<p>一句話帶走：流量固定時，能量可以存成「深」或存成「快」；臨界是最省的那一點，福祿數剛好等於 1。</p><p>例子是矩形渠道，每公尺寬每秒流 2 m³。非矩形斷面不能套這條公式，要用 Q²T ＝ gA³。</p>',
+  next: '<p>下一支：<a href="02-墊高渠底.html">渠底墊高，水面會升還是降？</a></p>',
+  draw(S, now, i) {
+    const flow = (x0, x1, yb, d, k, col) => { water(x0, x1, yb - d * k, yb, now); floor(yb, x0, x1); const v = q / d; for (let r = 0; r < Math.max(1, Math.round(d * k / 26)); r++) for (let j = 0; j < 6; j++) dot(x0 + (now * v * 32 + j * (x1 - x0) / 6 + r * 23) % (x1 - x0), yb - 13 - r * 26, 3.4, '#d5f0ff') }
+    fade(1 - S(1, 0, .08), () => { const y2 = .437; flow(60, 370, 400, 1.4, 130); flow(430, 740, 400, y2, 130); text(215, 180, '深 1.40 m，慢', { color: BLUE }); text(585, 300, `淺 ${y2.toFixed(2)} m，快`, { color: GREEN }); fade(S(0, .55, .7), () => text(400, 90, '能量都是 1.50 m', { color: GOLD, size: 38, weight: 650 })) })
+    const y = i < 2 ? 2 : i === 2 ? lerp(2, .36, S(2, .06, .92)) : i === 3 ? lerp(.36, YC, S(3, 0, .3)) : i < 7 ? YC : lerp(YC, me, S(7, 0, .3))
+    fade(S(1, .04, .12), () => {
+      flow(50, 330, Y0, y, K)
+      const two = S(4, .04, .2) * (1 - S(6, 0, .15)), pt = v => [X0 + E(v) * K, Y0 - v * K]
+      axes(X0, Y0, 340, 330, '比能 E', '水深 y')
+      // 橫條：水深＋速度水頭
+      const py = Y0 - y * K, m = S(1, .1, .35), n = S(1, .3, .5)
+      fade(1 - two, () => { path([[330, py], [X0, py]], { stroke: DIM, w: 2, dash: [5, 6] }); box(X0, py - 9, y * K * m, 18, { fill: BLUE, r: 3 }); box(X0 + y * K, py - 9, (E(y) - y) * K * n, 18, { fill: GREEN, r: 3 }) })
+      const from = i < 2 ? 2 : i === 2 ? y : .33
+      fade(S(2, .02, .06), () => { path(curve(v => pt(v), from, i > 6 ? 2.35 : 2.2, 100).filter(p => p[0] < 792), { stroke: GOLD, w: 5 }); fade(S(2, .3, .4), () => path([[X0, Y0], [X0 + 2.2 * K, Y0 - 2.2 * K]], { stroke: LINE, w: 2, dash: [6, 7] })) })
+      fade((1 - two) * n, () => { dot(...pt(y), 10, GOLD); if (i < 3 || i === 7) text(y > YC ? pt(y)[0] - 110 : clamp(pt(y)[0], 540, 690), y > YC ? py - 32 : py + 28, `E ＝ ${E(y).toFixed(2)} m`, { color: GOLD, size: 30 }) })
+      fade(S(3, .3, .45) * (i < 7 ? 1 : 0), () => { path([[X0, Y0 - YC * K], [X0 + 1.5 * YC * K, Y0 - YC * K]], { stroke: PINK, w: 3 }); eq(X0 - 34, Y0 - YC * K, [['y_c', PINK]], 32); dot(...pt(YC), 11, PINK) })
+      fade(two, () => { const e = 1.5, xe = X0 + e * K; path([[xe, Y0], [xe, Y0 - 290]], { stroke: INK, dash: [8, 8] }); fade(S(4, .3, .45), () => { dot(...pt(1.4), 12, BLUE); text(xe + 22, Y0 - 1.36 * K, '深而慢', { color: BLUE, align: 'left' }); dot(...pt(.437), 12, GREEN); text(xe + 40, Y0 - .62 * K, '淺而快', { color: GREEN, align: 'left' }) }) })
+      fade(S(6, .1, .2) * (1 - S(7, 0, .2)), () => { box(40, 60, 330, 210, { fill: BG, r: 14 }); eq(205, 112, [['y_c', PINK], '＝', '（', { n: 'q²', d: 'g' }, '）', { sup: '1/3' }], 40, S(6, .1, .35)); eq(205, 220, [['E_c', GOLD], '＝', '1.5', ['y_c', PINK]], 44, S(6, .45, .65)) })
+      fade(S(7, .4, 1), () => { grip(190, py); text(190, 60, `流速 ${(q / y).toFixed(1)} m/s`, { color: GREEN, size: 32 }); text(190, 104, y > YC + .02 ? '深而慢' : y < YC - .02 ? '淺而快' : '臨界', { color: y > YC + .02 ? BLUE : y < YC - .02 ? GREEN : PINK, size: 32 }) })
+    })
+  }
+})
+</script>
+</html>

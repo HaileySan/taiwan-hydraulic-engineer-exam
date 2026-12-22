@@ -33,22 +33,25 @@ function text(x, y, s, { color = INK, size = 30, align = 'center', math, weight 
   c.font = math ? `italic ${size}px "STIX Two Text","Times New Roman",serif` : `${weight} ${size}px system-ui,"PingFang TC","Noto Sans TC",sans-serif`
   c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y)
 }
-// 一行算式，置中。項目可以是 '＝'、['p', GOLD]、['F_H', PINK]（底線後面是下標）、{ n: 'V²', d: '2g', c: GREEN }（分數）、{ r: '2gh', c: GREEN }（根號）
+// 一行算式，置中。項目可以是 '＝'、['p', GOLD]、['F_H', PINK]（底線後面是下標）、{ n: 'V²', d: '2g', c: GREEN }（分數）、{ r: '2gh', c: GREEN }（根號）、{ sup: '1/3' }（上標）
 function eq(x, y, toks, size = 44, show = 1) {
   if (show <= 0) return
   const isMath = s => /^[A-Za-zα-ωΔΣ²³⁄√½¼]{1,3}$/.test(s) && !/^(kN|kPa|sin|cos|tan|log|ln)$/.test(s)
-  const seg = toks.map(t => {
+  const gap = size * .24, seg = toks.map(t => {
+    if (typeof t === 'string') t = [t]            // 字串自帶 .sup 方法，會被誤認成上標
     if (t.n) { const w = Math.max(...[t.n, t.d].map(s => { text(0, -999, s, { size: size * .72, math: isMath(s) }); return c.measureText(s).width })); return { ...t, w: w + 8 } }
+    if (t.sup) { text(0, -999, t.sup, { size: size * .6 }); return { ...t, w: c.measureText(t.sup).width - gap } }
     if (t.r) { t.m = !/[一-龥]/.test(t.r); text(0, -999, t.r, { size: size * 1.05, math: t.m }); return { ...t, w: c.measureText(t.r).width + size * .5 } }
     const [s, col = INK] = [].concat(t), [b, sub] = s.split('_'), m = isMath(b), z = m ? size * 1.15 : size
     text(0, -999, b, { size: z, math: m }); const wb = c.measureText(b).width
     let ws = 0; if (sub) { text(0, -999, sub, { size: size * .6 }); ws = c.measureText(sub).width + 2 }
     return { b, sub, m, z, col, wb, w: wb + ws }
   })
-  const gap = size * .24; const all = seg.reduce((a, s) => a + s.w, 0) + gap * (seg.length - 1); let X = x - all / 2
+  const all = seg.reduce((a, s) => a + s.w, 0) + gap * (seg.length - 1); let X = x - all / 2
   c.save(); if (show < 1) { c.beginPath(); c.rect(X - 10, y - size * 2, (all + 20) * show, size * 4); c.clip() }
   for (const s of seg) {
     if (s.n) { const q = { color: s.c || INK, size: size * .72 }, cx = X + s.w / 2; text(cx, y - size * .46, s.n, { ...q, math: isMath(s.n) }); text(cx, y + size * .5, s.d, { ...q, math: isMath(s.d) }); path([[X, y], [X + s.w, y]], { stroke: q.color, w: 2.5 }) }
+    else if (s.sup) text(X - gap, y - size * .42, s.sup, { color: s.c || INK, size: size * .6, align: 'left' })
     else if (s.r) { const q = s.c || INK; path([[X, y + 2], [X + size * .1, y - 2], [X + size * .22, y + size * .42], [X + size * .4, y - size * .55], [X + s.w, y - size * .55]], { stroke: q, w: 3 }); text(X + size * .45, y, s.r, { color: q, size: size * 1.05, math: s.m, align: 'left' }) }
     else { text(X, y, s.b, { color: s.col, size: s.z, math: s.m, align: 'left' }); if (s.sub) text(X + s.wb + 2, y + size * .34, s.sub, { color: s.col, size: size * .6, align: 'left' }) }
     X += s.w + gap

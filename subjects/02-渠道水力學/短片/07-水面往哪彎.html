@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水面會往上翹，還是往下彎？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const YN = 1.5, YC = .9, K = 130, YB = 460, X0 = 40, XW = 720
+// 緩坡、寬渠道：dy/dx 正比於 (1-(yn/y)^(10/3)) / (1-(yc/y)^3)；橫向尺度為示意
+const slope = y => (1 - Math.pow(YN / y, 10 / 3)) / (1 - Math.pow(YC / y, 3))
+const march = (y0, dir, len, rate) => { const p = [y0]; let y = y0; for (let k = 0; k < 240; k++) { for (let j = 0; j < 60; j++) { y += dir * slope(y) * rate * len / 14400; if ((y0 > YC) !== (y > YC) || Math.abs(y - YC) < .004) { p.push(YC); return p } } p.push(y) } return p }
+const M1 = march(2.45, -1, 1, 2.2), M2 = march(.91, -1, 1, 1.4), M3 = march(.28, 1, 1, .11)
+const at1 = (p, u) => p[Math.min(p.length - 1, Math.max(0, Math.round(u * 240)))]
+const beats = [
+  { dur: 9, say: ['河裡蓋一座壩，|壩前的水面會往上翹。', '河到了懸崖邊，|水面會往下彎。誰決定的？'], cut: [0, .5] },
+  { dur: 11, say: ['先畫兩條線。|[g y_n]：這條河平常的水深，重力跟摩擦打平。', '[h y_c]：臨界水深，最省能量的那一點。|這條河坡度緩，[g y_n] 比較高。'], cut: [0, .5] },
+  { dur: 10, say: ['壩把水墊得比[g 平常]還深。', '離壩越遠，墊高的越少，|水面慢慢貼回 [g y_n]。這條叫 M1。'], cut: [0, .4] },
+  { dur: 10, say: ['懸崖邊沒東西擋，水掉下去。', '水面從 [g y_n] 往下彎，|靠近 [h y_c] 時突然變陡。這條叫 M2。'], cut: [0, .35] },
+  { dur: 10, say: ['閘門底下衝出來的水，比 [h y_c] 還淺。', '一路被摩擦拖慢，越來越深，|到 [h y_c] 之前就跳起來了。這條叫 M3。'], cut: [0, .4] },
+  { dur: 13, say: ['三條都來自同一條式子。', '上面看 [g y_n]：水比平常深，|摩擦小，上面是正的。', '下面看 [h y_c]：比臨界深，下面是正的。|同號往上翹，異號往下彎。'], cut: [0, .25, .6] },
+  { dur: 2, say: '水深夾在 [g y_n] 和 [h y_c] 中間。|往下游走，水會變深還是變淺？', ask: { options: ['變深', '變淺'], right: 1, yes: '對。上面負、下面正，所以變淺。', no: '比平常淺，上面是負的；|比臨界深，下面是正的。相除是？' } },
+  { dur: 2, say: '換你試：上下拖，選一個水深，|看水面往下游會怎麼走。' },
+]
+let me = 2.1
+film({
+  title: '水面會往上翹，還是往下彎？', beats, poster: [2, 1], drag: (x, y) => { let v = clamp((YB - y) / K, .2, 2.6); for (const q of [YN, YC]) if (Math.abs(v - q) < .025) v = q + (v < q ? -.025 : .025); me = v }, nudge: (dx, dy) => me = clamp(me - dy / 200, .2, 2.6),
+  note: '<p>一句話帶走：dy/dx ＝ (S₀ － S<sub>f</sub>) ÷ (1 － Fr²)。跟 y<sub>n</sub> 比決定上面的正負，跟 y<sub>c</sub> 比決定下面的正負。</p><p>這裡畫的是緩坡（M 型，y<sub>n</sub> 大於 y<sub>c</sub>）。陡坡兩條線會對調，判斷方法一樣。為了看清楚，水平距離壓縮過；很靠近臨界時水面彎得急，這條式子就不準了。</p>',
+  next: '<p>下一支：<a href="08-會走的水躍.html">閘門突然關上，浪怎麼跑？</a></p>',
+  draw(S, now, i) {
+    const X = u => X0 + XW * u, Y = y => YB - y * K
+    const line = (y, col, s, a) => fade(a, () => { path([[X0, Y(y)], [X0 + XW, Y(y)]], { stroke: col, w: 3, dash: [11, 8] }); eq(X0 + XW - 20, Y(y) - 24, [[s, col]], 34) })
+    const body = (fn, a = 1, u0 = 0, u1 = 1) => fade(a, () => { const p = curve(u => [X(u), Y(fn(u)) + wave(u * 700, now) * .5], u0, u1, 120); path([...p, [X(u1), YB], [X(u0), YB]], { fill: sea(Y(2.4), YB), close: true }); path(p, { stroke: BLUE, w: 5 }) })
+    const m1 = u => u > .86 ? at1(M1, 0) : at1(M1, (.86 - u) / .86), m2 = u => u > .84 ? .9 : at1(M2, (.84 - u) / .84)
+    const L3 = .5, y3 = u => at1(M3, u / L3 * (M3.length - 1) / 240)
+    const v1 = Math.max(i === 0 ? S(0, .02, .1) * (1 - S(0, .44, .52)) : 0, S(2, .02, .1) * (1 - S(3, 0, .06))), v2 = Math.max(i === 0 ? S(0, .48, .56) : 1 - S(1, 0, .06), S(3, .02, .1) * (1 - S(4, 0, .06))) * (i === 2 ? 0 : 1), v3 = S(4, .02, .1) * (1 - S(5, 0, .06))
+    const bed = (u = 1) => { box(X0, YB, XW * u, 26, { fill: '#6b5b4b' }) }
+    fade(i === 0 || i === 1 ? 1 : 0, () => { if (i === 1) { body(() => YN, S(1, .02, .12)); bed() } })
+    fade(v1, () => { body(m1, 1, 0, .86); bed(); box(X(.86), Y(2.55), 24, 2.55 * K, { fill: '#a9b4c2', r: 3 }) })
+    fade(v2 * (i === 1 ? 0 : 1), () => { body(m2, 1, 0, .84); bed(.84); const p = curve(u => [X(.84) + 90 * u, Y(.9) + 190 * u * u], 0, 1, 20); path(p, { stroke: '#3b8fc4', w: 30 }) })
+    fade(v3, () => { body(u => y3(u), 1, .04, .42); bed(); box(X0 - 10, Y(2.4), 28, 2.4 * K, { fill: sea(Y(2.4), YB) }); box(X(.03) - 4, 90, 14, Y(.3) - 90, { fill: '#a9b4c2' }); const e = y3(.42), sq = Math.max(1.15, YN); body(u => lerp(e, YN, Math.pow(clamp((u - .42) / .1), .6)) + (u < .54 ? Math.abs(Math.sin(u * 160 + now * 7)) * .06 : 0), 1, .42, 1); for (let j = 0; j < 14; j++) dot(X(.435 + j % 7 * .014) + 8 * Math.cos(now * 4 + j), Y(.9) + 14 * Math.sin(now * 5 + j * 2), 4, '#f3fbff') })
+    const lines = i === 7 ? 1 : i === 5 || i === 6 ? 1 : 1
+    fade(lines * (i > 0 ? 1 : 0), () => { line(YN, '#a7dcff', 'y_n', S(1, .1, .25)); line(YC, PINK, 'y_c', S(1, .5, .65)) })
+    fade(S(5, .02, .1) * (1 - S(7, 0, .3)), () => {
+      const f = S(5, .02, .1)
+      ;[[YN + .1, 2.5, '＋', '＋', '往上翹'], [YC, YN, '－', '＋', '往下彎'], [0, YC, '－', '－', '往上翹']].forEach(([a, b, n, d, s], k) => fade(S(5, .3 + k * .05, .4 + k * .05), () => { const y = Y((a + b) / 2) + (k ? 0 : 14); text(250, y, n, { color: '#a7dcff', size: 40 }); fade(S(5, .62, .7), () => { text(300, y, '÷', { color: DIM }); text(350, y, d, { color: PINK, size: 40 }); if (i === 5 || k !== 1) fade(S(5, .72, .8), () => text(490, y, s, { size: 32, color: s === '往上翹' ? GOLD : GREEN })) }) }))
+      eq(560, 80, [{ n: 'dy', d: 'dx' }, '＝', { n: 'S₀－Sf', d: '1－Fr²' }], 52, S(5, .04, .2)); floor(YB, X0, X0 + XW)
+    })
+    fade(S(7, .3, .9), () => {
+      const zone = me > YN ? 'M1：越來越深，往上翹' : me > YC ? 'M2：越來越淺，往下彎' : 'M3：越來越深，往上翹', p = march(me, 1, 1, me < YC ? .11 : .8), n = p.length - 1
+      const pts = p.map((y, k) => [120 + 600 * k / 240, Y(Math.min(y, 3))]); path([...pts, [pts[n][0], YB], [120, YB]], { fill: sea(Y(2.4), YB), close: true }); path(pts, { stroke: BLUE, w: 5 }); line(YN, '#a7dcff', 'y_n', 1); line(YC, PINK, 'y_c', 1); floor(YB, X0, X0 + XW); grip(120, Y(me)); text(420, 50, zone, { color: GOLD, size: 36, weight: 650 }); if (n < 239) text(Math.min(pts[n][0] + 20, 560), Y(YC) + 30, me < YC ? '在這之前就會水躍' : '掉到臨界', { color: PINK, size: 28, align: 'left' })
+    })
+  }
+})
+</script>
+</html>

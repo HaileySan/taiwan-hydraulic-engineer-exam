@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>丟顆石頭，漣漪能往上游走嗎？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const beats = [
+  { dur: 8, say: ['平靜的池塘，丟一顆石頭。|漣漪往四面八方跑，一樣快。', '水深 1 公尺時，|漣漪大約每秒跑 [p 3.1 公尺]。'], cut: [0, .5] },
+  { dur: 9, say: ['現在水慢慢往右流。|漣漪被帶著走，但還是能[g 往上游爬]。', '所以下游發生什麼事，|上游都會知道。'], cut: [0, .55] },
+  { dur: 8, say: '水流快到跟漣漪[h 一樣快]。|往上游的那一邊，就卡在原地不動。' },
+  { dur: 9, say: ['水流再快一點，|漣漪全部被沖往[v 下游]。', '上游完全不知道|下游發生了什麼事。'], cut: [0, .5] },
+  { dur: 10, say: ['水速除以漣漪的速度，|就是[p 福祿數]。', '小於 1，消息傳得上去。|大於 1，傳不上去。'], cut: [0, .5] },
+  { dur: 2, say: '一條急流，福祿數 2。下游的閘門突然關小，|上游的水面會馬上變嗎？', ask: { options: ['會', '不會'], right: 1, yes: '對，不會。消息傳不上去。', no: '漣漪都被沖走了，|誰去通知上游？' } },
+  { dur: 11, say: ['所以算水面線，要從[h 管得住的那一頭]開始算。', '水慢，聽下游的，[g 往上游算]。|水快，聽上游的，[v 往下游算]。'], cut: [0, .4] },
+  { dur: 2, say: '換你試：左右拖，改變水流的速度。' },
+]
+const C = Math.sqrt(9.81); let V = 1.5
+film({
+  title: '丟顆石頭，漣漪能往上游走嗎？', beats, poster: [1, .6], drag: x => V = slide(x) * 7, nudge: dx => V = clamp(V + dx / 100, 0, 7),
+  note: '<p>一句話帶走：Fr ＝ V/√(gD)。小於 1 是亞臨界，由下游控制；大於 1 是超臨界，由上游控制。</p><p>漣漪速度 √(gD) 只適用波長比水深長很多的淺水波。D 是水力深度（斷面積除以水面寬），矩形渠道就是水深。</p>',
+  next: '<p>下一支：<a href="05-突然跳起來.html">急流為什麼會突然跳起來？</a></p>',
+  draw(S, now, i) {
+    const v = i < 1 ? 0 : i === 1 ? 1.5 * S(1, .02, .15) : i === 2 ? lerp(1.5, C, S(2, 0, .15)) : i < 6 ? lerp(C, 6.2, S(3, 0, .15)) : i === 6 ? 1.5 : V
+    const cx = i < 7 ? (v > 4 ? 300 : 400) : 400, cy = 270, k = 46, H1 = 440
+    const page = i === 6 ? 1 - S(6, 0, .05) : 1
+    fade(page, () => {
+      c.save(); c.beginPath(); c.roundRect(40, 100, 720, 340, 14); c.clip(); c.fillStyle = sea(60, 520); c.fillRect(40, 100, 720, 340)
+      for (let r = 0; r < 9; r++) for (let j = 0; j < 9; j++) { const x = 40 + (((now * v * k) + j * 82 + r * 37) % 738 + 738) % 738; path([[x, 122 + r * 37], [x + 8 + v * 5, 122 + r * 37]], { stroke: '#8cc9ee', w: 2 }) }
+      const T = 3.4, n = 5
+      for (let j = 0; j < n; j++) { const a = ((now + j * T / n) % T); fade(1 - a / T, () => { c.beginPath(); c.arc(cx + v * a * k, cy, C * a * k, 0, 7); c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke() }) }
+      c.restore(); dot(cx, cy, 9, ORANGE)
+      box(40, 100, 720, 340, { stroke: '#c9d2de', r: 14, lw: 5 }); text(56, 474, '← 上游', { align: 'left', size: 28, color: DIM }); text(744, 474, '下游 →', { align: 'right', size: 28, color: DIM })
+      fade(i < 7 ? S(0, .5, .65) * (1 - S(4, 0, .1)) : 0, () => { text(230, 60, '漣漪 3.1 m/s', { color: GOLD, size: 32 }); if (i > 0) text(570, 60, `水流 ${v.toFixed(1)} m/s`, { color: GREEN, size: 32 }) })
+      fade(S(4, .04, .14) * (i < 7 ? 1 : 0), () => { eq(400, 50, [['Fr', GOLD], '＝', ['水速', GREEN], '÷', ['漣漪速度', GOLD], '＝', [(v / C).toFixed(1)]], 36, S(4, .04, .3)) })
+      fade(S(7, .2, .8), () => { const f = v / C; text(400, 54, `Fr ＝ ${f.toFixed(2)}　${f < .97 ? '消息傳得上去' : f > 1.03 ? '消息傳不上去' : '剛好卡住'}`, { color: f < .97 ? BLUE : f > 1.03 ? GREEN : PINK, size: 36, weight: 650 }); slider(V / 7) })
+    })
+    fade(S(6, .05, .14) * (1 - S(7, 0, .2)), () => {
+      const yb = 240; // 緩流：下游堰
+      path([...curve(u => [60 + u * 540, yb - 62 - 46 * Math.pow(u, 2.4)], 0, 1, 40), [600, yb], [60, yb]], { fill: sea(130, yb), close: true }); box(600, yb - 96, 20, 96, { fill: '#a9b4c2' }); floor(yb, 40, 760); text(60, 80, '水慢：下游的堰說了算', { color: BLUE, align: 'left', size: 32 })
+      fade(S(6, .45, .6), () => { arrow(560, yb + 38, 160, yb + 38, BLUE, 9); dot(600, yb + 38, 11, PINK) })
+      const y2 = 470; box(150, y2 - 180, 18, 148, { fill: '#a9b4c2' }); path([[40, y2 - 150], [150, y2 - 150], [150, y2], [40, y2]], { fill: sea(y2 - 150, y2), close: true }); path([[150, y2 - 32], [168, y2 - 30], ...curve(u => [168 + u * 590, y2 - 26 - 26 * u], 0, 1, 20), [758, y2], [150, y2]], { fill: sea(y2 - 90, y2), close: true }); floor(y2, 40, 760); text(200, y2 - 110, '水快：上游的閘門說了算', { color: GREEN, align: 'left', size: 32 })
+      fade(S(6, .6, .75), () => { arrow(200, y2 + 38, 640, y2 + 38, GREEN, 9); dot(160, y2 + 38, 11, PINK) })
+    })
+  }
+})
+</script>
+</html>

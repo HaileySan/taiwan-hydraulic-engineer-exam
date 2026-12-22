@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>急流為什麼會突然跳起來？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const g = 9.81, q = 2, conj = y => { const F = q * q / (g * y ** 3); return y / 2 * (Math.sqrt(1 + 8 * F) - 1) }, YC = Math.cbrt(q * q / g)
+const beats = [
+  { dur: 9, say: ['閘門底下衝出來的水，[v 又淺又快]。|走沒多遠，突然跳起來。', '跳完就變得[g 又深又慢]。|中間那團白浪，叫做水躍。'], cut: [0, .5] },
+  { dur: 9, say: ['像高速公路的車，|一頭衝進塞車的車陣。', '速度驟降，車距擠在一起。|水擠在一起，就只能往上長高。'], cut: [0, .5] },
+  { dur: 9, say: ['白浪不停翻滾，把[p 能量]磨成熱。|磨掉多少，事先不知道。', '所以[p 能量]這本帳，兩邊對不起來。|要換一本。'], cut: [0, .55] },
+  { dur: 14, say: ['改看[o 推力]。把水躍整塊框起來，|左右兩邊都在推它。', '左邊：水淺，[g 水壓]小；|但是衝得快，[v 衝力]大。', '右邊反過來。|水躍停在原地，兩邊就一定[o 推平手]。'], cut: [0, .3, .62] },
+  { dur: 10, say: ['[v 衝力]加上[g 水壓]，叫做[o 比力 M]。|跳前跳後，一樣大。', '解出來，跳多高只看上游的[p 福祿數]。'], cut: [0, .5] },
+  { dur: 2, say: '把下游的水面再墊高一點，|水躍會往哪邊移？', ask: { options: ['往上游', '往下游', '不動'], right: 0, yes: '對，右邊推力變大，把它往上游推。', no: '下游水變深，|右邊的推力變大還是變小？' } },
+  { dur: 9, say: '右邊推贏了，水躍就被推向上游，|最後可能把閘門出口整個淹掉。' },
+  { dur: 2, say: '換你試：上下拖左邊的水面。|來得越急，跳得越高，也磨掉越多能量。' },
+]
+let me = .3
+film({
+  title: '急流為什麼會突然跳起來？', beats, poster: [3, .95], drag: (x, y) => me = clamp((430 - y) / 130, .18, .72), nudge: (dx, dy) => me = clamp(me - dy / 900, .18, .72),
+  note: '<p>一句話帶走：水躍的能量對不平，推力對得平。前後比力相等，y₂/y₁ ＝ ½(√(1＋8Fr₁²) － 1)。</p><p>這條公式只適用矩形、平底的渠道。磨掉的能量是 (y₂－y₁)³ ÷ (4y₁y₂)。例子：每公尺寬每秒 2 m³，跳前水深 0.30 m，跳後 1.51 m。</p>',
+  next: '<p>下一支：<a href="06-不會越來越快.html">水往下坡流，為什麼不會越來越快？</a></p>',
+  draw(S, now, i) {
+    const k = 130, yb = 430, y1 = i < 7 ? .3 : lerp(.3, me, S(7, 0, .3)), y2 = conj(y1), car = S(1, .02, .1) * (1 - S(2, 0, .1)), xj = 370 - 210 * S(6, .1, .8) * (1 - S(7, 0, .2)), up = .16 * (S(5, .3, 1) * (1 - S(7, 0, .2)))
+    fade(1 - car, () => {
+      const L = 150, h = x => x < xj ? y1 : lerp(y1, y2 + up, ease((x - xj) / L * .5 + .5) * 2 - 1 > 0 ? Math.pow(clamp((x - xj) / L), .55) : 0), foam = x => clamp((x - xj) / 20) * clamp((xj + L + 30 - x) / 60), X = curve(x => x, 130, 760, 126)
+      const pts = X.map(x => [x, yb - h(x) * k - foam(x) * Math.abs(Math.sin(x * .13 + now * 7)) * 9 + (x > xj + L ? wave(x, now) : 0)])
+      path([...pts, [760, yb], [130, yb]], { fill: sea(yb - y2 * k, yb), close: true }); path(pts, { stroke: BLUE, w: 4 })
+      path([[40, yb - 300], [118, yb - 300], [118, yb], [40, yb]], { fill: sea(yb - 300, yb), close: true }); box(116, 80, 16, yb - 80 - y1 * k, { fill: '#a9b4c2', r: 2 }); floor(yb, 40, 760)
+      for (let j = 0; j < 14; j++) { const x = 132 + (now * 330 + j * 47) % Math.max(20, xj - 132); dot(x, yb - (.2 + .6 * (j % 3) / 2) * y1 * k, 3.4, '#d5f0ff') }
+      for (let j = 0; j < 26; j++) { const a = now * (2.4 + j % 4) + j * 1.7, r = 10 + j % 5 * 7; dot(xj + 26 + (j * 37 % (L - 30)) + r * Math.cos(a), yb - h(xj + 26 + (j * 37 % (L - 30))) * k * .62 + r * .7 * Math.sin(a), 4.5, '#f3fbff') }
+      for (let j = 0; j < 12; j++) { const x0 = xj + L, x = x0 + (now * 44 + j * 41) % Math.max(20, 756 - x0); dot(x, yb - (.15 + .7 * (j % 4) / 3) * y2 * k, 3.4, '#d5f0ff') }
+      fade((i < 7 ? S(0, .5, .65) * (1 - S(2, .3, .4)) : 0), () => { text(264, yb - 92, '0.30 m，6.7 m/s', { color: GREEN, size: 28 }); text(655, yb - y2 * k - 34, '1.51 m，1.3 m/s', { color: BLUE, size: 28 }) })
+      // 能量帳
+      fade(S(2, .5, .62) * (1 - S(3, 0, .08)), () => { const E1 = .3 + 2.265, E2 = 1.506 + .09, s = 60; for (const [x, e] of [[230, E1], [560, E2]]) box(x - 26, 190 - 0 - e * s, 52, e * s, { fill: GOLD, r: 5 }); text(230, 214, '跳前 2.57 m', { color: GOLD, size: 28 }); text(560, 214, '跳後 1.60 m', { color: GOLD, size: 28 }); text(395, 110, '磨掉 38%', { color: PINK, size: 32 }) })
+      // 推力帳：長度按比力換算
+      const s = 86, m = v => q * q / g / v, p = v => v * v / 2, a = xj - 34, b = xj + L + 22
+      fade(S(3, .05, .14) * (1 - S(5, .1, .5)), () => { box(a, yb - y2 * k - 34, b - a, y2 * k + 30, { stroke: INK, dash: [9, 8], r: 6 }) })
+      const L1 = S(3, .32, .46), R1 = S(3, .64, .78)
+      fade(S(3, .3, .4) * (i < 7 ? 1 - S(5, .1, .5) : 0), () => {
+        const yy = 110; box(a - p(y1) * s * L1 - 4, yy, p(y1) * s * L1 + 4, 34, { fill: BLUE }); box(a - (p(y1) + m(y1)) * s * L1 - 4, yy, m(y1) * s * L1, 34, { fill: GREEN }); text(a - 80, yy - 28, '衝力大', { color: GREEN, size: 28 })
+        fade(R1, () => { box(b, yy, p(y2) * s * R1, 34, { fill: BLUE }); box(b + p(y2) * s * R1, yy, m(y2) * s * R1, 34, { fill: GREEN }); text(b + 80, yy - 28, '水壓大', { color: BLUE, size: 28 }); text((a + b) / 2, yy + 18, '＝', { size: 50, color: ORANGE }) })
+      })
+      fade(S(4, .04, .12) * (1 - S(5, 0, .3)), () => { eq(230, 510, [['M', ORANGE], '＝', { n: 'q²', d: 'gy', c: GREEN }, '＋', { n: 'y²', d: '2', c: BLUE }], 42, S(4, .04, .3)); eq(585, 510, [{ n: 'y₂', d: 'y₁', c: BLUE }, '＝', { n: '1', d: '2' }, '（', { r: '1+8Fr²', c: GOLD }, '－1）'], 36, S(4, .5, .75)) })
+      fade(S(6, .1, .25) * (1 - S(7, 0, .2)), () => arrow(xj + 330, 150, xj + 190, 150, ORANGE, 12))
+      fade(S(7, .3, .9), () => { grip(210, yb - y1 * k); const F = q / y1 / Math.sqrt(g * y1), E1 = y1 + q * q / (19.62 * y1 * y1), dE = (y2 - y1) ** 3 / (4 * y1 * y2); text(470, 50, `Fr ＝ ${F.toFixed(1)}`, { color: GOLD, size: 34 }); text(470, 98, `${y1.toFixed(2)} m 跳到 ${y2.toFixed(2)} m`, { color: BLUE, size: 32 }); text(470, 144, `磨掉 ${(dE / E1 * 100).toFixed(0)}% 的能量`, { color: PINK, size: 32 }) })
+    })
+    // 車陣
+    fade(car, () => {
+      floor(400); const t = S.t; const N = 11
+      for (let j = 0; j < N; j++) { const stop = 700 - j * 74, free = 300 * (t * 1.05) - j * 190 + 260 - (j < 4 ? -999 : 0), x = j < 4 ? stop : Math.min(stop, free), fast = x < stop - 1; if (x < -60) continue; at(x, 400, () => { box(-32, -34, 64, 24, { fill: fast ? GREEN : BLUE, r: 9 }); path([[-20, -34], [-12, -50], [12, -50], [20, -34]], { fill: fast ? GREEN : BLUE, close: true }); for (const s of [-18, 18]) dot(s, -8, 8, INK) }) }
+      text(170, 250, '衝得快、車距大', { color: GREEN }); text(600, 250, '慢，擠成一團', { color: BLUE })
+    })
+  }
+})
+</script>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>渠道太窄，水過不去會怎樣？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const g = 9.81, Q = 6, B1 = 3, yc = q => Math.cbrt(q * q / g), E = (y, q) => y + q * q / (2 * g * y * y)
+const root = (e, q, up) => { const c0 = yc(q); let a = up ? c0 : .05, b = up ? 6 : c0; for (let k = 0; k < 44; k++) { const m = (a + b) / 2; (E(m, q) < e) === up ? a = m : b = m } return (a + b) / 2 }
+const E1 = E(1.6, 2), BMIN = Q / Math.sqrt(g * (E1 / 1.5) ** 3)
+const beats = [
+  { dur: 9, say: ['散場的時候，門太窄會怎樣？', '後面的人越擠越多，[h 隊伍變高]，|直到推得動為止。水也一樣。'], cut: [0, .4] },
+  { dur: 10, say: ['從上往下看渠道。|全部的水，都要擠過中間這一段。', '寬度剩一半多一點，|[g 每公尺寬]要過的水就快變成兩倍。'], cut: [0, .5] },
+  { dur: 12, say: ['每公尺要過的水越多，|曲線就整條往右移。', '意思是：想過得去，|[h 最低門票]變貴了。', '水手上的[p 能量]沒有變。|越窄，剩下的餘裕越少。'], cut: [0, .35, .68] },
+  { dur: 8, say: '窄到 [h 1.62 公尺]時，剛好碰到底線。|這是不影響上游的極限。' },
+  { dur: 2, say: '如果再縮窄到 1.2 公尺，|上游的水面會怎樣？', ask: { options: ['升高', '降低', '不變'], right: 0, yes: '對，升高。', no: '水的本錢不夠買門票。|它要怎麼湊錢？' } },
+  { dur: 13, say: ['本錢不夠，水先堵在前面，|上游[g 水位慢慢升高]。', '升到[p 能量]剛好夠付門票，|水才又過得去。這就叫 [h choking]。', '窄處被卡在[h 臨界水深]，|過了之後，變成又淺又快。'], cut: [0, .38, .72] },
+  { dur: 9, say: '做題先別急著解水深。|先比：[p 手上的 E₁] 夠不夠付 [h 窄處的 E_c]。' },
+  { dur: 2, say: '換你試：左右拖，改變窄處的寬度。' },
+]
+let b2 = 2.2
+const drag = x => b2 = lerp(.8, 3, slide(x))
+film({
+  title: '渠道太窄，水過不去會怎樣？', beats, poster: [5, 1], drag, nudge: dx => b2 = clamp(b2 + dx / 400, .8, 3),
+  note: '<p>一句話帶走：先比能量再解水深。E₁ ≥ E<sub>c2</sub> 就過得去；不夠，窄處就變臨界，上游水位抬高到剛好夠。</p><p>例子：流量 6 m³/s，渠寬 3 m，上游水深 1.6 m，渠底平、不計損失。如果窄處同時墊高 Δz，就比 E₁－Δz 和 E<sub>c2</sub>。</p>',
+  next: '<p>下一支：<a href="04-漣漪賽跑.html">丟顆石頭，漣漪能往上游走嗎？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      const jam = S(0, .35, .8); floor(470); for (const [a, b] of [[90, 210]]) box(560, 120, 26, 210, { fill: '#a9b4c2', r: 4 })
+      box(560, 120, 26, 238, { fill: '#a9b4c2', r: 4 })
+      for (let k = 0; k < 14; k++) { const col = Math.floor(k / 3), row = k % 3, show = row === 0 ? 1 : clamp(jam * 3 - row * .6 - col * .12); fade(show, () => diver(515 - col * 74 + Math.sin(now * 6 + k) * 2, 470 - row * 62, { now: now + k * .7, strain: row === 0 ? jam * .7 : .1 })) }
+      const p = now * .35 % 1; fade(Math.min(1, (1 - p) * 4), () => diver(600 + p * 170, 470, { now, look: 1 }))
+    })
+    const B = i < 1 ? 3 : i === 1 ? lerp(3, 2, S(1, .2, .5)) : i === 2 ? 2 : i < 5 ? lerp(2, BMIN, S(3, .05, .5)) : i < 7 ? lerp(BMIN, 1.2, S(5, 0, .16)) : lerp(1.2, b2, S(7, 0, .3))
+    const q2 = Q / B, ec = 1.5 * yc(q2), need = Math.max(E1, ec), rise = i === 5 ? S(5, .16, .6) : 1, e1 = lerp(E1, need, rise), choke = ec > E1 + .003
+    fade(S(1, .04, .12), () => {
+      // 俯視
+      const top = i === 1 ? 1 - S(2, 0, .06) : 0, pv = (cy, k, x0, x1) => {
+        const w = u => lerp(3, B, ease((u - .3) / .14) * (1 - ease((u - .66) / .14))), ed = s => curve(u => [lerp(x0, x1, u), cy + s * w(u) / 2 * k], 0, 1, 80)
+        path([...ed(-1), ...ed(1).reverse()], { fill: DEEP, close: true }); for (let r = -3; r <= 3; r++) for (let j = 0; j < 12; j++) { const u = (now * .07 + j / 12 + (r + 3) * .03) % 1; dot(lerp(x0, x1, u), cy + r / 7.5 * w(u) * k, 2.8, '#d5f0ff') } for (const s of [-1, 1]) path(ed(s), { stroke: '#c9d2de', w: 6 })
+      }
+      fade(top, () => { pv(270, 80, 40, 760); path([[120, 150], [120, 390]], { stroke: PINK }); text(136, 270, '3 m', { color: PINK, align: 'left' }); path([[400, 270 - B * 40], [400, 270 + B * 40]], { stroke: PINK }); text(416, 270, `${B.toFixed(1)} m`, { color: PINK, align: 'left' }); fade(S(1, .55, .68), () => { text(150, 450, '每公尺 2.0', { color: BLUE, size: 32 }); text(430, 450, `每公尺 ${q2.toFixed(1)}`, { color: BLUE, size: 32 }); text(660, 450, '（每秒 m³）', { color: DIM, size: 28 }) }) })
+      fade(i > 1 ? S(2, .04, .12) : 0, () => {
+        pv(114, 36, 40, 400)
+        // 側視
+        const k = 100, yb = 470, x0 = 40, w = 360, wd = u => lerp(3, B, ease((u - .3) / .14) * (1 - ease((u - .66) / .14)))
+        const dep = u => { const q = Q / wd(u), eN = Math.max(need, 1.5 * yc(q)); return choke && u > .55 ? root(eN, q, false) : root(eN, q, true) - (root(need, 2, true) - root(e1, 2, true)) * (1 - ease(u / .42)) }
+        const pts = curve(u => [x0 + u * w, yb - dep(u) * k], 0, 1, 90); path([...pts, [x0 + w, yb], [x0, yb]], { fill: sea(yb - 180, yb), close: true }); path(pts, { stroke: BLUE, w: 4 }); floor(yb, x0, x0 + w); text(x0, 500, '側面看', { color: DIM, size: 28, align: 'left' })
+        path([[x0, yb - 160], [x0 + w, yb - 160]], { stroke: DIM, w: 2, dash: [6, 8] })
+        // 曲線
+        const X = 480, Y = 470, s = 118, pt = v => [X + E(v, q2) * s, Y - v * s]; axes(X, Y, 300, 320, '', '水深 y')
+        path(curve(v => [X + E(v, 2) * s, Y - v * s], .45, 2.3, 80), { stroke: LINE, w: 3 }); path(curve(pt, Math.max(.3, yc(q2) * .52), 2.35, 90).filter(p => p[0] < 790), { stroke: BLUE, w: 5 }); dot(...pt(yc(q2)), 11, PINK)
+        const xe = X + e1 * s; path([[xe, Y], [xe, Y - 300]], { stroke: GOLD, w: 4, dash: [9, 7] }); text(xe - 8, Y - 322, '手上的能量', { color: GOLD, size: 28 }); text(X + ec * s, Y + 30, '門票', { color: PINK, size: 28 }); path([[X + ec * s, Y], [X + ec * s, Y - yc(q2) * s]], { stroke: PINK, w: 2, dash: [4, 6] })
+        fade(i === 7 ? S(7, .4, 1) : 0, () => { slider((b2 - .8) / 2.2, 538); text(400, 30, choke ? `寬 ${B.toFixed(1)} m：過不去，上游抬高 ${((root(e1, 2, true) - 1.6) * 100).toFixed(0)} cm` : `寬 ${B.toFixed(1)} m：過得去，上游不受影響`, { color: choke ? PINK : GREEN, size: 29 }) })
+        fade(S(6, .1, .2) * (1 - S(7, 0, .2)), () => { box(150, 200, 500, 150, { fill: BG, r: 16, stroke: LINE }); eq(400, 244, [['E₁', GOLD], '≥', ['E_c', PINK], '：', ['過得去', GREEN]], 38); eq(400, 306, [['E₁', GOLD], '<', ['E_c', PINK], '：', ['choking', PINK]], 38) })
+      })
+    })
+  }
+})
+</script>
+</html>

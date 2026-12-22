@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水往下坡流，為什麼不會越來越快？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const beats = [
+  { dur: 9, say: ['球放在斜坡上，會越滾越快。', '可是河水從山上流下來，|流了幾十公里，也沒有變成子彈。為什麼？'], cut: [0, .4] },
+  { dur: 12, say: ['切一塊水來看。|[g 重力]順著坡往下拉，大小固定。', '渠底和兩壁會[o 往回拖]。|水跑越快，拖得越大力。'], cut: [0, .5] },
+  { dur: 11, say: ['一開始[g 拉]比[o 拖]大，水加速。', '加速到[g 拉]跟[o 拖]一樣大，|就不再變快了。', '之後水深和流速都固定，|叫做[p 均勻流]。'], cut: [0, .35, .7] },
+  { dur: 12, say: ['[g 拉力]來自水的重量，看[g 斷面積 A]。|[o 拖力]來自水碰到的邊，看[o 濕周 P]。', '每一公尺邊，分到多少水來推？|這就是[p 水力半徑 R]。'], cut: [0, .55] },
+  { dur: 11, say: ['寫成公式，就是曼寧。', '[p R] 越大越快，[g 坡度]越陡越快，|壁面越粗，[o n] 越大，就越慢。'], cut: [0, .35] },
+  { dur: 2, say: '其他都不變，[g 坡度]變陡 4 倍，|流速變幾倍？', ask: { options: ['4 倍', '2 倍', '16 倍'], right: 1, yes: '對，2 倍，因為坡度要開根號。', no: '看公式裡坡度的次方，是二分之一。' } },
+  { dur: 9, say: '拖力跟速度的平方成正比。|速度 2 倍，拖力就 4 倍，剛好追上 4 倍的坡度。' },
+  { dur: 2, say: '面積固定 2 平方公尺，左右拖改變寬度。|哪個形狀流得最快？' },
+]
+let b = 3.4
+const A0 = 2, V = b => { const y = A0 / b, R = A0 / (b + 2 * y); return Math.cbrt(R * R) * Math.sqrt(.001) / .015 }
+film({
+  title: '水往下坡流，為什麼不會越來越快？', beats, poster: [2, 1], drag: x => b = lerp(.8, 5, slide(x)), nudge: dx => b = clamp(b + dx / 200, .8, 5),
+  note: '<p>一句話帶走：重力和摩擦打平，水深和流速就不再變。V ＝ (1/n) R<sup>2/3</sup> S<sup>1/2</sup>，R ＝ A/P。</p><p>公式用公制單位。R 用河床濕潤的邊來算，水面不算。矩形斷面最省的形狀是寬度等於水深的 2 倍。最後的例子：n ＝ 0.015、坡度 0.001。</p>',
+  next: '<p>下一支：<a href="07-水面往哪彎.html">水面會往上翹，還是往下彎？</a></p>',
+  draw(S, now, i) {
+    const slope = .2, ramp = i < 3 ? 1 : i === 3 ? 1 - S(3, 0, .1) : 0
+    fade(ramp, () => {
+      const y = x => 270 + slope * (x - 40), ball = S(1, 0, .08), sp = 1.2 * Math.tanh(i === 2 ? S.t * .42 : i === 1 ? .45 : 0)
+      const v = i === 1 ? .5 * S(1, .5, .9) : i === 2 ? lerp(.5, 1, Math.tanh(S.t * .5)) : 1
+      path([[30, y(30)], [770, y(770)], [770, 470], [30, 470]], { fill: '#4c4438', close: true }); path([[30, y(30)], [770, y(770)]], { stroke: '#a08a72', w: 5 })
+      fade(1 - ball, () => { const t = S.t % 3, x = 60 + 90 * t * t; if (x < 770) at(x, y(x) - 22, () => { dot(0, 0, 22, ORANGE); path([[-14, 0], [14, 0]], { stroke: BG, w: 4 }) }, x / 22) })
+      fade(ball, () => {
+        const d = 86; path([[30, y(30)], [30, y(30) - d], [770, y(770) - d], [770, y(770)]], { fill: sea(180, 420), close: true }); path([[30, y(30) - d], [770, y(770) - d]], { stroke: BLUE, w: 4 })
+        for (let r = 0; r < 3; r++) for (let j = 0; j < 10; j++) { const x = 34 + ((i > 0 ? now * 130 * (.4 + v * .6) : 0) + j * 74 + r * 25) % 730; dot(x, y(x) - 18 - r * 25, 3, '#d5f0ff') }
+        const x0 = 320, x1 = 450; path([[x0, y(x0) - 2], [x0, y(x0) - d], [x1, y(x1) - d], [x1, y(x1) - 2]], { stroke: INK, fill: '#5bb8f555', close: true, w: 4 })
+        const g = S(1, .1, .25), f = v * v, an = Math.atan(slope), xm = 385, ym = y(xm)
+        at(xm, ym, () => { arrow(75, -d / 2, 75 + 150 * g, -d / 2, BLUE, 13); fade(g, () => text(150, -d / 2 - 72, '重力拉', { color: BLUE })); arrow(56, 18, 56 - 150 * f * S(1, .5, .6), 18, ORANGE, 13); fade(S(1, .5, .6), () => text(-30, 54, '邊壁拖', { color: ORANGE })) }, an)
+      })
+      fade(S(2, .04, .12), () => { text(620, 80, `${(v * 2).toFixed(1)} m/s`, { color: GREEN, size: 50, weight: 650 }); text(620, 130, v > .985 ? '不再變快' : '還在加速', { color: v > .985 ? GOLD : DIM, size: 30 }); })
+    })
+    // 斷面
+    fade(S(3, .08, .18) * (1 - S(4, 0, .1)), () => {
+      const x0 = 110, x1 = 390, yt = 200, yb = 350; box(x0, yt, x1 - x0, yb - yt, { fill: DEEP }); path([[x0, yt], [x1, yt]], { stroke: BLUE, w: 4 }); path([[x0, 140], [x0, yb], [x1, yb], [x1, 140]], { stroke: '#c9d2de', w: 5 })
+      fade(S(3, .16, .28), () => text(250, 278, '面積 A', { color: INK, size: 34 }))
+      const m = S(3, .3, .5), P = [[x0, yt], [x0, yb], [x1, yb], [x1, yt]], len = [150, 280, 150]; let rest = 580 * m; const pts = [P[0]]; for (let j = 0; j < 3 && rest > 0; j++) { const r = Math.min(1, rest / len[j]); pts.push([lerp(P[j][0], P[j + 1][0], r), lerp(P[j][1], P[j + 1][1], r)]); rest -= len[j] } if (m > 0) path(pts, { stroke: ORANGE, w: 11 }); fade(m, () => text(250, 396, '碰到的邊 P', { color: ORANGE }))
+      eq(600, 260, [['R', GOLD], '＝', { n: 'A', d: 'P', c: INK }], 76, S(3, .55, .75))
+    })
+    fade(S(4, .04, .12) * (1 - S(7, 0, .2)), () => {
+      const s = S(6, 0, .1); eq(400, 170, [['V', GREEN], '＝', { n: '1', d: 'n', c: ORANGE }, ['R', GOLD], { sup: '2/3', c: GOLD }, ['S', BLUE], { sup: '1/2', c: BLUE }], 84, S(4, .04, .3))
+      fade(1 - s, () => { for (const [x, col, a, k] of [[190, GOLD, 'R 大：碰壁的比例少', .4], [190, BLUE, 'S 大：拉得用力', .52], [190, ORANGE, 'n 大：壁面粗糙', .64]]) fade(S(4, k, k + .1), () => text(230, 330 + (k - .4) / .12 * 54, a, { color: col, align: 'left', size: 34 })) })
+      fade(s, () => { const u = S(6, .1, .3), w = S(6, .4, .7); text(210, 340, '拉力', { color: BLUE, align: 'right' }); box(230, 320, lerp(110, 440, u), 40, { fill: BLUE, r: 6 }); text(210, 410, '拖力', { color: ORANGE, align: 'right' }); const v = lerp(1, 2, w); box(230, 390, 110 * v * v, 40, { fill: ORANGE, r: 6 }); text(450, 480, `流速 ${v.toFixed(1)} 倍 → 拖力 ${(v * v).toFixed(1)} 倍`, { color: GREEN, size: 34 }) })
+    })
+    fade(S(7, .3, .9), () => {
+      const y = A0 / b, k = 110, yb = 400, x = 400 - b * k / 2; box(x, yb - y * k, b * k, y * k, { fill: DEEP }); path([[x, yb - y * k], [x + b * k, yb - y * k]], { stroke: BLUE, w: 4 }); path([[x, yb - y * k], [x, yb], [x + b * k, yb], [x + b * k, yb - y * k]], { stroke: ORANGE, w: 10 })
+      const best = Math.abs(b - 2) < .12; text(400, 42, `流速 ${V(b).toFixed(2)} m/s`, { color: best ? GOLD : GREEN, size: 40, weight: 650 }); text(400, 92, best ? '最快！寬度剛好是水深的 2 倍' : `碰到的邊 ${(b + 2 * y).toFixed(2)} m`, { color: best ? GOLD : ORANGE, size: 30 }); text(400, yb + 40, `寬 ${b.toFixed(1)} m，深 ${y.toFixed(2)} m`, { size: 28 }); slider((b - .8) / 4.2)
+    })
+  }
+})
+</script>
+</html>

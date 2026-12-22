@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>閘門突然關上，浪怎麼跑？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const g = 9.81, y1 = 1, V1 = 2
+const solve = v2 => { let a = 1.0001, b = 3; for (let k = 0; k < 50; k++) { const y2 = (a + b) / 2, cc = (y1 * V1 - y2 * v2) / (y2 - y1); (V1 + cc) ** 2 > g * y2 * (y1 + y2) / (2 * y1) ? a = y2 : b = y2 } return [a, (y1 * V1 - a * v2) / (a - y1)] }
+const [Y2, C] = solve(0)
+const beats = [
+  { dur: 10, say: ['渠道裡的水正往右流。|閘門突然關上。', '水被擋住，只好堆高。|堆高的地方，一路往[p 上游]推過去。'], cut: [0, .4] },
+  { dur: 9, say: ['這道往前走的水牆，叫做[p 湧浪]。', '它一直在動，每一刻都不一樣，|不好算。'], cut: [0, .5] },
+  { dur: 12, say: ['換個位置看：|跳到浪上，跟著它一起跑。', '浪就不動了。|換成水朝著你衝過來。', '這不就是[o 水躍]嗎？'], cut: [0, .35, .72] },
+  { dur: 2, say: `水流每秒 2.0 公尺，浪迎面每秒跑 ${C.toFixed(1)} 公尺。|站在浪上看，水每秒衝過來多快？`, ask: { options: [`${(C - V1).toFixed(1)} 公尺`, `${C.toFixed(1)} 公尺`, `${(C + V1).toFixed(1)} 公尺`], right: 2, yes: '對，迎面而來，兩個速度相加。', no: '像兩台車對開，|看起來會快很多。' } },
+  { dur: 13, say: ['所以只要多做一步：|把每個流速都換成[v 浪上看到的]流速。', '然後照[o 水躍]算：[g 水量]一樣、[o 比力]一樣。|兩條式子，解出浪高和浪速。'], cut: [0, .45] },
+  { dur: 2, say: '換你試：左右拖，改變閘門關多少。|關得越多，浪越高還是越矮？' },
+]
+let shut = 1
+film({
+  title: '閘門突然關上，浪怎麼跑？', beats, poster: [2, 1], drag: x => shut = clamp(slide(x), .06, 1), nudge: dx => shut = clamp(shut + dx / 400, .06, 1),
+  note: `<p>一句話帶走：跟著浪跑，湧浪就變成停住的水躍。流速換成相對速度，再用連續和比力。</p><p>例子：矩形渠道，水深 1 m、流速 2 m/s，閘門全關。解出浪後水深 ${Y2.toFixed(2)} m，浪往上游每秒 ${C.toFixed(2)} m。不計渠底摩擦。</p>`,
+  next: '<p>渠道水力學的短片到這裡結束。</p>',
+  draw(S, now, i) {
+    const k = 130, yb = 400, v2 = i < 5 ? 0 : V1 * (1 - lerp(1, shut, S(5, 0, .3))), [h2, cw] = i < 5 ? [Y2, C] : solve(v2), s = 46
+    const ride = i === 2 ? S(2, .1, .35) : i > 2 && i < 5 ? 1 : 0, gx = 720
+    // 鏡頭：ride=1 時跟著浪走
+    const closed = i === 0 ? S(0, .28, .32) : 1
+    let front = i === 0 ? gx - Math.max(0, S.t - 3.1) * cw * s * .62 : i === 1 ? gx - 385 - S.t * cw * s * .14 : i === 5 ? gx - (now * cw * s * .7) % 620 : 400
+    if (i === 2) front = lerp(280, 400, S(2, .02, .3)); front = Math.max(-40, front)
+    const cam = i === 2 && ride < 1 ? 0 : 0, pts = curve(x => [x, yb - (x < front ? y1 : lerp(y1, h2, Math.pow(clamp((x - front) / 46), .6))) * k + wave(x, now) * .5 - (x > front && x < front + 60 ? Math.abs(Math.sin(x * .2 + now * 8)) * 8 : 0)], 30, ride > .5 ? 770 : gx, 150)
+    path([...pts, [ride > .5 ? 770 : gx, yb], [30, yb]], { fill: sea(yb - h2 * k, yb), close: true }); path(pts, { stroke: BLUE, w: 4 })
+    // 渠底的石頭：跟著浪跑時往右退
+    box(30, yb, 740, 24, { fill: '#6b5b4b' }); for (let j = 0; j < 8; j++) dot(40 + ((j * 97 + ride * now * cw * s) % 720), yb + 12, 6, '#a08a72')
+    const vL = V1 + ride * cw, vR = v2 + ride * cw
+    for (let j = 0; j < 30; j++) { const L = Math.max(30, front - 30), x = 30 + (now * vL * s + j * 67) % L; if (j < L / 24) dot(x, yb - (.15 + .7 * (j % 4) / 3) * y1 * k, 3.4, '#d5f0ff') }
+    for (let j = 0; j < 30; j++) { const a = front + 60, L = (ride > .5 ? 766 : gx) - a; if (L > 30 && j < L / 22) dot(a + (now * vR * s + j * 71) % L, yb - (.12 + .76 * (j % 5) / 4) * h2 * k, 3.4, '#d5f0ff') }
+    if (front < gx - 20) for (let j = 0; j < 10; j++) dot(front + 24 + 14 * Math.cos(now * 6 + j), yb - 1.25 * k + 22 * Math.sin(now * 5 + j * 1.9), 4.5, '#f3fbff')
+    fade(1 - ride, () => box(gx, lerp(yb - 330, yb - 262, 1) - (1 - closed) * 0, 18, i === 0 ? lerp(120, 262, closed) : 262, { fill: '#c9d2de', r: 3 }))
+    fade(i < 2 ? S(0, .5, .62) : i === 5 ? 1 : 0, () => { arrow(front + 30, 130, front - 90, 130, GOLD, 10) })
+    fade(ride, () => at(front + 34, yb - 1.42 * k - 12, () => diver(0, 0, { now, look: -1 }), 0, .9))
+    fade(S(2, .74, .84) * (1 - S(4, 0, .1)), () => text(400, 90, '停住的水躍', { color: ORANGE, size: 40, weight: 650 }))
+    fade(S(4, .04, .16) * (1 - S(5, 0, .2)), () => {
+      arrow(80, yb - k - 40, 80 + 200, yb - k - 40, GREEN, 9); eq(170, yb - k - 84, [['V₁', GREEN], '＋', ['c', GOLD]], 40); arrow(560, yb - h2 * k - 34, 660, yb - h2 * k - 34, GREEN, 9); eq(610, yb - h2 * k - 76, [['c', GOLD]], 40)
+      eq(210, 490, [['y₁', BLUE], '（', ['V₁', GREEN], '＋', ['c', GOLD], '）＝', ['y₂', BLUE], ['c', GOLD]], 36, S(4, .5, .66)); eq(600, 490, [{ n: '(V₁+c)²', d: 'g y₁', c: GREEN }, '＝', { n: 'y₂(y₁+y₂)', d: '2y₁²', c: BLUE }], 36, S(4, .68, .86))
+    })
+    fade(S(5, .3, .9), () => { text(400, 40, `關掉 ${(shut * 100).toFixed(0)}% 的流速：浪高 ${((h2 - 1) * 100).toFixed(0)} cm`, { color: BLUE, size: 34 }); text(400, 84, `浪往上游每秒 ${cw.toFixed(2)} m`, { color: GOLD, size: 32 }); slider(shut) })
+  }
+})
+</script>
+</html>
