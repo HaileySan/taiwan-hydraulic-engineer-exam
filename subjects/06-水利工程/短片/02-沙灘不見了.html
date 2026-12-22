@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蓋一道突堤，為什麼隔壁沙灘不見了？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const B0 = 230, GX = 370, G2 = 560, bump = (x, a, w) => x >= 0 ? a * Math.exp(-x / w) : 0
+const beats = [
+  { dur: 9, say: ['為了保護港口，蓋了一道[o 突堤]。', '幾年後，隔壁的沙灘不見了。|沙被誰拿走了？'], cut: [0, .4] },
+  { dur: 13, say: ['盯著一粒沙看。|浪[g 斜斜]衝上來，把它推上去。', '水退的時候，直直滑下來。', '一上一下，沙就[p 往旁邊走了一步]。|一天幾千步，這叫沿岸漂沙。'], cut: [0, .32, .56] },
+  { dur: 10, say: ['沙灘不是不動，|而是一條[p 沙的河]。', '左邊[v 進來多少]，右邊[h 出去多少]。|剛好一樣，看起來才沒變。'], cut: [0, .42] },
+  { dur: 13, say: ['現在放下一道[o 突堤]，把河攔住。', '上游的沙過不去，|越堆越[v 寬]。', '下游沒有沙進來，|浪卻照樣把沙帶走，越來越[h 窄]。'], cut: [0, .26, .58] },
+  { dur: 2, say: '下游的居民也想蓋一道突堤。|這樣能解決嗎？', ask: { options: ['可以', '只是換下一家倒楣'], right: 1, yes: '對，缺口被推到更下游。', no: '沙的總量沒有變多。|再攔一次，更下游就更缺。' } },
+  { dur: 9, say: '第二道突堤，救了自己，|[h 缺口]就搬到再下一家。' },
+  { dur: 13, say: ['真正的解法，是把帳補回來。', '一是[v 養灘]：直接補沙，|或者把上游的沙運過去。', '二是[o 離岸堤]：在外面擋浪，|後面安靜，沙自己會停下來。'], cut: [0, .24, .6] },
+  { dur: 2, say: '換你試：上下拖突堤的頭，|看兩邊沙灘怎麼變。' },
+]
+let len = 110
+film({
+  title: '蓋一道突堤，為什麼隔壁沙灘不見了？', beats, poster: [3, 1], drag: (x, y) => len = clamp(y - B0, 0, 190), nudge: (dx, dy) => len = clamp(len + dy / 2, 0, 190),
+  note: '<p>一句話帶走：沙灘是一條沙的河。攔住它，上游堆、下游缺，這叫突堤效應。</p><p>寫申論就用這本帳：進來的沙減少（水庫、攔砂壩、採砂、突堤），或出去的變多（暴潮、地層下陷），就會侵蝕。離岸堤後面先長出沙舌，碰到堤就成了繫岸沙洲，也會讓下游少沙，所以間距與長度要設計。畫面是示意圖。</p>',
+  next: '<p>下一支：<a href="03-柏油與淹水.html">鋪了柏油，為什麼就淹水？</a></p>',
+  draw(S, now, i) {
+    const R = k => { const v = Math.sin(k * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) }, wrap = i === 1 ? S(1, .02, .12) : i === 2 ? 1 - S(2, 0, .1) : 0
+    const L = i === 0 ? 110 * S(0, .1, .3) : i < 3 ? 0 : i === 3 ? 110 * S(3, .03, .16) : i < 7 ? 110 * (i === 6 ? 1 - S(6, 0, .1) * 0 : 1) : lerp(110, len, S(7, 0, .3))
+    const g = i === 0 ? S(0, .35, .95) : i === 3 ? S(3, .24, .95) : i > 3 ? 1 : 0, L2 = i === 5 ? 90 * S(5, .05, .2) : 0, gg = i === 5 ? S(5, .2, .9) : 0, fix = i === 6 ? S(6, .26, .5) : 0, off = i === 6 ? S(6, .62, .72) : 0, tom = i === 6 ? S(6, .72, 1) : 0
+    const shore = x => { let y = B0 + 5 * Math.sin(x / 90); y += g * L * .82 * bump(GX - x, 1, 150); if (x > GX) { const eat = g * L * .95 * bump(x - GX, 1, 190) * (1 - .85 * fix); if (x < G2 || !L2) y -= eat; else y -= eat + gg * 70 * bump(x - G2, 1, 130) } if (L2 && x > GX && x < G2) y += gg * (20 + 70 * bump(G2 - x, 1, 90)); return y + tom * 70 * Math.exp(-Math.pow((x - 610) / 62, 2)) }
+    fade(1 - wrap, () => {
+      const g1 = c.createLinearGradient(0, 200, 0, 540); g1.addColorStop(0, '#5fa9c9'); g1.addColorStop(.35, '#2f7fb0'); g1.addColorStop(1, '#173f66'); c.fillStyle = g1; c.fillRect(30, 60, 740, 480)
+      c.save(); c.beginPath(); c.rect(30, 60, 740, 480); c.clip(); for (let k = -4; k < 20; k++) { const o = (now * 26) % 60 + k * 60; path([[o - 160, 540], [o + 160, 200]], { stroke: '#ffffff33', w: 4 }) }
+      path([...curve(x => [x, shore(x)], 30, GX, 60), ...curve(x => [x, shore(x)], GX + .5, G2, 40), ...curve(x => [x, shore(x)], G2 + .5, 770, 40), [770, 60], [30, 60]], { fill: '#dcc48f', close: true }); box(30, 60, 740, 62, { fill: '#5b7d53' }); box(30, 116, 740, 12, { fill: '#8d99a9' })
+      const hs = (x, a) => at(x, 117, () => { box(-22, -30, 44, 34, { fill: '#f3e3c4' }); path([[-30, -30], [0, -54], [30, -30]], { fill: '#c96a55', close: true }) }, a); for (const x of [90, 200, 310, 450, 540, 660]) hs(x, 0)
+      // 沙的河
+      for (let k = 0; k < 90; k++) { const sp = 38 + R(k) * 22, x0 = 30 + (R(k + 40) * 740 + now * sp) % 740, blocked = L > 60 && i !== 1 && x0 > GX - 4 && x0 < 770; const y = shore(x0) + 8 + R(k + 90) * 30 + 5 * Math.sin(now * 3 + k); if (!(blocked && R(k + 7) < .88 - .7 * fix) && !(off && x0 > 560 && x0 < 670 && y > 330)) dot(x0, y, 4.5, '#ffe2a0') }
+      if (L > 2) box(GX - 9, 128, 18, B0 - 128 + L, { fill: '#6b7788', stroke: '#c9d2de', r: 4 }); if (L2 > 2) box(G2 - 9, 128, 18, B0 - 128 + L2, { fill: '#6b7788', stroke: '#c9d2de', r: 4 })
+      if (off) fade(off, () => { box(540, 392, 140, 20, { fill: '#6b7788', stroke: '#c9d2de', r: 4 }); text(610, 440, '離岸堤', { color: ORANGE, size: 28 }) }); c.restore()
+      const tag = (x, y, s, col) => { const w = [...s].length * 32 + 24; box(x - w / 2, y - 26, w, 52, { fill: BG, r: 12 }); text(x, y, s, { color: col, size: 32, weight: 650 }) }
+      fade(i === 0 ? S(0, .55, .7) : 0, () => tag(520, 330, '沙灘不見了', PINK))
+      fade(i === 2 ? S(2, .44, .56) : 0, () => { arrow(50, 400, 180, 400, GREEN, 12); tag(120, 450, '進來', GREEN); arrow(620, 400, 750, 400, PINK, 12); tag(680, 450, '出去', PINK) })
+      fade(i === 3 ? S(3, .4, .5) : 0, () => tag(220, 440, '堆沙', GREEN)); fade(i === 3 ? S(3, .7, .8) : 0, () => tag(520, 440, '缺沙', PINK))
+      fade(gg, () => { tag(465, 440, '保住了', GREEN); tag(670, 440, '換我缺', PINK) }); fade(i === 6 ? S(6, .26, .36) * (1 - S(6, .56, .62)) : 0, () => { path(curve(q => [lerp(280, 470, q), 330 + 110 * Math.sin(q * Math.PI)], 0, .95, 30), { stroke: GREEN, w: 8 }); arrow(462, 348, 470, 316, GREEN, 8); tag(380, 480, '把沙運過去', GREEN) }); fade(tom, () => text(610, 262, '沙舌', { color: BG, size: 26, weight: 700 }))
+      fade(S(7, .1, .5), () => { grip(GX, B0 + L + 4) ; text(400, 30, L < 12 ? '沒有突堤，兩邊都好好的' : `上游多 ${(L * .82).toFixed(0)}，下游少 ${(L * .95).toFixed(0)}（示意）`, { color: L < 12 ? GREEN : GOLD, size: 32, weight: 650 }) })
+    })
+    // 一粒沙的鋸齒路線
+    fade(wrap, () => {
+      box(30, 60, 740, 240, { fill: '#dcc48f' }); box(30, 300, 740, 240, { fill: '#2f7fb0' }); const st = 78, t = S.t * .95, ph = i === 1 ? t % 1 : .5, n = i === 1 ? Math.floor(t) : 9, up = ph < .5, run = up ? ph * 2 : 2 - ph * 2, wy = 330 - 170 * ease(run)
+      path([...curve(x => [x, wy + 10 * Math.sin(x / 40 + now)], 30, 770, 60), [770, 540], [30, 540]], { fill: '#4d9cc9cc', close: true }); path(curve(x => [x, wy + 10 * Math.sin(x / 40 + now)], 30, 770, 60), { stroke: INK, w: 5 })
+      const pos = (m, p) => { const x = 80 + (m % 8) * st; return p < .5 ? [x + st * ease(p * 2), 350 - 150 * ease(p * 2)] : [x + st, 200 + 150 * ease(p * 2 - 1)] }, m0 = n % 8, tr = []; for (let m = 0; m <= m0; m++) for (let q = 0; q <= 10; q++) { const p = q / 10; if (m === m0 && p > ph) break; tr.push(pos(m, p)) } path(tr, { stroke: ORANGE, w: 4, dash: [8, 7] }); const p = pos(n, ph); dot(p[0], p[1], 15, '#8a5a2b'); dot(p[0] - 4, p[1] - 4, 5, '#c98f55')
+      arrow(120, 500, 200, 430, BLUE, 9); text(220, 484, '浪斜斜來', { size: 30, align: 'left' }); fade(S(1, .58, .7), () => { arrow(420, 100, 640, 100, '#a5561d', 12); text(520, 146, '每一步都往右', { color: BG, size: 30, weight: 700 }) })
+    })
+  }
+})
+</script>
+</html>

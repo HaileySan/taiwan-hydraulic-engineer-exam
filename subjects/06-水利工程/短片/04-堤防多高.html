@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>堤防蓋越高越好嗎？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+// 示意：重現期 T 年的洪水造成 8·ln(T/2) 億損失；堤防每年攤提 0.313·ln(T/2) 億
+const D = p => p >= .5 ? 0 : 8 * Math.log(.5 / p), loss = T => 8 / T * (Math.log(T / 2) + 1), cost = T => .31296 * Math.log(T / 2), sum = T => loss(T) + cost(T)
+const beats = [
+  { dur: 9, say: ['堤防蓋越高，越不會淹水。', '那為什麼不全部蓋 20 公尺？'], cut: [0, .5] },
+  { dur: 13, say: ['先看不蓋堤防會怎樣。|[g 小洪水常來]，損失小。', '[h 大洪水很少來]，但損失很大。', '「損失」乘「機會」全部加起來，|就是[p 平均每年的損失]：面積。'], cut: [0, .34, .58] },
+  { dur: 11, say: ['蓋了堤防，|[g 比較小的洪水]都被擋住。', '面積切掉一大塊，|只剩下很少見的[h 大洪水]。'], cut: [0, .5] },
+  { dur: 14, say: ['堤防越高，[h 淹水損失]越少。|但是越後面，省得越少。', '同時，[o 堤防的錢]一直往上加。', '兩條加起來，中間有一個[p 谷底]。|那就是最划算的高度。'], cut: [0, .34, .58] },
+  { dur: 2, say: '照谷底蓋好堤防之後，|還會淹水嗎？', ask: { options: ['不會了', '還是可能會'], right: 1, yes: '對。比它更大的洪水，總有一天會來。', no: '谷底那裡，|淹水損失並不是 0。' } },
+  { dur: 12, say: ['所以光靠[o 堤防]不夠。', '剩下的風險，靠[g 預警]、[v 撤離]、|[p 不在低窪地蓋房子]。', '這些叫做非工程措施。|申論題兩種都要寫。'], cut: [0, .22, .64] },
+  { dur: 2, say: '換你試：左右拖，選一個防洪標準。' },
+]
+let q = .3
+const TT = u => 5 * Math.pow(100, u)       // 5～500 年
+film({
+  title: '堤防蓋越高越好嗎？', beats, poster: [3, 1], drag: x => q = slide(x), nudge: dx => q = clamp(q + dx / 600),
+  note: '<p>一句話帶走：堤防的錢往上，淹水的損失往下，加起來最低的地方，就是最划算的防洪標準。</p><p>平均每年損失 ＝ 損失對超越機率 p ＝ 1/T 的曲線下面積，考試用梯形一段一段加。工程的效益，就是減少的那塊面積。這裡的損失與造價是示意數字，谷底剛好落在 100 年。真的決策還要考慮人命與公平，不是只看錢。</p>',
+  next: '<p>六科的短片到這裡全部結束。回到<a href="../../../docs/動畫規劃.md">短片清單</a>。</p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      const h = lerp(50, 250, S(0, .08, .9)), g = 420, wl = g - h * .72; box(30, g, 740, 90, { fill: '#6b5b4b' }); path([[30, wl], [330, wl], [330, g], [30, g]], { fill: sea(wl, g), close: true }); path(curve(x => [x, wl + wave(x, now) * .8], 30, 330, 30), { stroke: BLUE, w: 4 }); path([[330 - h * .3, g], [330, g - h], [366, g - h], [366 + h * .5, g]], { fill: '#7f8b6a', close: true })
+      for (const x of [600, 700]) { box(x - 34, g - 56, 68, 56, { fill: '#f3e3c4' }); path([[x - 44, g - 56], [x, g - 92], [x + 44, g - 56]], { fill: '#c96a55', close: true }) } const n = Math.round(lerp(1, 12, S(0, .08, .9))); for (let k = 0; k < n; k++) dot(560 + (k % 6) * 34, 120 + Math.floor(k / 6) * 40, 15, GOLD); text(470, 140, '造價', { color: GOLD, size: 34 })
+    })
+    // 損失 × 機會
+    fade(S(1, .04, .12) * (1 - S(3, 0, .06)), () => {
+      const X = 110, Y = 440, w = 600, hh = 300, xx = p => X + p / .5 * w, yy = v => Y - v / 34 * hh, p0 = .0085, cut = S(2, .1, .45), pc = lerp(.5, .1, cut); axes(X, Y, w + 20, hh + 20, '每年發生的機會', '損失'); const pts = (a, b) => curve(p => [xx(p), yy(D(p))], a, b, 100), g = S(1, .1, .55)
+      fade(S(1, .6, .74), () => { path([...pts(p0, .5), [X + w, Y], [xx(p0), Y]], { fill: i === 2 ? '#ffd16633' : GOLD + '99', close: true }); if (i === 2) path([...pts(p0, pc), [xx(pc), Y], [xx(p0), Y]], { fill: PINK, close: true }) })
+      path(pts(lerp(.5, p0, g), .5), { stroke: INK, w: 6 }); fade(S(1, .12, .24), () => { dot(xx(.38), yy(D(.38)), 9, BLUE); if (i === 1) text(xx(.38), yy(D(.38)) - 34, '小洪水：常來', { color: BLUE, size: 28 }) }); fade(S(1, .38, .48), () => { dot(xx(.015), yy(D(.015)), 9, PINK); text(xx(.015) + 20, yy(D(.015)) - 6, '大洪水：少來，但很慘', { color: PINK, size: 28, align: 'left' }) })
+      fade(i === 1 ? S(1, .66, .78) : 0, () => text(xx(.025), Y - 32, '平均每年的損失', { color: BG, size: 28, weight: 700, align: 'left' })); fade(i === 2 ? S(2, .3, .45) : 0, () => { path([[xx(pc), Y], [xx(pc), Y - 210]], { stroke: ORANGE, w: 8 }); text(xx(pc) + 14, Y - 196, '堤防', { color: ORANGE, size: 30, align: 'left' }); text(xx(.17), Y - 28, '擋住了', { color: GREEN, size: 32 }); text(X + 60, Y - 60, '剩下', { color: BG, size: 28, weight: 700 }) })
+    })
+    // 找谷底
+    fade(S(3, .04, .12) * (i === 5 ? 1 - S(5, 0, .08) : 1), () => {
+      const X = 100, Y = 430, w = 610, hh = 320, xx = u => X + u * w, yy = v => Y - v / 3.4 * hh, ln = (f, a) => curve(u => [xx(u), yy(f(TT(u)))], 0, Math.max(.01, a), 120), uo = Math.log(20) / Math.log(100), sh = (k, a, b) => i === 3 ? S(3, a, b) : 1
+      axes(X, Y, w + 30, hh + 20, '', '每年的錢（億）'); for (const t of [5, 20, 100, 500]) text(xx(Math.log(t / 5) / Math.log(100)), Y + 26, t + ' 年', { color: DIM, size: 24 }); text(X + w / 2, Y + 58, '堤防能擋多大的洪水 →', { color: DIM, size: 26 })
+      path(ln(loss, sh(0, .06, .32)), { stroke: PINK, w: 5 }); fade(sh(0, .24, .32), () => text(xx(.97), yy(loss(400)) - 26, '淹水損失', { color: PINK, size: 28, align: 'right' })); path(ln(cost, sh(0, .34, .54)), { stroke: ORANGE, w: 5 }); fade(sh(0, .48, .55), () => text(xx(.3), yy(cost(TT(.3))) + 30, '堤防的錢', { color: ORANGE, size: 28, align: 'left' })); path(ln(sum, sh(0, .58, .8)), { stroke: GOLD, w: 8 })
+      fade(i === 6 ? 0 : sh(0, .82, .9), () => { dot(xx(uo), yy(sum(100)), 13, INK); text(xx(uo), yy(sum(100)) - 36, '谷底：最划算', { color: GOLD, size: 32, weight: 650 }) })
+      fade(S(6, .3, .9), () => { const t = TT(q), x = xx(q); path([[x, Y], [x, yy(sum(t))]], { stroke: DIM, w: 2, dash: [5, 6] }); dot(x, yy(sum(t)), 12, INK); dot(x, yy(loss(t)), 8, PINK); dot(x, yy(cost(t)), 8, ORANGE); text(470, 28, `擋 ${t.toFixed(0)} 年洪水：每年共 ${sum(t).toFixed(2)} 億`, { color: sum(t) < 1.63 ? GREEN : GOLD, size: 34, weight: 650 }); slider(q, 526) })
+    })
+    fade(S(5, .06, .14) * (1 - S(6, 0, .1)), () => {
+      const row = (x, y, s, t, col, a) => fade(a, () => { box(x, y, 300, 100, { fill: '#1a2538', r: 16 }); text(x + 150, y + 36, s, { color: col, size: 34, weight: 650 }); text(x + 150, y + 74, t, { color: DIM, size: 25 }) }); text(230, 80, '工程：擋水', { size: 32 }); row(80, 120, '堤防', '擋住洪水', ORANGE, S(5, .06, .14)); row(80, 240, '滯洪池', '先存起來', ORANGE, S(5, .12, .2)); row(80, 360, '疏濬', '讓河過得去', ORANGE, S(5, .16, .24)); fade(S(5, .24, .3), () => text(570, 80, '非工程：躲水', { size: 32 })); row(420, 120, '預警', '早一點知道', BLUE, S(5, .26, .34)); row(420, 240, '撤離', '人先離開', GREEN, S(5, .34, .42)); row(420, 360, '土地管制', '不蓋在低窪地', GOLD, S(5, .42, .5))
+    })
+  }
+})
+</script>
+</html>

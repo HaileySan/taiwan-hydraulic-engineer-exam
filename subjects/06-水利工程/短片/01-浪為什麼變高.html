@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浪靠岸，為什麼變高？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+// 線性波：週期 12 秒的湧浪，水深由 115 m 變成 0（越靠岸越平緩）。逐點解 ω² = gk tanh(kh)，再把 k 累加成相位
+const G = 9.81, T = 12, w = 2 * Math.PI / T, L0 = G * T * T / 2 / Math.PI, HH = .5
+const disp = h => { let k = w * w / G / Math.sqrt(Math.tanh(w * w * h / G)); for (let j = 0; j < 12; j++) { const t = Math.tanh(k * h); k -= (G * k * t - w * w) / (G * t + G * k * h * (1 - t * t)) } const kh = k * h, n = .5 * (1 + 2 * kh / Math.sinh(2 * kh)), C = w / k; return { k, L: 2 * Math.PI / k, C, ks: Math.sqrt(L0 / T / 2 / (n * C)) } }
+const X0 = 30, XW = 740, SEA = 210, LEN = 1000, depth = u => u < .2 ? 115 : Math.max(.3, 115 * Math.pow(Math.max(0, 1 - (u - .2) / .76), 2)), bed = u => { const h = depth(u); return SEA + 2 * h + 28 * (1 - Math.exp(-h / 1.4)) }, NN = 370, tab = []; let ph = 0
+for (let j = 0; j <= NN; j++) { const h = depth(j / NN), d = disp(h); ph += d.k * LEN / NN; const H = Math.min(HH * d.ks, .78 * h); tab.push({ h, H, ph, ...d, brk: HH * d.ks > .78 * h }) }
+const at1 = u => tab[Math.round(clamp(u) * NN)]
+const beats = [
+  { dur: 9, say: ['外海的浪，看起來平平的。', '到了岸邊，卻站起來、翻過去。|是誰把它抬高的？'], cut: [0, .42] },
+  { dur: 12, say: ['先看外海。浪往前跑，|但是水沒有跟著跑，只是[g 原地繞圈]。', '越深繞得越小。海夠深，|浪根本[v 碰不到海底]。'], cut: [0, .5] },
+  { dur: 12, say: ['靠近岸邊，水變淺，|浪開始被海底[o 拖住]，跑不快。', '前面的先慢下來，後面的還在衝，|浪就[h 越擠越密]。'], cut: [0, .48] },
+  { dur: 11, say: ['就像車子遇到塞車：|前面慢了，車距就縮短。', '一樣多的能量，擠在更短的地方，|只好[p 往上長高]。'], cut: [0, .45] },
+  { dur: 2, say: '浪靠岸時，哪一個從頭到尾都不變？', ask: { options: ['波長', '波速', '週期'], right: 2, yes: '對，週期。每 12 秒來一個，到岸邊還是 12 秒一個。', no: '如果外海每 12 秒送來一個浪，|岸邊也只能每 8 秒收一個。' } },
+  { dur: 10, say: ['太高又太淺，浪就站不住，倒了。', '大約是[p 浪高]長到[g 水深的 0.78 倍]時，|這叫碎波。'], cut: [0, .4] },
+  { dur: 12, say: ['從天上看：斜斜過來的浪，|靠淺的那一頭先慢下來。', '另一頭繼續衝，整道浪就[h 轉彎]，|最後幾乎跟海岸平行。這叫折射。'], cut: [0, .45] },
+  { dur: 2, say: '換你試：左右拖，看浪走到哪裡，|變成什麼樣子。' },
+]
+let u0 = .55
+film({
+  title: '浪靠岸，為什麼變高？', beats, poster: [0, .5], drag: x => u0 = clamp((x - X0) / XW, .02, .94), nudge: dx => u0 = clamp(u0 + dx / 900, .02, .94),
+  note: '<p>一句話帶走：水變淺，浪變慢、變密、變高，最後倒下來。只有週期不變。</p><p>深水：L₀ ＝ gT²/2π ≈ 1.56T²，C₀ ＝ gT/2π。水深超過半個波長就算深水。一般水深用 ω² ＝ gk tanh(kh)，極淺時 C ＝ √(gh)。照計算，浪剛進淺水時會先稍微變矮，再長高。畫面的高度放大過。</p>',
+  next: '<p>下一支：<a href="02-沙灘不見了.html">蓋一道突堤，為什麼隔壁沙灘不見了？</a></p>',
+  draw(S, now, i) {
+    const view = i === 6 ? 1 - S(6, 0, .06) : i === 3 ? 1 : 1
+    fade(i === 6 ? 1 - S(6, 0, .08) : 1, () => {
+      const by = bed, A = 34, y = j => { const t = tab[j], p = t.ph - w * now * 3, s = Math.sin(p), hh = t.H * A, sharp = clamp((t.H / t.h) * 1.1); return SEA - hh * .5 * (s + sharp * .45 * Math.cos(2 * (p - 1.57)) * 1) }
+      const pts = []; for (let j = 0; j <= NN * .965; j++) pts.push([X0 + j / NN * XW, Math.min(y(j), by(j / NN))]); path([...pts, [X0 + .965 * XW, by(.965)], ...curve(q => [X0 + q * XW, by(q)], .96, 0, 60)], { fill: sea(170, 440), close: true }); path(pts, { stroke: '#a7dcff', w: 5 })
+      path([...curve(q => [X0 + q * XW, by(q)], 0, .96, 80), [X0 + XW, SEA - 20], [X0 + XW, 500], [X0, 500]], { fill: '#b99a63', close: true })
+      tab.forEach((t, j) => { if (t.brk && j < NN * .96 && j % 2 === 0) { const s = Math.sin(t.ph - w * now * 3); if (s > .2) for (let q = 0; q < 2; q++) dot(X0 + j / NN * XW + Math.sin(j * 7 + now * 9) * 4, y(j) - q * 5, 4, INK) } })
+      fade(i === 1 ? S(1, .06, .18) : 0, () => { for (const [x, r0] of [[100, 22], [190, 22]]) for (let q = 0; q < 4; q++) { const z = q * 48, r = r0 * Math.exp(-z / 71), cy = SEA + 20 + z; c.beginPath(); c.arc(x, cy, r, 0, 7); c.strokeStyle = '#ffffff55'; c.lineWidth = 2; c.stroke(); const p = tab[Math.round((x - X0) / XW * NN)].ph - w * now * 3; dot(x + r * Math.cos(p), cy - r * Math.sin(p), 7, INK) } arrow(110, 120, 260, 120, GOLD, 6); text(290, 120, '浪往前跑', { color: GOLD, align: 'left', size: 30 }); fade(S(1, .54, .66), () => text(146, 426, '這裡幾乎不動', { color: GREEN, size: 28 })) })
+      fade(i === 2 || i === 3 ? S(2, .5, .62) : 0, () => { for (const u of [.13, .42, .64, .78]) { const L = at1(u).L / LEN * XW, x = X0 + u * XW; path([[x - L / 2, 140], [x + L / 2, 140]], { stroke: PINK, w: 5 }); for (const s of [-1, 1]) path([[x + s * L / 2, 130], [x + s * L / 2, 150]], { stroke: PINK, w: 5 }) } text(X0 + .1 * XW, 106, '一個浪的長度', { color: PINK, size: 28, align: 'left' }) })
+      fade(i === 3 ? S(3, .05, .15) * (1 - S(3, .88, .96)) : 0, () => { for (let k = 0; k < 9; k++) { const q = (now * .07 + k / 9) % 1, x = X0 + (1 - Math.pow(1 - q, 1.9)) * XW * .92; box(x - 15, 44, 30, 14, { fill: ORANGE, r: 4 }); dot(x - 8, 60, 4, INK); dot(x + 8, 60, 4, INK) } path([[X0, 66], [X0 + XW, 66]], { stroke: LINE, w: 3 }) })
+      fade(i === 5 ? S(5, .42, .54) : 0, () => { const j = tab.findIndex(t => t.brk), x = X0 + j / NN * XW; path([[x, 60], [x, bed(j / NN)]], { stroke: GOLD, dash: [6, 7] }); text(x - 14, 76, `水深 ${tab[j].h.toFixed(1)} m，浪高 ${tab[j].H.toFixed(1)} m`, { color: GOLD, size: 30, align: 'right' }); text(x - 14, 118, '從這裡開始倒', { size: 28, align: 'right' }) })
+      fade(S(7, .1, .6), () => { const t = at1(u0), x = X0 + u0 * XW; path([[x, 128], [x, bed(u0)]], { stroke: PINK, dash: [6, 7] }); grip(x, 524, Math.PI / 2); [['水深', t.h.toFixed(1) + ' m', INK], ['波長', t.L.toFixed(0) + ' m', PINK], ['波速', t.C.toFixed(1) + ' m/s', ORANGE], ['浪高', t.H.toFixed(2) + ' m', GOLD], ['週期', '12 s', GREEN]].forEach(([s, v, col], k) => { text(100 + k * 150, 44, s, { color: DIM, size: 26 }); text(100 + k * 150, 84, v, { color: col, size: 32, weight: 650 }) }) })
+    })
+    fade(i === 6 ? S(6, .04, .12) : 0, () => {
+      // 俯視：岸在上方。波向線由 Snell 定律積分
+      const Y1 = 120, YB = 520, hh = y => clamp((y - Y1) / 300, .012, 1), cs = y => Math.sqrt(Math.tanh(3.2 * hh(y)) / Math.tanh(3.2)), a0 = .75; box(30, Y1, 740, 400, { fill: sea(520, 120) }); const g = c.createLinearGradient(0, Y1, 0, YB); g.addColorStop(0, '#6fb6d6'); g.addColorStop(.35, '#2f7fb0'); g.addColorStop(1, '#173f66'); c.fillStyle = g; c.fillRect(30, Y1, 740, 400); box(30, 50, 740, Y1 - 50, { fill: '#d9c08a' }); text(400, 86, '沙灘', { color: BG, size: 32 })
+      const crest = []; let dx = 0; for (let y = YB; y >= Y1 + 2; y -= 4) { const s = Math.sin(a0) * cs(y), t = s / Math.sqrt(1 - s * s); crest.push([y, dx]); dx += 4 / Math.max(.03, t) }
+      c.save(); c.beginPath(); c.rect(30, Y1, 740, 400); c.clip(); for (let k = -16; k < 12; k++) { const off = ((now * 28) % 90) + k * 90; path(crest.map(([y, d]) => [d + off - 200, y]), { stroke: '#e6f7ffbb', w: 4 }) } c.restore()
+      fade(S(6, .06, .16), () => { box(540, 154, 140, 50, { fill: BG, r: 12 }); box(540, 454, 140, 50, { fill: BG, r: 12 }); text(610, 180, '淺，慢', { color: ORANGE, size: 32, weight: 650 }); text(610, 480, '深，快', { color: GREEN, size: 32, weight: 650 }) })
+    })
+  }
+})
+</script>
+</html>
