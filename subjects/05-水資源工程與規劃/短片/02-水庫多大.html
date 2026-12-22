@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水庫要蓋多大才夠？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const I = [9, 12, 10, 7, 4, 3, 2, 2, 1, 1, 2, 4], M = ['6', '7', '8', '9', '10', '11', '12', '1', '2', '3', '4', '5'], X0 = 90, YB = 400, DX = 38, K = 22
+const run = D => { let k = 0, o = [], m = 0; for (let y = 0; y < 3; y++) for (let t = 0; t < 12; t++) { k = Math.max(0, k + D - I[t]); if (y === 2) o.push(k); m = Math.max(m, k) } return [o, m] }
+const beats = [
+  { dur: 9, say: ['夏天，水多到只能放掉。|春天，卻要[h 限水]。', '蓋水庫，就是把夏天的水搬到春天。|那要蓋多大？'], cut: [0, .45] },
+  { dur: 10, say: ['畫出每個月[g 來多少水]。', '再畫一條線：|每個月[h 要用 4]。'], cut: [0, .5] },
+  { dur: 10, say: ['超過線的，是[v 多出來的]，可以存。', '線以下的空洞，是[o 不夠的]，|要靠水庫補。'], cut: [0, .42] },
+  { dur: 14, say: ['從水庫滿的時候開始記帳。', '11 月缺 1，12 月缺 2，1 月又缺 2……|[o 缺口一直累積]。', '到 4 月，總共欠了 [o 13]。|5 月剛好打平，6 月水就來了。'], cut: [0, .22, .66] },
+  { dur: 2, say: '所以水庫至少要多大？', ask: { options: ['3，最缺的一個月', '13，連續缺水加起來', '48，整年用水'], right: 1, yes: '對，撐過最長的那段缺水就好。', no: '缺水是一個月接一個月。|水庫要一路撐到雨季來。' } },
+  { dur: 11, say: ['算法只有一行：|上個月[o 欠的]，加[h 要用的]，減[g 來的]。不會小於 0。', '一路算下去，最大的那個數，|就是水庫的容量。'], cut: [0, .56] },
+  { dur: 2, say: '換你試：上下拖那條[h 用水線]。|用水多一點點，水庫要大多少？' },
+]
+let D = 4
+film({
+  title: '水庫要蓋多大才夠？', beats, poster: [2, .95], drag: (x, y) => D = clamp((YB - y) / K, 1.5, 5.2), nudge: (dx, dy) => D = clamp(D - dy / 200, 1.5, 5.2),
+  note: '<p>一句話帶走：水庫容量 ＝ 最長一段缺水，一路累加的缺口。</p><p>先比整年：這裡來水 57、用水 48，夠用才談水庫。K<sub>t</sub> ＝ max(0, K<sub>t－1</sub> ＋ D<sub>t</sub> － I<sub>t</sub>)，取最大值。真的水庫還要加上蒸發、放給下游的水，以及留給泥沙淤積的空間。</p>',
+  next: '<p>下一支：<a href="03-賠電也要做.html">抽水發電會賠電，為什麼還要做？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      const s = S(0, .42, .6), lv = lerp(200, 400, s); path([[40, 180], [250, 430], [560, 430], [560, 480], [40, 480]], { fill: '#6b5b4b', close: true }); path([[40 + (lv - 180) * .84, lv], [250, 430], [560, 430], [560, lv]], { fill: sea(lv, 430), close: true }); path([[560, 170], [600, 170], [670, 480], [560, 480]], { fill: '#aab6c6', close: true })
+      if (s < .5) for (let k = 0; k < 24; k++) { const u = (now * .8 + k / 24) % 1; dot(604 + u * 80, 180 + u * 290, 6, BLUE) } dot(690, 90, 38, s > .5 ? ORANGE : '#7d8ba0'); text(300, 100, s < .5 ? '8 月：放水' : '3 月：限水', { color: s < .5 ? BLUE : PINK, size: 44, weight: 650 })
+    })
+    fade(S(1, .04, .12), () => {
+      const d = i < 6 ? 4 : lerp(4, D, S(6, 0, .3)), [k0, cap] = run(d), k = i < 6 ? k0.map((q, t) => t < 4 ? 0 : q) : k0, cut = S(2, .04, .16), enough = d <= 4.75
+      axes(X0, YB, 12 * DX + 14, 310, '', '水量')
+      const upto = i === 3 ? S(3, .2, .7) * 12 : 12
+      I.forEach((v, t) => {
+        const x = X0 + 6 + t * DX, g = S(1, .06 + t * .025, .14 + t * .025), w = DX - 6; box(x, YB - Math.min(v, cut > 0 ? Math.max(d, v * (1 - cut) + d * cut) : v) * K * g, w, Math.min(v, v) * K * g > 0 ? Math.min(v, cut > 0 ? lerp(v, Math.min(v, d), cut) : v) * K * g : 0, { fill: DEEP, r: 2 })
+        if (v > d) fade(cut, () => box(x, YB - v * K, w, (v - d) * K, { fill: GREEN, r: 2 })); if (v < d) fade(S(2, .42, .56), () => { box(x, YB - d * K, w, (d - v) * K, { fill: ORANGE + (i === 3 && t > upto ? '55' : 'cc'), r: 2 }) }); text(x + w / 2, YB + 24, t ? M[t] : '6月', { color: DIM, size: 22 })
+      })
+      fade(S(1, .5, .62), () => { path([[X0, YB - d * K], [X0 + 12 * DX, YB - d * K]], { stroke: PINK, w: 5 }); if (i < 5) text(X0 + 12 * DX - 4, YB - d * K - 24, '要用 4', { color: PINK, size: 28, align: 'right' }) })
+      fade(i === 2 ? S(2, .04, .16) : 0, () => { text(X0 + 90, 118, '多的', { color: GREEN, size: 32 }) ; fade(S(2, .42, .56), () => text(X0 + 330, 270, '不夠', { color: ORANGE, size: 32 })) })
+      // 水庫：欠多少＝水面下降多少
+      fade(S(3, .02, .12), () => {
+        const X = 600, w = 150, top = 110, full = 280, C = i < 6 ? 13 : Math.max(cap, .01), at0 = i < 3 ? 0 : i === 3 ? upto : i === 6 ? (now * 2) % 12 : 10, j = Math.floor(clamp(at0, 0, 11.99)), prev = j ? k[j - 1] : i < 6 ? 0 : k[11], cur = i === 4 || i === 5 ? 13 : at0 >= 12 ? k[11] : lerp(prev, k[j], at0 - j), scale = i < 6 ? full / 13 : full / 26, H0 = Math.min(C, 26) * scale
+        const y0 = YB - H0; if (i === 6 && !enough) { box(X, top, w, full + 10, { stroke: PINK, r: 4, dash: [8, 8] }); text(X + w / 2, 250, '不夠', { color: PINK, size: 40 }) }
+        else { box(X, y0 + cur * scale, w, Math.max(0, H0 - cur * scale), { fill: sea(y0, YB) }); path([[X, y0 - 14], [X, YB], [X + w, YB], [X + w, y0 - 14]], { stroke: '#c9d2de', w: 6 }); if (i < 6 && cur > .2) { path([[X - 14, y0], [X - 14, y0 + cur * scale]], { stroke: ORANGE, w: 6 }); text(X + w / 2, y0 + cur * scale / 2, `欠 ${cur.toFixed(0)}`, { color: ORANGE, size: 34, weight: 650 }) } }
+        text(X + w / 2, YB + 26, i === 3 && at0 < 12 ? `${M[j]} 月` : '水庫', { color: INK, size: 28 }); if (i === 3 && at0 < 12) dot(X0 + 6 + at0 * DX, YB - 4, 7, INK)
+      })
+      fade(S(5, .04, .14) * (1 - S(6, 0, .2)), () => { eq(440, 30, [['欠的', ORANGE], '＝', ['上月欠的', ORANGE], '＋', ['要用', PINK], '－', ['來的', BLUE]], 38, S(5, .04, .4)); k.forEach((v, t) => { if (v > .1) fade(S(5, .2 + t * .03, .26 + t * .03), () => text(X0 + 6 + t * DX + 16, YB - d * K - 24, v, { color: v > 12.9 ? GOLD : INK, size: 28, weight: 650 })) }) })
+      fade(S(6, .3, .9), () => { text(400, 48, enough ? `每月用 ${d.toFixed(1)}，水庫要 ${cap.toFixed(0)}` : `每月用 ${d.toFixed(1)}：整年的水都不夠，再大也沒用`, { color: enough ? GOLD : PINK, size: 32, weight: 650 }); grip(X0 - 36, YB - d * K) })
+    })
+  }
+})
+</script>
+</html>

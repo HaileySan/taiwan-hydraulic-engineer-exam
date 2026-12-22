@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水不夠分，最好的分法在哪？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const X0 = 110, Y0 = 460, K = 4.6, P = (x, y) => [X0 + x * K, Y0 - y * K], V = [[0, 0], [50, 0], [30, 40], [0, 70]]
+const best = v => V.reduce((a, p) => 3 * p[0] + v * p[1] > 3 * a[0] + v * a[1] + 1e-9 ? p : a, V[0])
+const beats = [
+  { dur: 11, say: ['農田只有 [g 100 份水]、[o 70 公頃地]。', '種稻：每公頃用 2 份水，賺 3 萬。|種菜：每公頃用 1 份水，賺 2 萬。', '要怎麼分，才賺最多？'], cut: [0, .3, .76] },
+  { dur: 9, say: ['把每一種分法，都變成一個點。', '往右是多種稻，往上是多種菜。|這一點是稻 20、菜 30。'], cut: [0, .4] },
+  { dur: 12, say: ['水只有 100 份，|這條[g 藍線]外面的點都做不到。', '地只有 70 公頃，[o 橘線]外面也不行。', '剩下的這一塊，才是[v 做得到的]。'], cut: [0, .36, .7] },
+  { dur: 13, say: ['再來畫錢。|這條[p 金線]上每一點，都剛好賺 90 萬。', '想賺更多，就把線往外推……', '推到快離開時，|最後碰到的，一定是[p 一個角]。'], cut: [0, .36, .66] },
+  { dur: 10, say: ['稻 30、菜 40，賺 [p 170 萬]。|水和地都剛好用完。', '所以不用每個點都試，|把幾個角算一算，挑最大的。'], cut: [0, .45] },
+  { dur: 2, say: '如果菜變貴，一公頃賺 4 萬。|最好的點會怎麼動？', ask: { options: ['留在原地', '慢慢滑過去', '跳到別的角'], right: 2, yes: '對，直接跳到「全部種菜」。', no: '線的斜度變了。|想想最後碰到哪個角。' } },
+  { dur: 2, say: '換你試：左右拖，改變菜的價錢。|看最好的點什麼時候跳。' },
+]
+let v = 2
+film({
+  title: '水不夠分，最好的分法在哪？', beats, poster: [3, .95], drag: x => v = slide(x) * 5, nudge: dx => v = clamp(v + dx / 160, 0, 5),
+  note: '<p>一句話帶走：限制都是直線時，最好的答案一定找得到一個在角上。把角算完，就找到了。</p><p>寫法：max Z ＝ 3x ＋ 2y，限制 2x ＋ y ≤ 100、x ＋ y ≤ 70、x、y ≥ 0。角：(0,0)、(50,0)、(30,40)、(0,70)，Z ＝ 0、150、170、140。菜價剛好和某條邊平行時，整條邊都一樣好。</p>',
+  next: '<p>水資源工程的短片到這裡結束。</p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      text(210, 84, '水 100', { color: BLUE, size: 34 }); for (let k = 0; k < 20; k++) box(110 + k % 10 * 20, 116 + Math.floor(k / 10) * 30, 16, 24, { fill: BLUE, r: 6 }); text(590, 84, '地 70', { color: ORANGE, size: 34 }); for (let k = 0; k < 14; k++) box(510 + k % 7 * 24, 116 + Math.floor(k / 7) * 30, 20, 24, { fill: ORANGE, r: 3 })
+      const card = (x, s, w, m, col) => { box(x, 230, 300, 240, { fill: '#1a2538', r: 16 }); text(x + 150, 274, s, { color: col, size: 40, weight: 650 }); for (let k = 0; k < 7; k++) path(curve(u => [x + 60 + k * 30 + Math.sin(u * 2 + now + k) * 5 * u, 366 - u * 46], 0, 1, 8), { stroke: col, w: s === '稻' ? 4 : 10 }); text(x + 150, 400, `用水 ${w} 份`, { color: BLUE, size: 28 }); text(x + 150, 438, `賺 ${m} 萬`, { color: GOLD, size: 28 }) }; fade(S(0, .28, .4), () => { card(70, '稻', 2, 3, '#d9c26a'); card(430, '菜', 1, 2, GREEN) })
+    })
+    fade(S(1, .04, .12), () => {
+      const z = i < 6 ? 2 : lerp(2, v, S(6, 0, .3)); axes(X0, Y0, 380, 400, '稻', '菜'); for (const q of [20, 40, 60]) { text(X0 + q * K, Y0 + 24, q, { color: DIM, size: 22 }); text(X0 - 24, Y0 - q * K, q, { color: DIM, size: 22 }) }
+      const w = S(2, .04, .3), g = S(2, .36, .6), reg = S(2, .7, .82); for (let x = 0; x <= 75; x += 5) for (let y = 0; y <= 80; y += 5) { const a = 2 * x + y > 100 ? w : 0, b = x + y > 70 ? g : 0, q = P(x, y), al = S(1, .06 + (x + y) * .002, .12 + (x + y) * .002) * (1 - .85 * Math.max(a, b)); if (al > .01) fade(al, () => dot(q[0], q[1], 4, reg > .5 && !(a || b) ? GREEN : INK)) }
+      fade(reg * .3, () => path(V.map(p => P(...p)), { fill: GREEN, close: true }))
+      fade(w, () => path([P(50 - 40 * w, 0 + 80 * w), P(50, 0)], { stroke: BLUE, w: 6 })); fade(w, () => text(...P(13, 82), '水 100', { color: BLUE, size: 28, align: 'left' })); fade(g, () => { path([P(0, 70), P(70 * g, 70 - 70 * g)], { stroke: ORANGE, w: 6 }); text(...P(63, 13), '地 70', { color: ORANGE, size: 28, align: 'left' }) })
+      fade(i === 1 ? S(1, .44, .56) : 0, () => { const p = P(20, 30); path([[p[0], Y0], p, [X0, p[1]]], { stroke: PINK, w: 3, dash: [6, 6] }); dot(p[0], p[1], 12, PINK); box(p[0] + 16, p[1] - 44, 190, 42, { fill: BG, r: 8 }); text(p[0] + 24, p[1] - 22, '稻 20、菜 30', { color: PINK, size: 30, align: 'left' }) })
+      // 等利潤線
+      const b = best(z), Zb = 3 * b[0] + z * b[1], Z = i === 3 ? lerp(90, 170, S(3, .38, .74)) : Zb
+      fade(S(3, .04, .14), () => { c.save(); c.beginPath(); c.rect(X0 - 4, Y0 - 90 * K, 88 * K, 90 * K + 4); c.clip(); const L = Math.hypot(3, z), n = [3 / L, z / L], o = [n[0] * Z / L, n[1] * Z / L]; path([P(o[0] - n[1] * 200, o[1] + n[0] * 200), P(o[0] + n[1] * 200, o[1] - n[0] * 200)], { stroke: GOLD, w: 7 }); c.restore() })
+      fade(i === 3 ? S(3, .76, .84) : i > 3 ? 1 : 0, () => { const p = P(...b); dot(p[0], p[1], 15 + Math.sin(now * 4) * 2, PINK) })
+      fade(S(3, .04, .14), () => { const X = 640; text(X, 130, '賺', { color: DIM, size: 28 }); text(X, 186, `${Z.toFixed(0)} 萬`, { color: GOLD, size: 54, weight: 650 }) })
+      fade(i > 3 ? S(4, .04, .16) : 0, () => { if (i < 6) V.forEach((p, k) => fade(S(4, .46 + k * .08, .54 + k * .08), () => { const m = 3 * p[0] + 2 * p[1], y = 290 + k * 46; text(536, y, `稻 ${p[0]}、菜 ${p[1]}`, { size: 28, align: 'left', color: m === 170 ? PINK : INK }); text(770, y, m, { color: m === 170 ? GOLD : DIM, size: 30, align: 'right', weight: 650 }) })); else { text(640, 270, `菜每公頃 ${z.toFixed(1)} 萬`, { color: GREEN, size: 32 }); text(640, 330, `稻 ${b[0]}、菜 ${b[1]}`, { color: PINK, size: 38, weight: 650 }) } })
+      fade(S(6, .3, .9), () => slider(v / 5, 535))
+    })
+  }
+})
+</script>
+</html>
