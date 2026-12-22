@@ -21,7 +21,6 @@ let v = 2
 film({
   title: '水不夠分，最好的分法在哪？', beats, poster: [3, .95], drag: x => v = slide(x) * 5, nudge: dx => v = clamp(v + dx / 160, 0, 5),
   note: '<p>一句話帶走：限制都是直線時，最好的答案一定找得到一個在角上。把角算完，就找到了。</p><p>寫法：max Z ＝ 3x ＋ 2y，限制 2x ＋ y ≤ 100、x ＋ y ≤ 70、x、y ≥ 0。角：(0,0)、(50,0)、(30,40)、(0,70)，Z ＝ 0、150、170、140。菜價剛好和某條邊平行時，整條邊都一樣好。</p>',
-  next: '<p>水資源工程的短片到這裡結束。</p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .08), () => {
       text(210, 84, '水 100', { color: BLUE, size: 34 }); for (let k = 0; k < 20; k++) box(110 + k % 10 * 20, 116 + Math.floor(k / 10) * 30, 16, 24, { fill: BLUE, r: 6 }); text(590, 84, '地 70', { color: ORANGE, size: 34 }); for (let k = 0; k < 14; k++) box(510 + k % 7 * 24, 116 + Math.floor(k / 7) * 30, 20, 24, { fill: ORANGE, r: 3 })
@@ -38,7 +37,7 @@ film({
       fade(S(3, .04, .14), () => { c.save(); c.beginPath(); c.rect(X0 - 4, Y0 - 90 * K, 88 * K, 90 * K + 4); c.clip(); const L = Math.hypot(3, z), n = [3 / L, z / L], o = [n[0] * Z / L, n[1] * Z / L]; path([P(o[0] - n[1] * 200, o[1] + n[0] * 200), P(o[0] + n[1] * 200, o[1] - n[0] * 200)], { stroke: GOLD, w: 7 }); c.restore() })
       fade(i === 3 ? S(3, .76, .84) : i > 3 ? 1 : 0, () => { const p = P(...b); dot(p[0], p[1], 15 + Math.sin(now * 4) * 2, PINK) })
       fade(S(3, .04, .14), () => { const X = 640; text(X, 130, '賺', { color: DIM, size: 28 }); text(X, 186, `${Z.toFixed(0)} 萬`, { color: GOLD, size: 54, weight: 650 }) })
-      fade(i > 3 ? S(4, .04, .16) : 0, () => { if (i < 6) V.forEach((p, k) => fade(S(4, .46 + k * .08, .54 + k * .08), () => { const m = 3 * p[0] + 2 * p[1], y = 290 + k * 46; text(536, y, `稻 ${p[0]}、菜 ${p[1]}`, { size: 28, align: 'left', color: m === 170 ? PINK : INK }); text(770, y, m, { color: m === 170 ? GOLD : DIM, size: 30, align: 'right', weight: 650 }) })); else { text(640, 270, `菜每公頃 ${z.toFixed(1)} 萬`, { color: GREEN, size: 32 }); text(640, 330, `稻 ${b[0]}、菜 ${b[1]}`, { color: PINK, size: 38, weight: 650 }) } })
+      fade(i > 3 ? S(4, .04, .16) : 0, () => { if (i < 6) V.forEach((p, k) => fade(S(4, .46 + k * .08, .54 + k * .08), () => { const m = 3 * p[0] + 2 * p[1], y = 290 + k * 46; text(520, y, `稻 ${p[0]}、菜 ${p[1]}`, { size: 28, align: 'left', color: m === 170 ? PINK : INK }); text(784, y, m, { color: m === 170 ? GOLD : DIM, size: 30, align: 'right', weight: 650 }) })); else { text(640, 270, `菜每公頃 ${z.toFixed(1)} 萬`, { color: GREEN, size: 32 }); text(640, 330, `稻 ${b[0]}、菜 ${b[1]}`, { color: PINK, size: 38, weight: 650 }) } })
       fade(S(6, .3, .9), () => slider(v / 5, 535))
     })
   }

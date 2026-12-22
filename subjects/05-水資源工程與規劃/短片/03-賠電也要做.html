@@ -19,7 +19,6 @@ let pr = 3
 film({
   title: '抽水發電會賠電，為什麼還要做？', beats, poster: [2, .7], drag: x => pr = 1 + slide(x) * 5, nudge: dx => pr = clamp(pr + dx / 100, 1, 6),
   note: '<p>一句話帶走：上去多爬一段，下來少掉一段，所以一定賠電。賺的是電在不同時間的價差。</p><p>出力 P ＝ 9.81QHη（kW）。抽水：Q(H ＋ h<sub>L</sub>)/η<sub>p</sub>，發電：Q(H － h<sub>L</sub>)η<sub>g</sub>。例子：310 ÷ 0.88 ＝ 352，290 × 0.9 ＝ 261，261 ÷ 352 ＝ 74%。電價是假設的數字；太陽能多的時候，離峰也可能在中午。</p>',
-  next: '<p>下一支：<a href="04-碰到角.html">水不夠分，最好的分法在哪？</a></p>',
   draw(S, now, i) {
     const phase = i === 0 ? (S.t < 4.4 ? 1 : -1) : i === 1 ? 1 : i === 2 ? -1 : i === 6 ? 0 : 0, scene = i < 3 ? 1 : 1 - S(3, 0, .08)
     fade(scene, () => {

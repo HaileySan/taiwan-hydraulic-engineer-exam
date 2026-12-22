@@ -23,14 +23,14 @@ const drag = (x, y) => depth = clamp((470 - y) / 100, .5, 3.6)
 film({
   title: '整面牆要扛多少力？力落在哪？', beats, poster: [0, .8], drag, nudge: (dx, dy) => depth = clamp(depth - dy / 90, .5, 3.6),
   note: '<p>一句話帶走：合力＝形心處的壓力 × 面積；落點在形心下方一點，因為下面推得比較用力。</p><p>落點公式：y<sub>p</sub> ＝ y<sub>c</sub> ＋ I<sub>c</sub> ÷（y<sub>c</sub>A）。門斜著放也能用，只是 y 改成沿著門量。這裡只算淡水的錶壓，水在一側，另一側是空氣。</p>',
-  next: '<p>下一支：<a href="03-彎管量壓力.html">一根彎管，怎麼量出壓力？</a></p>',
   draw(S, now, i) {
     fade(1 - S(6, 0, .08), () => {
       const swing = S(1, .22, .56) * (1 - S(3, .1, .8)), one = S(5, .08, .36)
       const fy = lerp(MID, YB - M, S(4, .46, .72)), tilt = -.13 * S(4, .16, .4) * (1 - S(4, .52, .72))
       const gx = y => X + Math.tan(-tilt) * (y - fy)
       // 水跟著門的位置
-      path([[40, Y0], [gx(Y0), Y0], [gx(YB), YB], [40, YB]], { fill: sea(Y0, YB), close: true }); path([[40, Y0], [gx(Y0), Y0]], { stroke: BLUE })
+      path([[40, Y0], [gx(Y0), Y0], [gx(YB), YB], [40, YB]], { fill: sea(Y0, YB), close: true }); path(curve(x => [x, Y0 + wave(x, now) * .6 * clamp((X - x) / 60)], 40, gx(Y0), 40), { stroke: BLUE })
+      fade(S(0, .44, .5) * (1 - S(1, 0, .1)), () => { const q = S(0, .46, .7); path([[X + 60, Y0], [X + 60, lerp(Y0, YB, q)]], { stroke: PINK, w: 4 }); fade(S(0, .62, .72), () => text(X + 78, MID, '3 m', { color: PINK, size: 36, align: 'left' })); fade(S(0, .78, .9), () => text(X + 285, MID, '總共 ？ kN', { color: ORANGE, size: 40, weight: 650 })) })
       floor(YB, 40, X + 120)
       at(X, fy, () => box(0, Y0 - fy - 34, 20, YB - Y0 + 32, { fill: '#a9b4c2', r: 3 }), tilt)
       // 三角形：下半右角繞中點轉 180 度
@@ -41,20 +41,23 @@ film({
       })
       fade(S(1, .12, .2) * swing + (i === 1 ? S(1, .1, .18) * (1 - swing) : 0), () => at(X - L / 2, MID, () => path([[0, 0], [0, YB - MID], [-L / 2, YB - MID]], { stroke: GOLD, close: true, dash: [8, 7] }), swing * Math.PI))
       const back = S(3, .7, 1), show = Math.max(1 - S(1, .04, .14), back) * g
-      for (let j = 1; j <= 12; j++) { const y = Y0 + j * M / 4, len = j / 4 * K; fade(show * (one > .97 ? 0 : 1), () => arrow(lerp(gx(y) - len, X - 200, one), lerp(y, Y0 + 2 * M, one), lerp(gx(y), X, one) - 2, lerp(y, Y0 + 2 * M, one), GOLD, 4)) }
+      for (let j = 1; j <= 12; j++) { const y = Y0 + j * M / 4, len = j / 4 * K; const gr = S(0, .06 + j * .028, .12 + j * .028); if (gr > 0) fade(show * (one > .97 ? 0 : 1), () => arrow(lerp(gx(y) - len * gr, X - 200, one), lerp(y, Y0 + 2 * M, one), lerp(gx(y), X, one) - 2, lerp(y, Y0 + 2 * M, one), GOLD, 4)) }
       fade(S(5, .3, .4), () => arrow(X - 230, Y0 + 2 * M, X - 3, Y0 + 2 * M, ORANGE, 14))
       fade(S(1, .62, .74) * (1 - S(3, 0, .3)), () => { path([[X, YB + 22], [X - L / 2, YB + 22]], { stroke: GOLD }); text(X - L / 4, YB + 50, '14.7 kPa', { color: GOLD, size: 28 }) })
       fade(g * (1 - S(1, .3, .4)), () => text(X - L / 2, YB + 38, '最深處 29.4 kPa', { color: GOLD, size: 28 }))
+      // 補成長方形之後，每一層推力都一樣長
+      for (let j = 0; j < 10; j++) { const y = Y0 + 16 + j * 33, q = S(1, .64 + j * .03, .72 + j * .03) * (1 - S(3, 0, .3)); if (q > 0) arrow(X - L / 2, y, lerp(X - L / 2 + 16, X - 3, q), y, GOLD, 4) }
+      fade(S(2, .74, .84) * (1 - S(3, 0, .3)), () => { const x = X - 150, y = lerp(Y0, MID, S(2, .76, .92)); path([[x, Y0], [x, y]], { stroke: PINK, w: 5 }); dot(x, y, 8, PINK); text(x - 14, (Y0 + MID) / 2, 'h_c', { color: PINK, size: 34, align: 'right' }) })
       // 右側算式
       fade(S(2, .04, .14) * (1 - S(3, 0, .3)), () => { text(612, 150, '平均壓力 × 面積', { size: 30 }); fade(S(2, .18, .28), () => eq(612, 212, [['14.7', GOLD], '×', '3', '＝', ['44.1', ORANGE]], 38)); fade(S(2, .3, .4), () => text(612, 262, 'kN，約 4.5 台小車', { color: ORANGE, size: 28 })) })
       fade(S(2, .52, .66) * (1 - S(3, 0, .3)), () => eq(612, 368, [['F', ORANGE], '＝', ['γ', GOLD], ['h_c', GOLD], ['A']], 60))
       fade(S(3, .3, .9) * (1 - S(5, 0, .1)), () => finger(X + 22, fy))
       fade(S(4, .76, .88) * (1 - S(5, 0, .1)), () => { path([[X + 178, fy], [X + 178, YB]], { stroke: PINK }); text(X + 194, (fy + YB) / 2, '1 m', { color: PINK, align: 'left' }) })
-      fade(S(5, .4, .55), () => { path([[X + 62, Y0], [X + 62, Y0 + 2 * M]], { stroke: PINK }); path([[X + 50, Y0], [X + 74, Y0]], { stroke: PINK }); path([[X + 50, Y0 + 2 * M], [X + 74, Y0 + 2 * M]], { stroke: PINK }); text(X + 84, Y0 + M, '2 m ＝ 深度的 2/3', { color: PINK, align: 'left' }); text(X + 84, Y0 + 2 * M, '44.1 kN', { color: ORANGE, align: 'left', size: 36, weight: 650 }) })
+      fade(S(5, .4, .55), () => { const q = Y0 + 2 * M * S(5, .44, .76); path([[X + 62, Y0], [X + 62, q]], { stroke: PINK, w: 4 }); path([[X + 50, Y0], [X + 74, Y0]], { stroke: PINK }); path([[X + 50, q], [X + 74, q]], { stroke: PINK }); fade(S(5, .72, .82), () => text(X + 84, Y0 + M, '2 m ＝ 深度的 2/3', { color: PINK, align: 'left' })); text(X + 84, Y0 + 2 * M, '44.1 kN', { color: ORANGE, align: 'left', size: 36, weight: 650 }) })
     })
     // 門在更深的水裡：60 px = 1 m，門高 2 m
     fade(S(6, .06, .14) * (1 - S(7, 0, .4)), () => {
-      const d = 5 * S(6, .2, .78), m = 60, yb = 500, yt = yb - 2 * m, x = 420, ys = yt - d * m, k = 27
+      const d = 5 * (.6 * S(6, .12, .62) + .4 * S(6, .62, .97)), m = 60, yb = 500, yt = yb - 2 * m, x = 420, ys = yt - d * m, k = 27
       water(40, x, ys, yb, now); floor(yb, 40, 540); box(x, 60, 20, yt - 60, { fill: LINE }); box(x, yt, 20, 2 * m, { fill: '#c9d2de', r: 3 })
       fade(.3, () => path([[x, yt], [x, yb], [x - (d + 2) * k, yb], [x - d * k, yt]], { fill: GOLD, close: true }))
       for (let j = 0; j <= 6; j++) { const h = d + j / 3; arrow(x - h * k, yt + j / 3 * m, x - 2, yt + j / 3 * m, GOLD, 4) }

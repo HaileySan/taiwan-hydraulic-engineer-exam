@@ -24,7 +24,6 @@ const drag = x => b2 = lerp(.8, 3, slide(x))
 film({
   title: '渠道太窄，水過不去會怎樣？', beats, poster: [5, 1], drag, nudge: dx => b2 = clamp(b2 + dx / 400, .8, 3),
   note: '<p>一句話帶走：先比能量再解水深。E₁ ≥ E<sub>c2</sub> 就過得去；不夠，窄處就變臨界，上游水位抬高到剛好夠。</p><p>例子：流量 6 m³/s，渠寬 3 m，上游水深 1.6 m，渠底平、不計損失。如果窄處同時墊高 Δz，就比 E₁－Δz 和 E<sub>c2</sub>。</p>',
-  next: '<p>下一支：<a href="04-漣漪賽跑.html">丟顆石頭，漣漪能往上游走嗎？</a></p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .08), () => {
       const jam = S(0, .35, .8); floor(470); for (const [a, b] of [[90, 210]]) box(560, 120, 26, 210, { fill: '#a9b4c2', r: 4 })
@@ -51,7 +50,7 @@ film({
         // 曲線
         const X = 480, Y = 470, s = 118, pt = v => [X + E(v, q2) * s, Y - v * s]; axes(X, Y, 300, 320, '', '水深 y')
         path(curve(v => [X + E(v, 2) * s, Y - v * s], .45, 2.3, 80), { stroke: LINE, w: 3 }); path(curve(pt, Math.max(.3, yc(q2) * .52), 2.35, 90).filter(p => p[0] < 790), { stroke: BLUE, w: 5 }); dot(...pt(yc(q2)), 11, PINK)
-        const xe = X + e1 * s; path([[xe, Y], [xe, Y - 300]], { stroke: GOLD, w: 4, dash: [9, 7] }); text(xe - 8, Y - 322, '手上的能量', { color: GOLD, size: 28 }); text(X + ec * s, Y + 30, '門票', { color: PINK, size: 28 }); path([[X + ec * s, Y], [X + ec * s, Y - yc(q2) * s]], { stroke: PINK, w: 2, dash: [4, 6] })
+        const xe = X + e1 * s; path([[xe, Y], [xe, Y - 300]], { stroke: GOLD, w: 4, dash: [9, 7] }); text(Math.min(xe - 8, 716), Y - 322, '手上的能量', { color: GOLD, size: 28 }); text(Math.min(X + ec * s, 764), Y + 30, '門票', { color: PINK, size: 28 }); path([[X + ec * s, Y], [X + ec * s, Y - yc(q2) * s]], { stroke: PINK, w: 2, dash: [4, 6] })
         fade(i === 7 ? S(7, .4, 1) : 0, () => { slider((b2 - .8) / 2.2, 538); text(400, 30, choke ? `寬 ${B.toFixed(1)} m：過不去，上游抬高 ${((root(e1, 2, true) - 1.6) * 100).toFixed(0)} cm` : `寬 ${B.toFixed(1)} m：過得去，上游不受影響`, { color: choke ? PINK : GREEN, size: 29 }) })
         fade(S(6, .1, .2) * (1 - S(7, 0, .2)), () => { box(150, 200, 500, 150, { fill: BG, r: 16, stroke: LINE }); eq(400, 244, [['E₁', GOLD], '≥', ['E_c', PINK], '：', ['過得去', GREEN]], 38); eq(400, 306, [['E₁', GOLD], '<', ['E_c', PINK], '：', ['choking', PINK]], 38) })
       })

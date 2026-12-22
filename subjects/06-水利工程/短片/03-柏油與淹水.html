@@ -22,7 +22,6 @@ let pv = .5
 film({
   title: '鋪了柏油，為什麼就淹水？', beats, poster: [2, 1], drag: x => pv = slide(x), nudge: dx => pv = clamp(pv + dx / 600),
   note: '<p>一句話帶走：柏油讓水流走得更多、更快，尖峰就變高。解法是讓雨在原地停一下。</p><p>Q ＝ CiA/360（i 用 mm/h，A 用公頃，Q 是 m³/s）。例子：100 mm/h、10 公頃，C 0.3 是 0.83，C 0.9 是 2.5。這裡假設雨下得夠久、兩邊的雨一樣大；真的設計時，水跑得快、集流時間變短，用的 i 還會更大。</p>',
-  next: '<p>下一支：<a href="04-堤防多高.html">堤防蓋越高越好嗎？</a></p>',
   draw(S, now, i) {
     const ground = (x, w, p, a, lab, fl) => fade(a, () => {
       box(x, 300, w, 170, { fill: '#7d6544' }); const n = 14; box(x, 288, w, 16, { fill: p > .5 ? '#4b4f5a' : '#5f8f4e' }); if (p <= .5) for (let k = 0; k < 24; k++) { const gx = x + 6 + k * (w - 12) / 24; path([[gx, 290], [gx + 3 * Math.sin(now + k), 272]], { stroke: '#7fbf6a', w: 4 }) }
@@ -42,7 +41,7 @@ film({
       line(gr, GREEN, i === 2 ? S(2, .05, .34) : 1); line(f, slow > .5 ? BLUE : ORANGE, a2)
       if (i === 2) { fade(S(2, .24, .32), () => text(X + 7.6 * xs, Y - 122, '草地 0.83', { color: GREEN, size: 28, align: 'left' })); fade(S(2, .5, .6), () => text(X + 2.3 * xs, Y - 336, '柏油 2.5', { color: ORANGE, size: 28 })) }
       if (i === 4) { fade(S(4, .24, .34), () => { text(560, 70, '先吸一點', { color: GREEN, size: 32 }) ; text(560, 116, '先存一點', { color: BLUE, size: 32 }) }); fade(S(4, .66, .78), () => text(X + 6.6 * xs, Y - 150, '不淹了', { color: BLUE, size: 34, weight: 650, align: 'left' })) }
-      if (i === 6) fade(S(6, .2, .8), () => { text(480, 30, `柏油 ${(p * 100).toFixed(0)}%，尖峰 ${pk.toFixed(2)} m³/s${pk > CAP ? '，淹水' : ''}`, { color: pk > CAP ? PINK : GREEN, size: 34, weight: 650 }); slider(pv) })
+      if (i === 6) fade(S(6, .2, .8), () => { text(500, 28, `柏油 ${(p * 100).toFixed(0)}%，尖峰 ${pk.toFixed(2)} m³/s${pk > CAP ? '，淹水' : ''}`, { color: pk > CAP ? PINK : GREEN, size: 30, weight: 650 }); slider(pv) })
     })
     fade(S(5, .06, .16) * (1 - S(6, 0, .1)), () => { eq(400, 180, [['Q', GOLD], '＝', { n: 'C i A', d: '360', c: BLUE }], 74, S(5, .06, .3)); fade(S(5, .5, .62), () => { text(400, 340, '草地：0.3 × 100 × 10 ÷ 360 ＝ 0.83', { color: GREEN, size: 32 }); text(400, 400, '柏油：0.9 × 100 × 10 ÷ 360 ＝ 2.5', { color: ORANGE, size: 32 }) }) })
   }

@@ -6,7 +6,7 @@
 <body>
 <script src="../../anim.js"></script>
 <script>
-const N = 50, pv = (n, r) => .5 * Math.pow(1 + r, -n), tot = r => { let s = 0; for (let n = 1; n <= N; n++) s += pv(n, r); return s }, X0 = 150, YB = 420, DX = 12, K = 240
+const N = 50, pv = (n, r) => .5 * Math.pow(1 + r, -n), tot = r => { let s = 0; for (let n = 1; n <= N; n++) s += pv(n, r); return s }, X0 = 160, YB = 420, DX = 12, K = 240
 const beats = [
   { dur: 10, say: ['蓋一座水庫，今天要花[o 10 億]。|以後 50 年，每年省下[p 5000 萬]。', '50 年加起來是 25 億。|看起來賺很大？'], cut: [0, .5] },
   { dur: 12, say: ['先想一個問題：|今天給你 100 元，和 10 年後給你 100 元，選哪個？', '今天的可以拿去存。利率 4%，|10 年後會長成 [v 148 元]。', '所以[h 不同年的錢，不能直接相加]。'], cut: [0, .4, .76] },
@@ -20,7 +20,6 @@ let r = .02
 film({
   title: '今天花十億，每年省五千萬，划算嗎？', beats, poster: [2, .9], drag: x => r = .01 + slide(x) * .07, nudge: dx => r = clamp(r + dx / 20000, .01, .08),
   note: '<p>一句話帶走：先畫時間軸，把錢都搬到同一年，才能相加、相比。</p><p>搬回今天：(P/A) ＝ [(1＋i)<sup>n</sup> － 1] ÷ [i(1＋i)<sup>n</sup>]，4%、50 年是 21.48。攤成每年：CRF 是它的倒數，0.04655。方案不只一個時，多花的錢也要換到夠多的效益，看 ΔB/ΔC 是否大於 1。這裡沒算每年的維護費。</p>',
-  next: '<p>下一支：<a href="02-水庫多大.html">水庫要蓋多大才夠？</a></p>',
   draw(S, now, i) {
     const rate = i < 4 ? .04 : i === 4 ? .04 : i === 5 ? .04 : lerp(.04, r, S(6, 0, .3)), sh = i === 0 || i === 1 ? 0 : i === 2 ? S(2, .08, .5) : 1, st = i < 3 ? 0 : i === 3 ? S(3, .02, .5) : i === 5 ? 1 - S(5, 0, .12) : 1
     const sc = i < 6 ? 28 : lerp(28, 18, S(6, 0, .3))
@@ -44,7 +43,7 @@ film({
       fade(S(6, .3, .9), () => { const t = tot(rate), d = t - 10; text(470, 60, `利率 ${(rate * 100).toFixed(1)}%`, { size: 36 }); text(470, 112, Math.abs(d) < .12 ? '剛好打平' : d > 0 ? `划算，多賺 ${d.toFixed(1)} 億` : `不划算，虧 ${(-d).toFixed(1)} 億`, { color: Math.abs(d) < .12 ? GOLD : d > 0 ? GREEN : PINK, size: 36, weight: 650 }); slider((r - .01) / .07) })
     })
     fade(S(1, .04, .12) * (i === 1 ? 1 - S(1, .94, 1) : 0), () => {
-      const g = S(1, .4, .68), yr = Math.round(g * 10); text(220, 110, '今天拿', { color: DIM }); text(580, 110, '10 年後拿', { color: DIM }); coin(220, 280, (100 * Math.pow(1.04, yr)).toFixed(0), 62 + 24 * g, GREEN); coin(580, 280, '100', 62); fade(S(1, .4, .46), () => text(220, 420, `存了 ${yr} 年`, { color: GREEN, size: 32 })); fade(S(1, .76, .84), () => text(400, 280, '≠', { color: PINK, size: 80, weight: 700 }))
+      const g = S(1, .4, .68), yr = Math.round(g * 10); text(220, 110, '今天拿', { color: DIM }); text(580, 110, '10 年後拿', { color: DIM }); coin(220, 280 + Math.sin(now * 3) * 8 * (1 - S(1, .34, .4)), (100 * Math.pow(1.04, yr)).toFixed(0), 62 + 24 * g, GREEN); fade(S(1, .12, .2), () => coin(580, 280 + Math.sin(now * 3 + 1) * 8 * (1 - S(1, .34, .4)), '100', 62)); fade(S(1, .22, .3) * (1 - S(1, .36, .42)), () => text(400, 280, '？', { color: PINK, size: 70 + Math.sin(now * 4) * 8, weight: 700 })); fade(S(1, .4, .46), () => text(220, 420, `存了 ${yr} 年`, { color: GREEN, size: 32 })); fade(S(1, .76, .84), () => text(400, 280, '≠', { color: PINK, size: 80, weight: 700 }))
     })
   }
 })

@@ -20,7 +20,6 @@ let wx = 230
 film({
   title: '井旁邊有條河，怎麼算？', beats, poster: [3, 1], drag: x => wx = clamp(x, 70, 365), nudge: dx => wx = clamp(wx + dx / 2, 70, 365),
   note: '<p>一句話帶走：用一口對稱的假想井，讓邊界條件自動成立，再把兩個漏斗相加。</p><p>能相加，是因為地下水的方程是線性的（受限含水層，或水位降幅遠小於水層厚度的未受限含水層）。旁邊是河時，降幅 s ＝ Q/(2πT) × ln(r′/r)，r′ 是到假想井的距離。垂直方向放大過。</p>',
-  next: '<p>水文學的短片到這裡結束。</p>',
   draw(S, now, i) {
     const wall = i === 4 ? 1 : 0, w = i < 6 ? 230 : lerp(230, wx, S(6, 0, .3)), m = 2 * RX - w
     const mode = i === 1 ? 'two' : i === 4 ? 'wall' : 'river', w2 = i === 1 ? 560 : m
@@ -38,7 +37,7 @@ film({
       if (mode === 'wall') { box(RX, 146, 372, BOT - 142, { fill: BG }); box(RX, 150, 370, BOT - 150, { stroke: LINE, dash: [9, 9], r: 4 }); box(RX, 140, 22, BOT - 140, { fill: '#8d99a9' }) }
       if (mode !== 'two' && !(i === 0 || i === 6)) fade(imgOn, () => { path(curve(x => [x, y(x)], RX + (wall ? 22 : 0), 770, 180).map(([a, b]) => [a, Math.max(152, b)]), { stroke: BLUE, w: 3, dash: [8, 8] }) })
       path([[30, WT], [end, WT]], { stroke: INK, w: 2, dash: [8, 9] })
-      const well = (x, col, s, pump, a = 1) => fade(a, () => { box(x - 9, 96, 18, BOT - 110, { fill: '#26344b', stroke: col, lw: 4 }); box(x - 46, 60, 92, 40, { fill: col, r: 9 }); text(x, 80, s, { color: BG, size: 26, weight: 700 }); if (pump) arrow(x, 330, x, 270, col, 6); else arrow(x, 270, x, 330, col, 6) })
+      const well = (x, col, s, pump, a = 1) => fade(a, () => { box(x - 9, 96, 18, BOT - 110, { fill: '#26344b', stroke: col, lw: 4 }); box(x - 46, 60, 92, 40, { fill: col, r: 9 }); text(x, 80, s, { color: BG, size: 26, weight: 700 }); for (let k = 0; k < 7; k++) { const u = (now * .3 + k / 7) % 1; dot(x, lerp(BOT - 24, 110, pump ? u : 1 - u), 6, '#bfe6ff') } if (pump) arrow(x, 330, x, 270, col, 6); else arrow(x, 270, x, 330, col, 6) })
       well(w, ORANGE, '抽水', true); if (i === 1) well(w2, ORANGE, '抽水', true, imgOn); else if (i === 3) well(m, GREEN, '灌水', false, imgOn); else if (i === 4) well(m, ORANGE, '抽水', true, imgOn)
       if (i === 1) fade(imgOn, () => { for (const g of [real, img]) path(curve(x => [x, WT + g(x) * .72 * .9], 30, 770, 200), { stroke: GOLD, w: 3, dash: [7, 7] }); fade(S(1, .75, .9), () => { const x = 395, a = real(x) * .648, b = img(x) * .648; path([[x, WT], [x, WT + a]], { stroke: ORANGE, w: 10 }); path([[x, WT + a], [x, WT + a + b]], { stroke: GOLD, w: 10 }); text(x, 40, '兩段接起來', { color: GOLD }) }) })
       if (i === 3) { fade(S(3, .04, .16), () => { path([[w, 500], [m, 500]], { stroke: PINK }); for (const x of [w, RX, m]) path([[x, 490], [x, 510]], { stroke: PINK }); text((w + RX) / 2, 528, '一樣遠', { color: PINK, size: 28 }); text((m + RX) / 2, 528, '一樣遠', { color: PINK, size: 28 }) }); fade(S(3, .34, .44) * (1 - S(3, .7, .8)), () => { arrow(RX - 16, WT, RX - 16, WT + 66, ORANGE, 9); arrow(RX + 16, WT + 66, RX + 16, WT, GREEN, 9) }); fade(S(3, .68, .78), () => text(190, 36, '這一側是真的', { color: GOLD, size: 30 })) }

@@ -25,7 +25,6 @@ const drag = (x, y) => r = clamp(Math.hypot(x - 90, y - OY) / 110, .6, 3.6)
 film({
   title: '閘門是彎的，怎麼算？', beats, poster: [0, 1], drag, nudge: (dx, dy) => r = clamp(r + (dx / 20 - dy / 9) * .1, .6, 3.6),
   note: '<p>一句話帶走：水平力看「投影成直牆」，垂直力看「弧面正上方到水面的水重」。水在下方時大小照算，方向改成往上。</p><p>例子是半徑 2 m、寬 1 m、圓心剛好在水面的四分之一圓弧。總力通過圓心，只有圓弧形的門才成立。</p>',
-  next: '<p>下一支：<a href="05-歪掉的水面.html">水桶加速或旋轉，水面為什麼會歪？</a></p>',
   draw(S, now, i) {
     const A = 1 - S(8, 0, .1), under = S(7, .02, .16), cut = S(1, .08, .3) * (1 - S(5, .3, .5))
     fade(A, () => {
@@ -33,7 +32,8 @@ film({
       // 水在上面
       fade(1 - under, () => {
         fade(1 - cut * .75, () => path([[40, OY], [OX, OY], [OX, OY + R], [40, OY + R]], { fill: sea(OY, OY + R), close: true }))
-        path(quad, { fill: sea(OY, OY + R), close: true }); fade(cut, () => path(quad, { stroke: BLUE, close: true, w: 4 }))
+        const dy = -52 * S(1, .16, .34) * (1 - S(1, .62, .8)) + 12 * S(3, .24, .34) * (1 - S(3, .46, .58))      // 拿起來看一眼；想往下掉，被托住
+        at(0, dy, () => { path(quad, { fill: sea(OY, OY + R), close: true }); fade(cut, () => path(quad, { stroke: BLUE, close: true, w: 4 })) })
         path([[40, OY], [OX + R, OY]], { stroke: BLUE }); floor(OY + R, 40, OX)
       })
       // 水在下面
@@ -44,24 +44,26 @@ film({
       })
       path(arc(R + 9), { stroke: '#c9d2de', w: 16 })
       // 沿半徑的小箭頭
-      const small = Math.max(S(0, .15, .4) * (1 - S(1, 0, .15)), S(5, .42, .56) * (1 - S(6, .2, .8)))
-      fade(small * (1 - under), () => { for (let k = 1; k <= 9; k++) { const q = k * PI / 18, L = 118 * Math.sin(q), a = R - 1; arrow(OX + (a - L) * Math.cos(q), OY + (a - L) * Math.sin(q), OX + a * Math.cos(q), OY + a * Math.sin(q), GOLD, 5) } })
+      const small = Math.max(S(0, .05, .1) * (1 - S(1, 0, .15)), S(5, .42, .56) * (1 - S(6, .2, .8)))
+      fade(small * (1 - under), () => { for (let k = 1; k <= 9; k++) { const q = k * PI / 18, L = 118 * Math.sin(q) * S(0, .04 + k * .085, .14 + k * .085), a = R - 1; if (L < 1) continue; arrow(OX + (a - L) * Math.cos(q), OY + (a - L) * Math.sin(q), OX + a * Math.cos(q), OY + a * Math.sin(q), GOLD, 5) } })
       fade(S(7, .08, .24), () => { for (let k = 1; k <= 9; k++) { const q = k * PI / 18, L = 70 * Math.sin(q), a = R + 19; arrow(OX + (a + L) * Math.cos(q), OY + (a + L) * Math.sin(q), OX + a * Math.cos(q), OY + a * Math.sin(q), GOLD, 5) } })
-      fade(S(7, .46, .6), () => { arrow(OX + 114, OY + 196, OX + 114, OY + 84, GREEN, 12); text(OX + 130, OY + 150, '30.8 kN', { color: GREEN, align: 'left', size: 28 }) })
+      fade(S(7, .46, .6), () => { arrow(OX + 114, OY + 196, OX + 114, OY + 84, GREEN, 12); text(OX + 98, OY + 150, '30.8', { color: GREEN, align: 'right', size: 28 }); text(OX + 98, OY + 184, 'kN', { color: GREEN, align: 'right', size: 28 }) })
       // 水塊上的力（2.6 px = 1 kN 的 2 倍）
       const k = 4, hide = 1 - S(5, 0, .16), y1 = OY + R * 2 / 3, x2 = OX + 4 * R / 3 / PI
       fade(hide * (1 - under), () => {
         const h = S(2, .06, .22), hb = S(2, .55, .7), v = S(3, .06, .22), vb = S(3, .48, .62)
-        arrow(OX - 6 - FH * k * h, y1, OX - 6, y1, GOLD, 11); fade(h, () => text(OX - 100, y1 - 34, '19.6 kN', { color: GOLD }))
+        const mg = S(2, .26, .42); if (h > 0 && mg < 1) for (let j = 1; j <= 6; j++) { const y = OY + j / 6 * R - 14; arrow(OX - 6 - (18 + j * 15) * h, lerp(y, y1, mg), OX - 6, lerp(y, y1, mg), GOLD, 5) } fade(mg, () => arrow(OX - 6 - FH * k, y1, OX - 6, y1, GOLD, 11)); fade(mg, () => text(OX - 100, y1 - 34, '19.6 kN', { color: GOLD }))
         const gx = OX + Math.sqrt(1 - 4 / 9) * R
         fade(1 - S(4, 0, .1), () => { arrow(gx + FH * k * hb + 24, y1, gx + 24, y1, INK, 9); fade(hb, () => text(gx + 112, y1 + 34, '門擋回去', { size: 28 })) })
-        arrow(x2, OY + 40, x2, OY + 40 + FV * k * v, BLUE, 11); fade(v, () => text(x2 + 18, OY + 92, '30.8 kN', { color: BLUE, align: 'left' }))
+        arrow(x2, OY + 40, x2, OY + 40 + FV * k * v, BLUE, 11); fade(v, () => text(x2 + 14, OY + 92, '30.8 kN', { color: BLUE, align: 'left', size: 27 }))
         const by = OY + Math.sqrt(1 - (4 / 3 / PI) ** 2) * R + 24
         fade(1 - S(4, 0, .1), () => { arrow(x2, by + 110 * vb, x2, by, INK, 9); fade(vb, () => text(x2 + 18, by + 90, '門托住', { size: 28, align: 'left' })) })
       })
       // 拆成兩件事
       fade(S(4, .06, .16) * (1 - S(5, 0, .12)), () => {
-        fade(S(4, .3, .42), () => { path([[OX, OY], [OX, OY + R]], { stroke: GOLD, w: 7 }); text(196, 440, '直牆那麼高', { color: GOLD, size: 28 }) })
+        const sq = S(4, .3, .5); if (sq > 0 && sq < 1) path(arc().map(([x, y]) => [lerp(x, OX, sq), y]), { stroke: GOLD, w: 7 })      // 把門壓扁成直牆
+        if (i === 4 && S.t > 6.4) fade(.18 + .16 * Math.sin(S.t * 3), () => path([[OX, OY], ...arc()], { fill: INK, close: true }))
+        fade(S(4, .46, .52), () => { path([[OX, OY], [OX, OY + R]], { stroke: GOLD, w: 7 }); text(196, 440, '直牆那麼高', { color: GOLD, size: 28 }) })
         fade(S(4, .36, .48), () => eq(230, 505, [['F_H', GOLD], '＝', ['γ', GOLD], ['h_c', GOLD], ['A', GOLD]], 40))
         fade(S(4, .6, .72), () => eq(590, 505, [['F_V', BLUE], '＝', ['γ', BLUE], '×', ['上方水的體積', BLUE]], 32))
       })

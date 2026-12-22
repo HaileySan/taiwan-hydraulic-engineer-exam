@@ -21,7 +21,6 @@ const A0 = 2, V = b => { const y = A0 / b, R = A0 / (b + 2 * y); return Math.cbr
 film({
   title: '水往下坡流，為什麼不會越來越快？', beats, poster: [2, 1], drag: x => b = lerp(.8, 5, slide(x)), nudge: dx => b = clamp(b + dx / 200, .8, 5),
   note: '<p>一句話帶走：重力和摩擦打平，水深和流速就不再變。V ＝ (1/n) R<sup>2/3</sup> S<sup>1/2</sup>，R ＝ A/P。</p><p>公式用公制單位。R 用河床濕潤的邊來算，水面不算。矩形斷面最省的形狀是寬度等於水深的 2 倍。最後的例子：n ＝ 0.015、坡度 0.001。</p>',
-  next: '<p>下一支：<a href="07-水面往哪彎.html">水面會往上翹，還是往下彎？</a></p>',
   draw(S, now, i) {
     const slope = .2, ramp = i < 3 ? 1 : i === 3 ? 1 - S(3, 0, .1) : 0
     fade(ramp, () => {

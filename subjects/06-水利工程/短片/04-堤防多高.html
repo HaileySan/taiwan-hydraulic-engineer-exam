@@ -22,7 +22,6 @@ const TT = u => 5 * Math.pow(100, u)       // 5～500 年
 film({
   title: '堤防蓋越高越好嗎？', beats, poster: [3, 1], drag: x => q = slide(x), nudge: dx => q = clamp(q + dx / 600),
   note: '<p>一句話帶走：堤防的錢往上，淹水的損失往下，加起來最低的地方，就是最划算的防洪標準。</p><p>平均每年損失 ＝ 損失對超越機率 p ＝ 1/T 的曲線下面積，考試用梯形一段一段加。工程的效益，就是減少的那塊面積。這裡的損失與造價是示意數字，谷底剛好落在 100 年。真的決策還要考慮人命與公平，不是只看錢。</p>',
-  next: '<p>六科的短片到這裡全部結束。回到<a href="../../../docs/動畫規劃.md">短片清單</a>。</p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .08), () => {
       const h = lerp(50, 250, S(0, .08, .9)), g = 420, wl = g - h * .72; box(30, g, 740, 90, { fill: '#6b5b4b' }); path([[30, wl], [330, wl], [330, g], [30, g]], { fill: sea(wl, g), close: true }); path(curve(x => [x, wl + wave(x, now) * .8], 30, 330, 30), { stroke: BLUE, w: 4 }); path([[330 - h * .3, g], [330, g - h], [366, g - h], [366 + h * .5, g]], { fill: '#7f8b6a', close: true })
@@ -30,7 +29,7 @@ film({
     })
     // 損失 × 機會
     fade(S(1, .04, .12) * (1 - S(3, 0, .06)), () => {
-      const X = 110, Y = 440, w = 600, hh = 300, xx = p => X + p / .5 * w, yy = v => Y - v / 34 * hh, p0 = .0085, cut = S(2, .1, .45), pc = lerp(.5, .1, cut); axes(X, Y, w + 20, hh + 20, '每年發生的機會', '損失'); const pts = (a, b) => curve(p => [xx(p), yy(D(p))], a, b, 100), g = S(1, .1, .55)
+      const X = 110, Y = 440, w = 600, hh = 300, xx = p => X + p / .5 * w, yy = v => Y - v / 34 * hh, p0 = .0085, cut = .62 * S(2, .08, .4) + .38 * S(2, .52, .86), pc = lerp(.5, .1, cut); axes(X, Y, w + 20, hh + 20, '每年發生的機會', '損失'); const pts = (a, b) => curve(p => [xx(p), yy(D(p))], a, b, 100), g = S(1, .1, .55)
       fade(S(1, .6, .74), () => { path([...pts(p0, .5), [X + w, Y], [xx(p0), Y]], { fill: i === 2 ? '#ffd16633' : GOLD + '99', close: true }); if (i === 2) path([...pts(p0, pc), [xx(pc), Y], [xx(p0), Y]], { fill: PINK, close: true }) })
       path(pts(lerp(.5, p0, g), .5), { stroke: INK, w: 6 }); fade(S(1, .12, .24), () => { dot(xx(.38), yy(D(.38)), 9, BLUE); if (i === 1) text(xx(.38), yy(D(.38)) - 34, '小洪水：常來', { color: BLUE, size: 28 }) }); fade(S(1, .38, .48), () => { dot(xx(.015), yy(D(.015)), 9, PINK); text(xx(.015) + 20, yy(D(.015)) - 6, '大洪水：少來，但很慘', { color: PINK, size: 28, align: 'left' }) })
       fade(i === 1 ? S(1, .66, .78) : 0, () => text(xx(.025), Y - 32, '平均每年的損失', { color: BG, size: 28, weight: 700, align: 'left' })); fade(i === 2 ? S(2, .3, .45) : 0, () => { path([[xx(pc), Y], [xx(pc), Y - 210]], { stroke: ORANGE, w: 8 }); text(xx(pc) + 14, Y - 196, '堤防', { color: ORANGE, size: 30, align: 'left' }); text(xx(.17), Y - 28, '擋住了', { color: GREEN, size: 32 }); text(X + 60, Y - 60, '剩下', { color: BG, size: 28, weight: 700 }) })
@@ -40,7 +39,8 @@ film({
       const X = 100, Y = 430, w = 610, hh = 320, xx = u => X + u * w, yy = v => Y - v / 3.4 * hh, ln = (f, a) => curve(u => [xx(u), yy(f(TT(u)))], 0, Math.max(.01, a), 120), uo = Math.log(20) / Math.log(100), sh = (k, a, b) => i === 3 ? S(3, a, b) : 1
       axes(X, Y, w + 30, hh + 20, '', '每年的錢（億）'); for (const t of [5, 20, 100, 500]) text(xx(Math.log(t / 5) / Math.log(100)), Y + 26, t + ' 年', { color: DIM, size: 24 }); text(X + w / 2, Y + 58, '堤防能擋多大的洪水 →', { color: DIM, size: 26 })
       path(ln(loss, sh(0, .06, .32)), { stroke: PINK, w: 5 }); fade(sh(0, .24, .32), () => text(xx(.97), yy(loss(400)) - 26, '淹水損失', { color: PINK, size: 28, align: 'right' })); path(ln(cost, sh(0, .34, .54)), { stroke: ORANGE, w: 5 }); fade(sh(0, .48, .55), () => text(xx(.3), yy(cost(TT(.3))) + 30, '堤防的錢', { color: ORANGE, size: 28, align: 'left' })); path(ln(sum, sh(0, .58, .8)), { stroke: GOLD, w: 8 })
-      fade(i === 6 ? 0 : sh(0, .82, .9), () => { dot(xx(uo), yy(sum(100)), 13, INK); text(xx(uo), yy(sum(100)) - 36, '谷底：最划算', { color: GOLD, size: 32, weight: 650 }) })
+      if (i === 3 && S.t > 14 * .76) { const z = clamp((S.t / 14 - .76) / .22), u = uo + (.06 - uo) * Math.exp(-5 * z) * Math.cos(9 * z); dot(xx(u), yy(sum(TT(u))) - 13, 13, INK) }
+      fade(i === 6 ? 0 : sh(0, .92, .98), () => { dot(xx(uo), yy(sum(100)) - 13, 13, INK); text(xx(uo), yy(sum(100)) - 50, '谷底：最划算', { color: GOLD, size: 32, weight: 650 }) })
       fade(S(6, .3, .9), () => { const t = TT(q), x = xx(q); path([[x, Y], [x, yy(sum(t))]], { stroke: DIM, w: 2, dash: [5, 6] }); dot(x, yy(sum(t)), 12, INK); dot(x, yy(loss(t)), 8, PINK); dot(x, yy(cost(t)), 8, ORANGE); text(470, 28, `擋 ${t.toFixed(0)} 年洪水：每年共 ${sum(t).toFixed(2)} 億`, { color: sum(t) < 1.63 ? GREEN : GOLD, size: 34, weight: 650 }); slider(q, 526) })
     })
     fade(S(5, .06, .14) * (1 - S(6, 0, .1)), () => {

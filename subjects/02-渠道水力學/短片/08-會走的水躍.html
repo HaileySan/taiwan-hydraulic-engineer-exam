@@ -21,7 +21,6 @@ let shut = 1
 film({
   title: '閘門突然關上，浪怎麼跑？', beats, poster: [2, 1], drag: x => shut = clamp(slide(x), .06, 1), nudge: dx => shut = clamp(shut + dx / 400, .06, 1),
   note: `<p>一句話帶走：跟著浪跑，湧浪就變成停住的水躍。流速換成相對速度，再用連續和比力。</p><p>例子：矩形渠道，水深 1 m、流速 2 m/s，閘門全關。解出浪後水深 ${Y2.toFixed(2)} m，浪往上游每秒 ${C.toFixed(2)} m。不計渠底摩擦。</p>`,
-  next: '<p>渠道水力學的短片到這裡結束。</p>',
   draw(S, now, i) {
     const k = 130, yb = 400, v2 = i < 5 ? 0 : V1 * (1 - lerp(1, shut, S(5, 0, .3))), [h2, cw] = i < 5 ? [Y2, C] : solve(v2), s = 46
     const ride = i === 2 ? S(2, .1, .35) : i > 2 && i < 5 ? 1 : 0, gx = 720

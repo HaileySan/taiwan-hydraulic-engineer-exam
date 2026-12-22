@@ -22,7 +22,6 @@ const Y1 = v => WTOP - v * L, drag = (x, y) => h = clamp((WTOP - y) / L, 0, 1.15
 film({
   title: '水往上冒，砂為什麼會浮起來？', beats, poster: [4, 1], drag, nudge: (dx, dy) => h = clamp(h - dy / 300, 0, 1.15),
   note: '<p>一句話帶走：水往上推的力，追上砂在水裡的重量，砂就浮起來。</p><p>i ＝ h/L，臨界值 i<sub>c</sub> ＝ γ′/γ<sub>w</sub> ＝ (G<sub>s</sub> － 1)/(1 ＋ e)。G<sub>s</sub> 2.65、e 0.65 時剛好是 1。安全係數 ＝ i<sub>c</sub> ÷ 出口的 i。真的開挖面要用流網找出口坡降，不是每處都一樣。</p>',
-  next: '<p>下一支：<a href="04-慢慢沉的房子.html">房子為什麼蓋好多年還在沉？</a></p>',
   draw(S, now, i) {
     const R = k => { const v = Math.sin(k * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) }
     const pit = (deep, boil, a, danger) => fade(a, () => {

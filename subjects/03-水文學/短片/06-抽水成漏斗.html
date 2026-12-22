@@ -21,7 +21,6 @@ const beats = [
 film({
   title: '抽井水時，水面為什麼變成漏斗？', beats, poster: [3, 1], drag: x => Q = lerp(.1, 1.9, slide(x)), nudge: dx => Q = clamp(Q + dx / 400, .1, 1.9),
   note: '<p>一句話帶走：每一圈通過的水一樣多，圈越小水越急，水面就越陡。</p><p>受限含水層穩定抽水：Q ＝ 2πT(h₂－h₁) ÷ ln(r₂/r₁)，T ＝ Kb。未受限含水層的水層厚度跟著水面變，水頭要改成平方差。抽水剛開始時水位還在變，要用 Theis 公式。圖中的垂直方向放大過。</p>',
-  next: '<p>下一支：<a href="07-假想的井.html">井旁邊有條河，怎麼算？</a></p>',
   draw(S, now, i) {
     const side = Math.max(i < 1 ? 1 : i === 1 ? 1 - S(1, 0, .06) : 0, S(3, .02, .1) * (i === 5 ? 1 : 1)), q = i === 0 ? S(0, .15, .6) : i < 6 ? 1 : lerp(1, Q, S(6, 0, .3))
     fade(side, () => {

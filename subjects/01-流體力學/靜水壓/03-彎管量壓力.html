@@ -23,7 +23,6 @@ const drag = (x, y) => shift = clamp(LEVEL - y, 12, 125)
 film({
   title: '一根彎管，怎麼量出壓力？', beats, poster: [0, 1], drag, nudge: (dx, dy) => shift = clamp(shift - dy, 12, 125),
   note: '<p>一句話帶走：從知道壓力的一端出發，往下加 γh，往上減 γh，走到要求的那一端。</p><p>水 9.81 kN/m³，水銀 13.6 × 9.81 ＝ 133.4 kN/m³，都是錶壓。只有「同一種液體、中間連通」的兩點才能橫著跨過去。</p>',
-  next: '<p>下一支：<a href="04-彎的閘門.html">閘門是彎的，怎麼算？</a></p>',
   draw(S, now, i) {
     const d = i < 7 ? 75 * S(0, .5, .85) : lerp(75, shift, S(7, 0, .3)), yl = LEVEL + d, yr = LEVEL - d, B = 470
     const tube = (pts, col, w = 2 * T) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt'; c.stroke() }
@@ -35,7 +34,7 @@ film({
     dot(...A, 64, '#6d7c91'); dot(...A, 57, DEEP)
     const known = S(5, .7, .8)
     fade(1 - known, () => text(A[0], A[1], '？', { size: 50, color: GOLD })); fade(i < 7 ? known : 1, () => text(A[0], A[1], (i < 7 ? 36.1 : pAt(d)).toFixed(1), { size: 36, color: GOLD, weight: 650 }))
-    text(A[0], A[1] + 88, '水管', { color: DIM, size: 28 }); fade(S(0, .4, .5) * (1 - S(1, 0, .1)), () => text(RX + 34, B - 10, '水銀', { color: HG, align: 'left' }))
+    fade(1 - S(7, 0, .1), () => text(A[0], A[1] + 88, '水管', { color: DIM, size: 28 })); fade(S(0, .4, .5) * (1 - S(1, 0, .1)), () => text(RX + 34, B - 10, '水銀', { color: HG, align: 'left' }))
     // 等高線
     fade(S(1, .1, .25), () => { path([[LX - 46, yl], [RX + 46, yl]], { stroke: BLUE, dash: [8, 8] }); fade(1 - S(2, 0, .1), () => { for (const x of [LX, RX]) dot(x, yl, 9 + Math.sin(now * 4) * 2, GOLD); text((LX + RX) / 2, yl - 26, '一樣大', { color: GOLD, size: 28 }) }) })
     // 尺寸

@@ -21,7 +21,6 @@ const drag = x => N = Math.round(clamp((x - 160) / 480 * 48 + 2, 2, 50))
 film({
   title: '小模型怎麼代表大壩？', beats, poster: [0, .95], drag, nudge: dx => N = clamp(N + Math.sign(dx), 2, 50),
   note: '<p>一句話帶走：有水面、靠重力流動的，就讓福祿數相同。速度縮 √N，時間縮 √N，流量縮 N 的 2.5 次方，力縮 N³。</p><p>前提：模型和原型用同一種水、同樣的重力，形狀等比例縮小。水管或沉在深水裡的物體沒有水面效應，改讓雷諾數相同。</p>',
-  next: '<p>流體力學的短片到這裡結束。</p>',
   draw(S, now, i) {
     const dam = (x, y, s, flow) => at(x, y, () => {
       path([[-230, -190], [0, -190], [0, 0], [-230, 0]], { fill: sea(-190, 0), close: true })
@@ -34,8 +33,8 @@ film({
     fade(1 - S(1, 0, .08), () => { dam(270, 440, 1, .35); const m = S(0, .2, .4); fade(m, () => { dam(660, 440, .19, i === 0 && S(0, .5, .6) > .5 ? 0 : .35 * 2); text(660, 370, '1/16', { color: PINK, size: 34 }) }); fade(S(0, .55, .68), () => text(660, 310, '？ m/s', { color: GREEN, size: 40, weight: 650 })) })
     // 兩顆球，照真實時間落下
     fade(S(1, .04, .1) * (1 - S(3, 0, .06)), () => {
-      const k = 24, gy = 480, tt = i === 1 ? Math.max(0, S.t - 1.8) : 9
-      const y = h => gy - Math.max(0, h - 4.905 * tt * tt) * k, f1 = Math.min(tt, Math.sqrt(32 / 9.81)), f2 = Math.min(tt, Math.sqrt(2 / 9.81))
+      const k = 24, gy = 480, tt = Math.max(0, (S.t % 3.6) - 1)                // 一直重播，看幾次都行
+      const y = h => gy - Math.max(0, h - 4.905 * tt * tt) * k, f1 = Math.min(i === 1 && S.t < 3.6 ? tt : 9, Math.sqrt(32 / 9.81)), f2 = Math.min(i === 1 && S.t < 3.6 ? tt : 9, Math.sqrt(2 / 9.81))
       floor(gy); path([[150, gy], [150, gy - 16 * k]], { stroke: PINK }); path([[470, gy], [470, gy - k]], { stroke: PINK }); text(140, gy - 8 * k, '16 m', { color: PINK, align: 'right' }); text(460, gy - 12, '1 m', { color: PINK, align: 'right' })
       path([[165, gy - 16 * k], [250, gy - 16 * k]], { stroke: DIM }); path([[485, gy - k], [570, gy - k]], { stroke: DIM })
       dot(208, y(16) - 13, 13, ORANGE); dot(528, y(1) - 13, 13, ORANGE)

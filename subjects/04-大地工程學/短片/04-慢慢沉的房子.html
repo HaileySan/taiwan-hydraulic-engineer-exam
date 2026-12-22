@@ -22,7 +22,6 @@ const U = t => 1 - Math.exp(-3.2 * t)
 film({
   title: '房子蓋好多年，為什麼還在沉？', beats, poster: [3, .5], drag: x => tt = slide(x), nudge: dx => tt = clamp(tt + dx / 600),
   note: '<p>一句話帶走：黏土沉得慢，是在等水擠出來。水壓一點一點還給土粒，土才慢慢壓緊。</p><p>多久：T<sub>v</sub> ＝ c<sub>v</sub>t/H<sub>dr</sub>²，雙面排水時 H<sub>dr</sub> 是層厚的一半。沉多少：先比 σ₀′ ＋ Δσ 和預壓密壓力 σ<sub>c</sub>′，沒超過用 C<sub>s</sub>，超過的那段用 C<sub>c</sub>。彈簧模型只有一個洞，真的土層是靠近排水面的先壓密。</p>',
-  next: '<p>下一支：<a href="05-斜著裂.html">往下壓，土為什麼斜著裂？</a></p>',
   draw(S, now, i) {
     const house = (x, y, s = 1) => at(x, y, () => { box(-70, -120, 140, 120, { fill: '#f3e3c4' }); path([[-86, -120], [0, -176], [86, -120]], { fill: '#c96a55', close: true }); for (const a of [-44, 14]) box(a, -92, 30, 30, { fill: '#7fb4d8' }); box(-14, -44, 28, 44, { fill: '#7a4a24' }) }, 0, s)
     fade(1 - S(1, 0, .08), () => {

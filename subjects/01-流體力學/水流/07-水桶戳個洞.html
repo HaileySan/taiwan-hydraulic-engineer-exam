@@ -22,7 +22,6 @@ function bar(x, base, k, z, p, v, w = 74) { let y = base; for (const [h, col] of
 film({
   title: '水桶戳個洞，水會噴多快？', beats, poster: [3, 1], drag, nudge: (dx, dy) => hole = clamp(hole + dy / 90, .15, 2.85),
   note: '<p>一句話帶走：高度、壓力、速度可以互換，總數不變。z ＋ p/γ ＋ V²/2g ＝ 常數。</p><p>前提：沿同一條流線、流況穩定、不可壓縮、不計摩擦，中間沒有抽水機。真的孔口還要乘流量係數，水桶也要夠大，水面才算不動。</p>',
-  next: '<p>下一支：<a href="08-水轉個彎.html">水只是轉個彎，為什麼要出力？</a></p>',
   draw(S, now, i) {
     const jet = (x, y, v, yEnd, k, w = 11) => { const pts = []; for (let q = 0; q <= 1.001; q += .05) { const tt = q * Math.sqrt(2 * (yEnd - y) / k / 9.81); pts.push([x + v * tt * k, y + 4.905 * tt * tt * k]) } path(pts, { stroke: '#3b8fc4', w }); const n = pts.length - 1; for (let j = 0; j < 9; j++) { const u = (now * 1.1 + j / 9) % 1 * n, a = Math.floor(u); dot(lerp(pts[a][0], pts[a + 1][0], u - a), lerp(pts[a][1], pts[a + 1][1], u - a), 3, '#d5f0ff') } return pts[n][0] }
     fade(1 - S(5, 0, .5), () => {

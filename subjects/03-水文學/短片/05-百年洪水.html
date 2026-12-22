@@ -22,7 +22,6 @@ let n = 50
 film({
   title: '百年洪水，一百年才來一次嗎？', beats, poster: [3, 1], drag: x => n = Math.round(1 + slide(x) * 199), nudge: dx => n = clamp(n + Math.sign(dx), 1, 200),
   note: '<p>一句話帶走：重現期 T 年，意思是每年都有 1/T 的機會。n 年內至少遇到一次：R ＝ 1 － (1 － 1/T)<sup>n</sup>。</p><p>設計流量：x<sub>T</sub> ＝ 平均 ＋ K<sub>T</sub> × 標準差，K<sub>T</sub> 由選用的機率分布決定。畫面中的 20 個小鎮是模擬，挑了一組剛好 8 個的結果來展示，每次抽都會不一樣。</p>',
-  next: '<p>下一支：<a href="06-抽水成漏斗.html">抽井水時，水面為什麼變成漏斗？</a></p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .08), () => {
       const f = S(0, .1, .35); path([[30, 300], [260, 330], [300, 480], [500, 480], [540, 330], [770, 300], [770, 540], [30, 540]], { fill: '#5d5143', close: true })
@@ -35,10 +34,11 @@ film({
       const yr = i === 1 ? Math.floor(clamp((S.t - 1.6) / .85, 0, 9)) : 9, ph = i === 1 ? clamp((S.t - 1.6) / .85, 0, 9.99) % 1 : .5, red = yr === 6 || i === 2, u = Math.sin(Math.PI * clamp(ph * 1.15)); if (i === 2 || S.t > 1.6) dot(330, lerp(300, 120, i === 2 ? 1 : u), 24, red ? ORANGE : '#b9c6d6')
       text(630, 260, i === 2 ? '今年' : `第 ${yr + 1} 年`, { size: 40 }); text(630, 320, red ? '淹水！' : '沒事', { color: red ? ORANGE : DIM, size: 40, weight: 650 })
     })
+    let cnt = 0, shown = 0                         // 數到第幾個淹水的小鎮
     fade(S(3, .04, .1) * (1 - S(5, 0, .08)), () => {
-      const sm = S(4, 0, .1), done = S(3, .04, .4) * 50; at(lerp(0, 24, sm), lerp(0, 24, sm), () => { G.forEach((row, r) => { let hit = false; row.forEach((v, k) => { if (k < done) { if (v) hit = true; box(60 + k * 11.4, 60 + r * 21, 9.4, 17, { fill: v ? ORANGE : '#2c3950', r: 2 }) } }); if (hit) text(650, 69 + r * 21, '淹', { color: ORANGE, size: 21, weight: 700 }) }) }, 0, lerp(1, .52, sm))
-      fade(1 - sm, () => { text(60, 510, '← 50 年 →', { color: DIM, size: 28, align: 'left' }); fade(S(3, .42, .52), () => text(735, 270, '8/20', { color: ORANGE, size: 44, weight: 700 })) })
-      fade(S(4, .04, .14), () => { text(590, 110, '50 年都沒遇到', { color: BLUE, size: 30 }); fade(S(4, .36, .48), () => { eq(590, 180, ['0.99', { sup: '50' }, '＝', ['0.605', BLUE]], 50) }); fade(S(4, .7, .82), () => { text(590, 300, '至少遇到一次', { color: ORANGE, size: 30 }); eq(590, 366, ['1－0.605＝', ['39.5%', GOLD]], 46) }); const m = S(4, .36, .66); for (let k = 0; k <= 50 * m; k++) box(60 + k * 6.2, 510 - 180 * Math.pow(.99, k), 4.6, 180 * Math.pow(.99, k), { fill: k ? DEEP : BLUE }) })
+      const sm = S(4, 0, .1), done = S(3, .04, .4) * 50; at(lerp(0, 24, sm), lerp(0, 24, sm), () => { G.forEach((row, r) => { let hit = false; row.forEach((v, k) => { if (k < done) { if (v) hit = true; box(60 + k * 11.4, 60 + r * 21, 9.4, 17, { fill: v ? ORANGE : '#2c3950', r: 2 }) } }); if (!hit && sm > .9) fade(S(4, .08 + r * .012, .13 + r * .012), () => { box(56, 57 + r * 21, 578, 22, { stroke: BLUE, lw: 4, r: 3 }) }); if (hit) { text(650, 69 + r * 21, '淹', { color: ORANGE, size: 21, weight: 700 }); const q = S(3, .42 + cnt * .036, .45 + cnt * .036); cnt++; if (q > .5) shown++; if (i === 3 && q > 0) fade(q, () => box(56, 57 + r * 21, 578, 22, { stroke: ORANGE, lw: 3, r: 3 })) } }) }, 0, lerp(1, .52, sm))
+      fade(1 - sm, () => { text(60, 510, '← 50 年 →', { color: DIM, size: 28, align: 'left' }); fade(S(3, .42, .46), () => text(730, 250, `${shown}/20`, { color: ORANGE, size: 44, weight: 700 })); fade(S(3, .76, .86), () => text(730, 310, '四成', { color: GOLD, size: 44, weight: 700 })) })
+      fade(S(4, .04, .14), () => { text(590, 110, '50 年都沒遇到', { color: BLUE, size: 30 }); fade(S(4, .36, .48), () => { eq(590, 180, ['0.99', { sup: '50' }, '＝', ['0.605', BLUE]], 50) }); fade(S(4, .7, .82), () => { text(590, 300, '至少遇到一次', { color: ORANGE, size: 30 }); eq(590, 366, ['1－0.605＝', ['39.5%', GOLD]], 40) }); const m = S(4, .3, .95); for (let k = 0; k <= 50 * m; k++) box(60 + k * 6.2, 510 - 180 * Math.pow(.99, k), 4.6, 180 * Math.pow(.99, k), { fill: k ? DEEP : BLUE }) })
     })
     fade(S(5, .06, .14) * (1 - S(6, 0, .3)), () => {
       const X = 60, Y = 440, w = 680, pdf = u => { const z = (u - .27) / .1; return Math.exp(-z - Math.exp(-z)) }, g = S(5, .06, .35), pts = curve(u => [X + u * w, Y - pdf(u) * 720 * g], 0, 1, 120), xm = .27 + .0577, x100 = .27 + .46

@@ -22,7 +22,6 @@ const drag = (x, y) => me = clamp((Y0 - y) / K, .33, 2.3)
 film({
   title: '同樣的能量，為什麼有兩種水深？', beats, poster: [4, 1], drag, nudge: (dx, dy) => me = clamp(me - dy / 180, .33, 2.3),
   note: '<p>一句話帶走：流量固定時，能量可以存成「深」或存成「快」；臨界是最省的那一點，福祿數剛好等於 1。</p><p>例子是矩形渠道，每公尺寬每秒流 2 m³。非矩形斷面不能套這條公式，要用 Q²T ＝ gA³。</p>',
-  next: '<p>下一支：<a href="02-墊高渠底.html">渠底墊高，水面會升還是降？</a></p>',
   draw(S, now, i) {
     const flow = (x0, x1, yb, d, k, col) => { water(x0, x1, yb - d * k, yb, now); floor(yb, x0, x1); const v = q / d; for (let r = 0; r < Math.max(1, Math.round(d * k / 26)); r++) for (let j = 0; j < 6; j++) dot(x0 + (now * v * 32 + j * (x1 - x0) / 6 + r * 23) % (x1 - x0), yb - 13 - r * 26, 3.4, '#d5f0ff') }
     fade(1 - S(1, 0, .08), () => { const y2 = .437; flow(60, 370, 400, 1.4, 130); flow(430, 740, 400, y2, 130); text(215, 180, '深 1.40 m，慢', { color: BLUE }); text(585, 300, `淺 ${y2.toFixed(2)} m，快`, { color: GREEN }); fade(S(0, .55, .7), () => text(400, 90, '能量都是 1.50 m', { color: GOLD, size: 38, weight: 650 })) })

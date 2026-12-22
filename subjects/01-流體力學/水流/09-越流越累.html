@@ -21,7 +21,6 @@ const drag = x => vel = clamp((x - 160) / 480 * 2.6 + .4, .4, 3)
 film({
   title: '水怎麼會越流越累？', beats, poster: [4, .95], drag, nudge: dx => vel = clamp(vel + dx / 200, .4, 3),
   note: '<p>一句話帶走：水被管壁拖住，每走一段就磨掉一點水頭，h<sub>f</sub> ＝ f (L/D) V²/2g。</p><p>「流速 2 倍、損失 4 倍」是水流很亂（紊流）、f 接近不變的情況。水流很慢很整齊（層流）時 f ＝ 64/Re，損失只變 2 倍。例子：L 100 m、D 0.1 m、f 0.02。</p>',
-  next: '<p>下一支：<a href="../相似律/10-小模型.html">小模型怎麼代表大壩？</a></p>',
   draw(S, now, i) {
     // 長水管與測壓管
     const vis = Math.max(1 - S(1, 0, .08), S(3, .0, .1))
@@ -52,7 +51,7 @@ film({
       const hx = x + push - 14
       fade(S(1, .1, .16) * (1 - wat), () => { box(hx - 96, ty - 4, 96, 24, { fill: '#fff3dc', r: 12 }) })
       fade(S(1, .55, .68), () => { for (let k = 1; k < n; k += 1) arrow(x + w + push * k / (n - 1) + 8, yb - (k + .5) * h, x + w + push * k / (n - 1) + 8 + 11 * k, yb - (k + .5) * h, GREEN, 4) })
-      fade(S(2, .1, .24) * (1 - S(2, .5, .6)), () => { const k = 5, y = yb - k * h; arrow(x + 150, y - 12, x + 250, y - 12, ORANGE, 7); arrow(x + 250, y + 14, x + 150, y + 14, ORANGE, 7); text(790, y - 16, '上層往前拖', { size: 28, align: 'right' }); text(790, y + 22, '下層往後拉', { size: 28, align: 'right' }) })
+      fade(S(2, .1, .24) * (1 - S(2, .36, .44)), () => { const k = 5, y = yb - k * h; arrow(x + 150, y - 12, x + 250, y - 12, ORANGE, 7); arrow(x + 250, y + 14, x + 150, y + 14, ORANGE, 7); text(400, 96, '上層往前拖，下層往後拉', { color: ORANGE, size: 32 }) })
       eq(300, 110, [['τ', ORANGE], '＝', ['μ', BLUE], { n: 'du', d: 'dy', c: GREEN }], 60, S(2, .46, .66))
       fade(S(2, .7, .8), () => text(440, 112, '每往上一點，快多少', { size: 28, color: GREEN, align: 'left' }))
     })

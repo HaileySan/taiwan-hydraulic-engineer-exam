@@ -23,7 +23,6 @@ const RX = [560, 630, 700], drag = (x, y) => { const k = x < 595 ? 0 : x < 665 ?
 film({
   title: '雨連下三小時，河水怎麼疊？', beats, poster: [4, 1], drag, nudge: (dx, dy) => P[1] = clamp(P[1] - Math.sign(dy) * .5, 0, 4),
   note: '<p>一句話帶走：雨加倍，流量加倍；雨晚一小時，流量也晚一小時。所以放大、錯開、相加就好。</p><p>這是兩個假設：線性、不隨時間改變。用的雨量是扣掉損失後的有效降雨，單位歷線的延時要和雨的時間間隔相同；不同時，先用 S 曲線換延時。</p>',
-  next: '<p>下一支：<a href="04-洪峰壓扁.html">水庫怎麼把洪峰壓扁？</a></p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .1), () => { path([[30, 470], [170, 200], [270, 360], [400, 470]], { fill: '#33465a', close: true }); path([[400, 470], [560, 260], [660, 170], [770, 470]], { fill: '#3d5269', close: true }); floor(470); const p = S.t % 4; at(400, 470, () => diver(0, 0, { now, lift: p < .5 ? 1 : 0 })); for (let k = 0; k < 3; k++) { const r = (p - k * .16) * 190; if (r > 0 && r < 230) fade(1 - r / 230, () => { for (const [a, b] of [[-.7, .7], [Math.PI - .7, Math.PI + .7]]) { c.beginPath(); c.arc(400, 420, 40 + r, a, b); c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke() } }) } for (let k = 0; k < 3; k++) { const r = 270 - (p - 1.5 - k * .16) * 150; if (r < 270 && r > 60) fade((r - 60) / 260, () => { c.beginPath(); c.arc(400, 420, r, -.45, .45); c.strokeStyle = BLUE; c.lineWidth = 4; c.stroke(); c.beginPath(); c.arc(400, 420, r, Math.PI - .45, Math.PI + .45); c.stroke() }) } })
     const big = 1, h = 6.4, tot = t => P.reduce((s, p, k) => s + (i < 7 ? [1, 3, 2][k] : p) * u(t - k), 0)
@@ -34,13 +33,13 @@ film({
       // 雨柱
       const show = [S(1, .06, .16), Math.max(S(2, .06, .2)), S(4, .06, .14)]
       ;[0, 1, 2].forEach(k => { const first = i < 4; const x = first && k === 1 ? lerp(RX[0], RX[1], i === 3 ? S(3, .2, .6) : 0) : RX[k], hide = first && k === 0 && i > 1 ? 0 : 1; fade(show[k] * hide, () => { box(x - 26, 200 - pp[k] * 40, 52, pp[k] * 40, { fill: COL[k], r: 5 }); text(x, 226, pp[k], { color: COL[k], size: 28 }) }) }); fade(show[0], () => { path([[522, 201], [740, 201]], { stroke: DIM }); text(630, 256, '每小時的雨（公分）', { color: DIM, size: 26 }) })
-      if (i === 1) line(0, S(1, .14, .3), 1, COL[0]); if (i === 2) { line(0, 1 - S(2, .1, .3), 1, COL[0]); line(0, S(2, .02, .1), lerp(1, 3, S(2, .3, .6)), COL[1]); path([[X0 + 2 * DX, Y0], [X0 + 2 * DX, Y0 - 230]], { stroke: PINK, dash: [6, 8] }) }
+      if (i === 1) { c.save(); c.beginPath(); c.rect(X0, 0, 6 * DX * S(1, .16, .6) + .1, Y0 + 2); c.clip(); line(0, 1, 1, COL[0]); c.restore(); U.forEach((v, k) => { if (v) fade(S(1, .56 + k * .05, .64 + k * .05), () => { dot(X0 + k * DX, Y0 - v * h, 7, INK); text(X0 + k * DX, Y0 - v * h - 26, v, { color: COL[0], size: 28 }) }) }) } if (i === 2) { line(0, 1 - S(2, .1, .3), 1, COL[0]); line(0, S(2, .02, .1), lerp(1, 3, S(2, .3, .6)), COL[1]); path([[X0 + 2 * DX, Y0], [X0 + 2 * DX, Y0 - 230]], { stroke: PINK, dash: [6, 8] }); for (let k = 1; k < 6; k++) { const q = S(2, .56 + k * .05, .68 + k * .05), x = X0 + k * DX; if (q > 0) { arrow(x, Y0 - U[k] * h, x, Y0 - U[k] * h * lerp(1.1, 3, q), GOLD, 5); if (q > .9) text(x + 8, Y0 - U[k] * h * 3 - 20, '×3', { color: GOLD, size: 24, align: 'left' }) } } }
       if (i === 3) line(S(3, .2, .6), 1, 3, COL[1])
       if (i > 3) {
         const st = i === 4 ? S(4, .42, .66) : 1, base = [t => 0, t => pp[0] * u(t), t => pp[0] * u(t) + pp[1] * u(t - 1)]
         ;[0, 1, 2].forEach(k => line(k, i === 4 ? S(4, .06 + k * .05, .16 + k * .05) : 1, pp[k], COL[k], t => base[k](t) * st))
         fade(i === 4 ? S(4, .7, .8) : 1, () => { path(curve(t => [X0 + t * DX, Y0 - tot(t) * h], 0, 8, 100), { stroke: GOLD, w: 7 }) })
-        if (i === 7) { let m = 0, a = 0; for (let t = 0; t <= 8; t++) if (tot(t) > m) { m = tot(t); a = t } text(330, 60, `尖峰 ${m.toFixed(0)}，在第 ${a} 小時`, { color: GOLD, size: 34, weight: 650 }); RX.forEach((x, k) => grip(x, 200 - P[k] * 40)) }
+        if (i === 7) { let m = 0, a = 0; for (let t = 0; t <= 8; t++) if (tot(t) > m) { m = tot(t); a = t } text(350, 44, `尖峰 ${m.toFixed(0)}，在第 ${a} 小時`, { color: GOLD, size: 34, weight: 650 }); RX.forEach((x, k) => grip(x, 200 - P[k] * 40)) }
       }
     })
     fade(S(6, .04, .14) * (1 - S(7, 0, .2)), () => {

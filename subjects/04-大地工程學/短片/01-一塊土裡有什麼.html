@@ -24,7 +24,6 @@ let e = .8
 film({
   title: '一塊土裡，到底有什麼？', beats, poster: [2, 1], drag: x => e = lerp(.54, 1.3, slide(x)), nudge: dx => e = clamp(e + dx / 800, .54, 1.3),
   note: '<p>一句話帶走：畫方塊圖，令土粒體積 ＝ 1，題目給什麼就填什麼，不用背一堆公式。</p><p>左邊體積：1、e。右邊重量（以水為 1）：G<sub>s</sub>、wG<sub>s</sub>。水的體積 ＝ 水的重量，所以 Se ＝ wG<sub>s</sub>。乘上 9.81 就是 kN/m³。</p>',
-  next: '<p>下一支：<a href="02-水讓土變弱.html">地下水位上升，土為什麼變弱？</a></p>',
   draw(S, now, i) {
     const m = S(1, .4, .8), blk = S(1, .72, .92), ee = i < 6 ? .8 : lerp(.8, e, S(6, 0, .3)), sat = S(5, .04, .3) * (1 - S(6, 0, .2)), B = Y + HH
     // 散土
@@ -44,11 +43,12 @@ film({
       fade(S(2, .02, .1) * (1 - S(4, 0, .08)), () => { text(X - 10, Y - 34, '體積', { color: DIM, size: 28 }); text(X + WD + 30, Y - 34, '重量', { color: DIM, size: 28 }); text(X + WD + 20, B - vs / 2, 'Gₛ', { color: ORANGE, align: 'left' }); text(X + WD + 20, B - vs - vw / 2, 'w Gₛ', { color: BLUE, align: 'left' }); text(X + WD + 20, top + va / 2, '0', { color: DIM, align: 'left' }) })
       fade(S(2, .64, .78) * (1 - S(4, 0, .08)), () => { eq(610, 230, [['e', GOLD], '＝', { n: '縫', d: '土粒', c: GOLD }], 54); text(610, 330, '整塊 ＝ 1 ＋ e', { size: 32 }) })
       fade(S(4, .04, .12) * (1 - S(6, 0, .1)), () => {
-        const a = i === 5 ? 1 : 0; fade(S(4, .22, .3), () => { text(X + WD + 16, B - vs / 2, '2.70', { color: ORANGE, align: 'left' }); text(X + WD + 16, B - vs - vw / 2, sat > .5 ? '0.80' : '0.54', { color: BLUE, align: 'left' }) })
+        const a = i === 5 ? 1 : 0; fade(S(4, .22, .28), () => text(X + WD + 16, B - vs / 2, '2.70', { color: ORANGE, align: 'left' })); fade(S(4, .32, .38), () => text(X + WD + 16, B - vs - vw / 2, sat > .5 ? '0.80' : '0.54', { color: BLUE, align: 'left' })); fade(S(4, .27, .32) * (1 - S(4, .46, .5)), () => { arrow(X + WD + 50, B - vs / 2 - 24, X + WD + 50, B - vs - vw / 2 + 26, GOLD, 5); text(X + WD + 70, B - vs + 6, '× 0.2', { color: GOLD, align: 'left', size: 28 }) })
+        fade(1 - S(4, .44, .5), () => [['土粒是水的 2.7 倍重', ORANGE], ['含水量 20%', BLUE], ['孔隙比 0.8', GOLD]].forEach(([s, col], k) => fade(S(4, .02 + k * .06, .07 + k * .06), () => text(500, 124 + k * 46, s, { color: col, size: 28, align: 'left' }))))
         fade((1 - a) * S(4, .5, .58), () => { text(610, 130, '飽和度', { color: BLUE, size: 28 }); eq(610, 196, [{ n: '0.54', d: '0.80', c: BLUE }, '＝', ['68%', BLUE]], 44) })
         fade((1 - a) * S(4, .74, .82), () => { text(610, 300, '比水重幾倍', { color: GOLD, size: 28 }); eq(610, 370, [{ n: '3.24', d: '1.80', c: GOLD }, '＝', ['1.8', GOLD]], 44) })
         fade(a * S(5, .06, .2), () => { text(610, 130, '飽和', { color: BLUE, size: 28 }); eq(610, 196, [{ n: '2.7＋0.8', d: '1.8', c: BLUE }, '＝', ['1.94', BLUE]], 44) })
-        fade(a * S(5, .44, .56), () => { text(610, 300, '泡在水裡', { color: GREEN, size: 28 }); eq(610, 366, ['1.94 － 1 ＝', ['0.94', GREEN]], 42) })
+        fade(a * S(5, .44, .56), () => { text(610, 300, '泡在水裡', { color: GREEN, size: 28 }); eq(610, 366, ['1.94 － 1 ＝', ['0.94', GREEN]], 36) })
       })
       fade(S(6, .3, .9), () => { [['整塊', 3.24 / (1 + ee), GOLD], ['只算土粒', 2.7 / (1 + ee), ORANGE]].forEach(([s, v, col], k) => { text(400, 150 + k * 110, s, { color: DIM, size: 26, align: 'left' }); box(400, 172 + k * 110, v * 130, 30, { fill: col, r: 5 }); text(414 + v * 130, 187 + k * 110, v.toFixed(2), { color: col, align: 'left', size: 30 }) }); text(400, 372, `飽和度 ${(54 / ee).toFixed(0)}%`, { color: BLUE, size: 34, align: 'left' }); if (54 / ee > 97) text(400, 420, '再壓，就得把水擠出來', { color: PINK, size: 28, align: 'left' }); slider((e - .54) / .76) })
     })

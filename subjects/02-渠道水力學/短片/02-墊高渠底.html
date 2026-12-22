@@ -23,7 +23,6 @@ const drag = (x, y) => dz = clamp((470 - y) / K, 0, .9)
 film({
   title: '渠底墊高，水面會升還是降？', beats, poster: [2, 1], drag, nudge: (dx, dy) => dz = clamp(dz - dy / 200, 0, .9),
   note: '<p>一句話帶走：E₁ ＝ E₂ ＋ Δz。又深又慢的水，過凸起時水面會降；又淺又快的水剛好相反，會升。</p><p>假設凸起很平順，沒有能量損失，渠寬不變。三次式會解出兩個正的水深，來流又深又慢就取大的那個。</p>',
-  next: '<p>下一支：<a href="03-太窄過不去.html">渠道太窄，水過不去會怎樣？</a></p>',
   draw(S, now, i) {
     const z = i < 1 ? .4 * S(0, .55, .85) : i < 4 ? .4 : i === 4 ? lerp(.4, DM, S(4, .05, .5)) : i === 5 ? lerp(DM, .4, S(5, 0, .3)) : lerp(.4, dz, S(6, 0, .3))
     const e1 = Math.max(E1, EC + z), y1 = deep(e1), hide = i < 2 ? 1 : 0

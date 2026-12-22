@@ -22,7 +22,6 @@ const drag = x => ang = clamp((x - 160) / 480 * 180, 0, 180)
 film({
   title: '水只是轉個彎，為什麼要出力？', beats, poster: [3, .95], drag, nudge: dx => ang = clamp(ang + dx / 4, 0, 180),
   note: '<p>一句話帶走：力＝每秒流過的質量 × 速度的改變。速度是箭頭，轉彎也算改變。</p><p>這裡是噴在空氣中的水柱，兩端都是大氣壓，不計摩擦與水重。封閉的彎管還要加上兩端的水壓 pA；板子自己在動時，流速改用相對速度。</p>',
-  next: '<p>下一支：<a href="09-越流越累.html">水怎麼會越流越累？</a></p>',
   draw(S, now, i) {
     const th = i < 6 ? PI / 2 : i === 6 ? lerp(PI / 2, PI, S(6, .36, .75)) : lerp(PI, ang * PI / 180, S(7, 0, .4)), R = 95, x0 = 250, y0 = 400, b = 15
     const pt = (s, o = 0) => { if (s < 0) return [x0 + s, y0 + o]; const q = Math.min(th, s / R), l = Math.max(0, s - R * th); return [x0 + (R + o) * Math.sin(q) + l * Math.cos(q), y0 - R + (R + o) * Math.cos(q) - l * Math.sin(q)] }

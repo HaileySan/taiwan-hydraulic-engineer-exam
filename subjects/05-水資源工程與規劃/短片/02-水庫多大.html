@@ -21,7 +21,6 @@ let D = 4
 film({
   title: '水庫要蓋多大才夠？', beats, poster: [2, .95], drag: (x, y) => D = clamp((YB - y) / K, 1.5, 5.2), nudge: (dx, dy) => D = clamp(D - dy / 200, 1.5, 5.2),
   note: '<p>一句話帶走：水庫容量 ＝ 最長一段缺水，一路累加的缺口。</p><p>先比整年：這裡來水 57、用水 48，夠用才談水庫。K<sub>t</sub> ＝ max(0, K<sub>t－1</sub> ＋ D<sub>t</sub> － I<sub>t</sub>)，取最大值。真的水庫還要加上蒸發、放給下游的水，以及留給泥沙淤積的空間。</p>',
-  next: '<p>下一支：<a href="03-賠電也要做.html">抽水發電會賠電，為什麼還要做？</a></p>',
   draw(S, now, i) {
     fade(1 - S(1, 0, .08), () => {
       const s = S(0, .42, .6), lv = lerp(200, 400, s); path([[40, 180], [250, 430], [560, 430], [560, 480], [40, 480]], { fill: '#6b5b4b', close: true }); path([[40 + (lv - 180) * .84, lv], [250, 430], [560, 430], [560, lv]], { fill: sea(lv, 430), close: true }); path([[560, 170], [600, 170], [670, 480], [560, 480]], { fill: '#aab6c6', close: true })
@@ -45,7 +44,7 @@ film({
         text(X + w / 2, YB + 26, i === 3 && at0 < 12 ? `${M[j]} 月` : '水庫', { color: INK, size: 28 }); if (i === 3 && at0 < 12) dot(X0 + 6 + at0 * DX, YB - 4, 7, INK)
       })
       fade(S(5, .04, .14) * (1 - S(6, 0, .2)), () => { eq(440, 30, [['欠的', ORANGE], '＝', ['上月欠的', ORANGE], '＋', ['要用', PINK], '－', ['來的', BLUE]], 38, S(5, .04, .4)); k.forEach((v, t) => { if (v > .1) fade(S(5, .2 + t * .03, .26 + t * .03), () => text(X0 + 6 + t * DX + 16, YB - d * K - 24, v, { color: v > 12.9 ? GOLD : INK, size: 28, weight: 650 })) }) })
-      fade(S(6, .3, .9), () => { text(400, 48, enough ? `每月用 ${d.toFixed(1)}，水庫要 ${cap.toFixed(0)}` : `每月用 ${d.toFixed(1)}：整年的水都不夠，再大也沒用`, { color: enough ? GOLD : PINK, size: 32, weight: 650 }); grip(X0 - 36, YB - d * K) })
+      fade(S(6, .3, .9), () => { text(420, 34, enough ? `每月用 ${d.toFixed(1)}，水庫要 ${cap.toFixed(0)}` : `每月用 ${d.toFixed(1)}：整年的水都不夠，再大也沒用`, { color: enough ? GOLD : PINK, size: 32, weight: 650 }); grip(X0 - 36, YB - d * K) })
     })
   }
 })

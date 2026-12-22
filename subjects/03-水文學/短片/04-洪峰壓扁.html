@@ -22,7 +22,6 @@ let cap = 3
 film({
   title: '水庫怎麼把洪峰壓扁？', beats, poster: [4, .5], drag: x => cap = lerp(.3, 9, slide(x)), nudge: dx => cap = clamp(cap + dx / 80, .3, 9),
   note: '<p>一句話帶走：先存起來，再慢慢放。洪峰變低、變晚，但總水量沒有少。</p><p>「出流尖峰落在相交點」適用出流只看水位的水庫。河道的蓄水同時看入流和出流，要用馬斯金更法，尖峰就不一定在相交點。</p>',
-  next: '<p>下一支：<a href="05-百年洪水.html">百年洪水，一百年才來一次嗎？</a></p>',
   draw(S, now, i) {
     const o = i < 6 ? O3 : sim(lerp(3, cap, S(6, 0, .3))), K = i < 6 ? 3 : lerp(3, cap, S(6, 0, .3))
     const t = i === 0 ? S.t / 9 * T : i === 1 ? S.t / 11 * 5 : i === 2 ? S(2, .04, .5) * T : i === 3 ? TP * .72 : i === 4 ? lerp(TP * .5, S.t < 7.2 ? TP : 13, S.t < 7.2 ? ease(S.t / 4.2) : ease((S.t - 7.2) / 4.4)) : i === 5 ? T : (now * 1.6) % T

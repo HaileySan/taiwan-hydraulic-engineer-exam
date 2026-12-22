@@ -21,7 +21,6 @@ const X0 = 40, LEN = 720, YC = 250, HB = 105, bump = u => ease((u - .4) / .2)
 film({
   title: '管子變窄，水為什麼變快？', beats, poster: [1, .75], drag, nudge: (dx, dy) => ratio = clamp(ratio - dy / 180, .2, 1),
   note: '<p>一句話帶走：進來多少，就出去多少。A₁V₁＝A₂V₂＝Q。</p><p>成立的前提：水不可壓縮、流況穩定、中間沒有漏水或分支。V 是整個斷面的平均流速。圖裡管子的高度代表斷面積。</p>',
-  next: '<p>下一支：<a href="07-水桶戳個洞.html">水桶戳個洞，水會噴多快？</a></p>',
   draw(S, now, i) {
     // 捏水管
     fade(1 - S(1, 0, .08), () => {

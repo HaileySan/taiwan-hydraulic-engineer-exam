@@ -21,7 +21,6 @@ let den = .1
 film({
   title: '地震時，地為什麼變成水？', beats, poster: [3, 1], drag: x => den = slide(x), nudge: dx => den = clamp(den + dx / 600),
   note: '<p>一句話帶走：鬆砂想擠緊，水來不及跑，重量就全壓到水上。顆粒不再互相壓緊，地就軟成泥漿。</p><p>檢核：F<sub>L</sub> ＝ CRR ÷ CSR，土能抵抗的除以地震給的，小於 1 會液化。F<sub>L</sub> 要用現地試驗資料算，最後的滑桿只示意鬆緊的影響。</p>',
-  next: '<p>大地工程學的短片到這裡結束。</p>',
   draw(S, now, i) {
     const Q = k => { const v = Math.sin(k * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) }
     const base = i < 7 ? 0 : lerp(1, den, S(7, 0, .3)), quake = i === 0 ? S(0, .02, .1) * (1 - S(0, .7, .85)) : i === 2 ? 1 : i === 3 ? 1 - S(3, .5, .8) : i === 7 ? 1 : 0
@@ -47,7 +46,7 @@ film({
       if (i === 5) fade(S(5, .5, .62), () => { const t0 = SB - ROW * 2 * R; path([[x0 + SW + 10, t0], [x0 + SW + 60, t0]], { stroke: DIM, w: 3 }); arrow(x0 + SW + 36, t0, x0 + SW + 36, top, ORANGE, 6) })
       // 誰在扛
       fade((i === 6 ? 1 - S(6, 0, .08) : 1) * (i === 7 ? S(7, .02, .2) : S(1, .5, .62)), () => { const X = 540, bh = 260; [['顆粒扛', 1 - liq, ORANGE], ['水扛', liq, BLUE]].forEach(([s, v, col], k) => { const x = X + k * 120; box(x, SB - bh, 80, bh, { stroke: LINE, r: 5 }); box(x, SB - bh * v, 80, bh * v, { fill: col, r: 5 }); text(x + 40, SB + 34, s, { color: col, size: 28 }) }); fade(i === 3 ? S(3, .55, .66) : i === 4 ? 1 : 0, () => text(X + 100, 150, '強度 ＝ 0', { color: PINK, size: 38, weight: 650 })) })
-      fade(S(6, .04, .12) * (1 - S(7, 0, .1)), () => { [['鬆的砂', ORANGE, '夯緊'], ['泡滿水', BLUE, '排水'], ['搖得夠大', PINK, '']].forEach(([s, col, f], k) => { const y = 160 + k * 90; box(500, y, 220, 64, { fill: '#1d2a3f', r: 12 }); text(610, y + 32, s, { color: col, size: 32 }); if (f) fade(S(6, .5 + k * .1, .6 + k * .1), () => { path([[512, y + 32], [708, y + 32]], { stroke: INK, w: 4 }); text(734, y + 32, f, { color: GREEN, size: 28, align: 'left' }) }) }); fade(S(6, .78, .9), () => eq(610, 470, [['F_L', GOLD], '＝', { n: '土抵抗的', d: '地震給的', c: GOLD }], 36)) })
+      fade(S(6, .04, .12) * (1 - S(7, 0, .1)), () => { [['鬆的砂', ORANGE, '夯緊'], ['泡滿水', BLUE, '排水'], ['搖得夠大', PINK, '']].forEach(([s, col, f], k) => { const y = 160 + k * 90; fade(S(6, .04 + k * .13, .14 + k * .13), () => { box(500, y, 220, 64, { fill: '#1d2a3f', r: 12 }); text(610, y + 32, s, { color: col, size: 32 }) }); if (f) fade(S(6, .5 + k * .1, .6 + k * .1), () => { path([[512, y + 32], [708, y + 32]], { stroke: INK, w: 4 }); text(734, y + 32, f, { color: GREEN, size: 28, align: 'left' }) }) }); fade(S(6, .78, .9), () => eq(610, 470, [['F_L', GOLD], '＝', { n: '土抵抗的', d: '地震給的', c: GOLD }], 36)) })
       fade(S(7, .3, .9), () => { text(400, 50, liq > .95 ? '完全液化，房子沉了' : liq > .05 ? '水壓升高，房子有點沉' : '砂夠緊，沒事', { color: liq > .95 ? PINK : liq > .05 ? GOLD : GREEN, size: 34, weight: 650 }); text(140, 525, '鬆', { color: BLUE, size: 28 }); text(660, 525, '緊', { color: ORANGE, size: 28 }); slider(den) })
     })
   }

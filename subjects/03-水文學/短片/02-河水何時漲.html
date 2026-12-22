@@ -21,7 +21,6 @@ let D = 2
 film({
   title: '一陣雨過後，河水什麼時候漲？', beats, poster: [2, .75], drag: x => D = lerp(.3, 8, slide(x)), nudge: dx => D = clamp(D + dx / 80, .3, 8),
   note: '<p>一句話帶走：河水漲多快、漲多高，看水從各處走到出口要多久。</p><p>合理化公式：Q ＝ C i A ÷ 3.6（i 用 mm/h，A 用 km²，Q 是 m³/s）。只適合小集水區，而且降雨延時要不短於集流時間。例子：C 0.5、每小時 36 mm、10 km²，算出 50 m³/s。</p>',
-  next: '<p>下一支：<a href="03-一場接一場.html">雨連下三小時，河水怎麼疊？</a></p>',
   draw(S, now, i) {
     const ring = (k, f) => { c.beginPath(); c.moveTo(OX, OY); c.arc(OX, OY, (k + 1) * 62, -f, f); c.closePath() }, ang = [.62, .6, .62, .56, .3], col = S(1, .1, .4)
     // 山谷
