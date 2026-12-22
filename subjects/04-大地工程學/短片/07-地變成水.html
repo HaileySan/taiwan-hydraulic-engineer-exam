@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地震時，地為什麼變成水？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const TAN = '#c9a45f', R = 16, COL = 12, ROW = 8, SX = 50, SB = 460, SW = COL * 2 * R + 16
+const beats = [
+  { dur: 9, say: ['地震過後，房子歪了、沉下去。', '埋在地下的[o 人孔]，反而浮了起來。|地面好像變成了水。'], cut: [0, .4] },
+  { dur: 10, say: ['放大看[o 鬆砂]：|顆粒一顆頂著一顆，搭成鬆鬆的架子。', '縫裡塞滿了[g 水]。|平常由顆粒撐著房子。'], cut: [0, .5] },
+  { dur: 12, say: ['地一搖，架子就散了，|顆粒想往縫裡擠緊。', '要擠緊，得先把[g 水]趕走。|可是搖得太快，[h 水來不及跑]。'], cut: [0, .45] },
+  { dur: 11, say: ['結果重量全部壓在[g 水]上，|[o 顆粒]懸在水裡，彼此碰不到。', '顆粒之間沒有壓緊的力，|強度就變成 [h 0]。這叫液化。'], cut: [0, .52] },
+  { dur: 2, say: '砂變成一鍋泥漿，大約是水的 1.9 倍重。|裡面空空的人孔會怎樣？', ask: { options: ['沉下去', '不動', '浮起來'], right: 2, yes: '對，浮起來。空心的比泥漿輕。', no: '想像把空瓶子壓進水裡，|然後放手。' } },
+  { dur: 11, say: ['搖完之後，水慢慢擠出來，|帶著砂[g 噴出地面]。', '顆粒重新排好，變得更緊，|[o 地面就矮了一截]。'], cut: [0, .5] },
+  { dur: 12, say: ['要液化，三個條件缺一不可：|[o 鬆的砂]、[g 泡滿水]、[h 搖得夠大]。', '所以防治就是拿掉其中一個：|夯緊它，或者讓水快點排掉。'], cut: [0, .5] },
+  { dur: 2, say: '換你試：左右拖，把砂變[g 鬆]或變[o 緊]，|看同一場地震的結果。' },
+]
+let den = .1
+film({
+  title: '地震時，地為什麼變成水？', beats, poster: [3, 1], drag: x => den = slide(x), nudge: dx => den = clamp(den + dx / 600),
+  note: '<p>一句話帶走：鬆砂想擠緊，水來不及跑，重量就全壓到水上。顆粒不再互相壓緊，地就軟成泥漿。</p><p>檢核：F<sub>L</sub> ＝ CRR ÷ CSR，土能抵抗的除以地震給的，小於 1 會液化。F<sub>L</sub> 要用現地試驗資料算，最後的滑桿只示意鬆緊的影響。</p>',
+  next: '<p>大地工程學的短片到這裡結束。</p>',
+  draw(S, now, i) {
+    const Q = k => { const v = Math.sin(k * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) }
+    const base = i < 7 ? 0 : lerp(1, den, S(7, 0, .3)), quake = i === 0 ? S(0, .02, .1) * (1 - S(0, .7, .85)) : i === 2 ? 1 : i === 3 ? 1 - S(3, .5, .8) : i === 7 ? 1 : 0
+    const liq = i === 0 ? S(0, .1, .3) : i < 2 ? 0 : i === 2 ? S(2, .5, .95) : i < 5 ? 1 : i === 5 ? 1 - S(5, .1, .7) : i === 6 ? 0 : clamp(1.25 - base * 1.7) * S(7, .1, .5), dn = i === 5 ? S(5, .2, .8) : i === 6 ? 1 : i === 7 ? base : 0
+    const sh = Math.sin(now * 26) * 5 * quake * (i === 7 ? .6 : 1)
+    // 開場：街景
+    fade(1 - S(1, 0, .08), () => at(sh, 0, () => {
+      const s = S(0, .2, .85), g = 280; at(230, g + 46 * s, () => { box(-80, -170, 160, 190, { fill: '#e7d8bb' }); for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) box(-62 + q * 46, -152 + r * 54, 32, 34, { fill: '#7fb4d8' }) }, .2 * s)
+      box(0, g, 800, 300, { fill: '#9a8050' }); box(0, g + 26, 800, 300, { fill: '#2d6f9e77' }); for (let k = 0; k < 120; k++) dot(Q(k) * 800 + Math.sin(now * 3 + k) * 5 * s, g + 20 + Q(k + 200) * 250, 6, TAN); path([[0, g], [800, g]], { stroke: DIM, w: 5 })
+      const y = g + 4 - 78 * s; box(520, y, 90, 190, { fill: '#8d99a9' }); box(530, y + 12, 70, 168, { fill: '#26344b' }); box(510, y - 12, 110, 16, { fill: '#c9d2de', r: 5 }); fade(S(0, .45, .6), () => text(700, y + 20, '人孔', { color: ORANGE, size: 34 }))
+      for (let k = 0; k < 16; k++) { const u = (now * .9 + Q(k)) % 1; if (s > .2) dot(400 + (Q(k + 5) - .5) * 60 * (1 + u), g - Math.sin(Math.PI * u) * 60 * Q(k + 30), 5, TAN) }
+    }))
+    fade(S(1, .04, .12), () => {
+      const x0 = SX + sh, dy = lerp(2 * R, 1.732 * R, dn), top = SB - (ROW - 1) * dy - 2 * R
+      const wtop = i === 5 ? lerp(SB - (ROW - 1) * 2 * R - 2 * R, top, 1) : top
+      at(sh, 0, () => { box(SX, top, SW, SB - top, { fill: '#1f5d8c' }); path([[SX, 120], [SX, SB + 4], [SX + SW, SB + 4], [SX + SW, 120]], { stroke: '#c9d2de', w: 6 }) })
+      for (let r = 0; r < ROW; r++) for (let q = 0; q < COL; q++) { const k = r * COL + q, x = x0 + R + q * 2 * R + 1 + (r % 2 ? R * dn : 0), y = SB - R - r * dy, m = liq; dot(clamp(x + Math.sin(now * 2.3 + k * 1.7) * 7 * m, x0 + R * .9, x0 + SW - R), y + Math.cos(now * 1.9 + k * 2.3) * 6 * m, lerp(R - .5, R * .8, m), k % 3 ? TAN : '#b48d49') }
+      // 房子
+      const sink = i < 7 ? (i < 3 ? 0 : i === 3 ? S(3, .2, .9) * 40 : 40) : liq * 60, tilt = (i < 3 ? 0 : i === 3 ? S(3, .2, .9) : i < 7 ? 1 : liq) * .16
+      if (i !== 4) at(x0 + 130, top + sink, () => { box(-52, -92, 104, 92, { fill: '#f3e3c4' }); path([[-64, -92], [0, -136], [64, -92]], { fill: '#c96a55', close: true }); box(-36, -72, 26, 26, { fill: '#7fb4d8' }); box(10, -72, 26, 26, { fill: '#7fb4d8' }) }, tilt)
+      if (i === 4) at(x0 + 200, top + 40, () => { box(-40, 0, 80, 130, { fill: '#8d99a9', r: 5 }); box(-30, 10, 60, 110, { fill: '#26344b' }); text(0, 64, '空', { size: 32 }) })
+      if (i === 5) for (let k = 0; k < 40; k++) { const u = (now * .8 + Q(k)) % 1, a = 1 - S(5, .6, .9); if (a > .05) fade(a, () => dot(x0 + 300 + (Q(k + 9) - .5) * 70 * u, top - Math.sin(Math.PI * u) * 110 * Q(k + 40), 5, k % 2 ? BLUE : TAN)) }
+      if (i === 5) fade(S(5, .5, .62), () => { const t0 = SB - ROW * 2 * R; path([[x0 + SW + 10, t0], [x0 + SW + 60, t0]], { stroke: DIM, w: 3 }); arrow(x0 + SW + 36, t0, x0 + SW + 36, top, ORANGE, 6) })
+      // 誰在扛
+      fade((i === 6 ? 1 - S(6, 0, .08) : 1) * (i === 7 ? S(7, .02, .2) : S(1, .5, .62)), () => { const X = 540, bh = 260; [['顆粒扛', 1 - liq, ORANGE], ['水扛', liq, BLUE]].forEach(([s, v, col], k) => { const x = X + k * 120; box(x, SB - bh, 80, bh, { stroke: LINE, r: 5 }); box(x, SB - bh * v, 80, bh * v, { fill: col, r: 5 }); text(x + 40, SB + 34, s, { color: col, size: 28 }) }); fade(i === 3 ? S(3, .55, .66) : i === 4 ? 1 : 0, () => text(X + 100, 150, '強度 ＝ 0', { color: PINK, size: 38, weight: 650 })) })
+      fade(S(6, .04, .12) * (1 - S(7, 0, .1)), () => { [['鬆的砂', ORANGE, '夯緊'], ['泡滿水', BLUE, '排水'], ['搖得夠大', PINK, '']].forEach(([s, col, f], k) => { const y = 160 + k * 90; box(500, y, 220, 64, { fill: '#1d2a3f', r: 12 }); text(610, y + 32, s, { color: col, size: 32 }); if (f) fade(S(6, .5 + k * .1, .6 + k * .1), () => { path([[512, y + 32], [708, y + 32]], { stroke: INK, w: 4 }); text(734, y + 32, f, { color: GREEN, size: 28, align: 'left' }) }) }); fade(S(6, .78, .9), () => eq(610, 470, [['F_L', GOLD], '＝', { n: '土抵抗的', d: '地震給的', c: GOLD }], 36)) })
+      fade(S(7, .3, .9), () => { text(400, 50, liq > .95 ? '完全液化，房子沉了' : liq > .05 ? '水壓升高，房子有點沉' : '砂夠緊，沒事', { color: liq > .95 ? PINK : liq > .05 ? GOLD : GREEN, size: 34, weight: 650 }); text(140, 525, '鬆', { color: BLUE, size: 28 }); text(660, 525, '緊', { color: ORANGE, size: 28 }); slider(den) })
+    })
+  }
+})
+</script>
+</html>

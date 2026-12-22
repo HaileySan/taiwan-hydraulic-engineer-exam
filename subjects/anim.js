@@ -30,6 +30,8 @@ function arrow(x, y, X, Y, color = GOLD, w = 6) {
   path([[X, Y], [X - ux * k - uy * k * .55, Y - uy * k + ux * k * .55], [X - ux * k + uy * k * .55, Y - uy * k - ux * k * .55]], { fill: color, close: true })
 }
 function text(x, y, s, { color = INK, size = 30, align = 'center', math, weight = 500 } = {}) {
+  const sb = /^(.*)_(\w+)$/.exec(s)              // γ_w：底線後面畫成下標
+  if (sb) { const o = { color, math, weight, size, align: 'left' }; text(0, -999, sb[1], o); const a = c.measureText(sb[1]).width, b = size * .34 * sb[2].length, X = align === 'left' ? x : align === 'right' ? x - a - b : x - (a + b) / 2; text(X, y, sb[1], o); return text(X + a + 1, y + size * .3, sb[2], { ...o, size: size * .6 }) }
   c.font = math ? `italic ${size}px "STIX Two Text","Times New Roman",serif` : `${weight} ${size}px system-ui,"PingFang TC","Noto Sans TC",sans-serif`
   c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y)
 }

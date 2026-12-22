@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一塊土裡，到底有什麼？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const X = 120, Y = 100, WD = 250, HH = 340, e0 = .8, TAN = '#c9a45f'
+// 土粒、水滴、氣泡：先散著，再各自歸位（體積 土 1、水 0.54、空氣 0.26）
+const R = k => { const v = Math.sin(k * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
+const G = []; for (let r = 0; r < 8; r++) for (let q = 0; q < 6; q++) G.push([X + 22 + q * 41 + (r % 2 ? 6 : -4) + R(r * 9 + q) * 8, Y + 22 + r * 42 + R(r * 7 + q + 50) * 8, 17 + R(r * 5 + q + 90) * 4])
+const hs = HH / 1.8, hw = .54 * hs, ha = .26 * hs
+const beats = [
+  { dur: 8, say: ['挖一鏟土，放大來看。', '有[o 土粒]，縫裡有[g 水]，|還有一些[空氣]。'.replace('[空氣]', '空氣')], cut: [0, .4] },
+  { dur: 10, say: ['混在一起很難算。|那就叫它們各自排好隊。', '[o 土粒]沉到底，[g 水]在中間，空氣在上面。|量完全沒變，只是搬家。'], cut: [0, .4] },
+  { dur: 12, say: ['左邊寫體積，右邊寫重量。', '最好用的一招：把[o 土粒體積當成 1]。', '那縫隙的體積，就是[p 孔隙比 e]。|整塊就是 1 ＋ e。'], cut: [0, .28, .6] },
+  { dur: 2, say: '把這塊土用力壓緊。|哪一個會變小？', ask: { options: ['土粒的體積', '縫隙的體積'], right: 1, yes: '對，土粒壓不扁，變小的是縫。', no: '土粒像小石頭，壓不扁。' } },
+  { dur: 15, say: ['算一次。土粒比水重 2.7 倍，|含水量 20%，孔隙比 0.8。', '[o 土粒重 2.7]，[g 水重 2.7 × 0.2 ＝ 0.54]。|水的體積也是 0.54。', '縫有 0.8，水占 0.54，|所以[g 飽和度]是 68%。', '總重 3.24 除以總體積 1.8，|是水的 [p 1.8 倍重]。'], cut: [0, .22, .5, .74] },
+  { dur: 10, say: ['把空氣也換成水，就是[g 飽和]：1.94 倍。', '再整塊泡進水裡，扣掉浮力 1，|剩 [v 0.94]，這是浮單位重。'], cut: [0, .42] },
+  { dur: 2, say: '換你試：左右拖，把土壓緊或弄鬆。|水的重量都沒變。' },
+]
+let e = .8
+film({
+  title: '一塊土裡，到底有什麼？', beats, poster: [2, 1], drag: x => e = lerp(.54, 1.3, slide(x)), nudge: dx => e = clamp(e + dx / 800, .54, 1.3),
+  note: '<p>一句話帶走：畫方塊圖，令土粒體積 ＝ 1，題目給什麼就填什麼，不用背一堆公式。</p><p>左邊體積：1、e。右邊重量（以水為 1）：G<sub>s</sub>、wG<sub>s</sub>。水的體積 ＝ 水的重量，所以 Se ＝ wG<sub>s</sub>。乘上 9.81 就是 kN/m³。</p>',
+  next: '<p>下一支：<a href="02-水讓土變弱.html">地下水位上升，土為什麼變弱？</a></p>',
+  draw(S, now, i) {
+    const m = S(1, .4, .8), blk = S(1, .72, .92), ee = i < 6 ? .8 : lerp(.8, e, S(6, 0, .3)), sat = S(5, .04, .3) * (1 - S(6, 0, .2)), B = Y + HH
+    // 散土
+    fade(1 - blk, () => {
+      box(X, Y, WD, HH, { fill: '#1d4f77', r: 8 }); fade(m, () => { box(X, Y, WD, ha, { fill: BG }); box(X, Y + ha, WD, hw, { fill: DEEP }); box(X, B - hs, WD, hs, { fill: '#8f7440' }) })
+      for (let k = 0; k < 14; k++) { const x = X + 26 + k * 83 % (WD - 50), y0 = Y + 44 + k * 137 % (HH - 80); dot(x, lerp(y0, Y + 12 + k % 3 * 14, m), lerp(11, 9, m), BG); c.beginPath(); c.arc(x, lerp(y0, Y + 12 + k % 3 * 14, m), 10, 0, 7); c.strokeStyle = '#8aa3bd'; c.lineWidth = 2; c.stroke() }
+      G.forEach(([x, y, r], k) => dot(x, lerp(y, B - 14 - (7 - Math.floor(k / 6)) * (hs - 28) / 7, m), lerp(r, r * .92, m), k % 3 ? TAN : '#b48d49'))
+      if (i === 0) fade(S(0, .4, .52), () => { const L = [['土粒', ORANGE, G[17]], ['水', BLUE, [X + 236, Y + 212]], ['空氣', INK, [X + 26 + 83 * 5 % 200, Y + 44 + 137 * 5 % 260]]]; L.forEach(([s, col, p], k) => { const y = 160 + k * 100; path([[p[0], p[1]], [430, y]], { stroke: col, w: 3 }); dot(p[0], p[1], 6, col); text(446, y, s, { color: col, align: 'left', size: 34 }) }) })
+    })
+    // 方塊圖
+    fade(blk, () => {
+      const u = HH / 1.8 * (i === 6 ? .78 : 1), vs = u, vw = lerp(.54, .8, sat) * u, va = Math.max(0, ee * u - vw), top = B - vs - vw - va
+      box(X, B - vs, WD, vs, { fill: TAN }); box(X, B - vs - vw, WD, vw, { fill: DEEP }); if (va > 1) box(X, top, WD, va, { fill: '#1b2538', stroke: DIM, lw: 2 })
+      text(X + WD / 2, B - vs / 2, '土粒', { color: BG, size: 34, weight: 650 }); text(X + WD / 2, B - vs - vw / 2, '水', { size: 32 }); if (va > 26) text(X + WD / 2, top + va / 2, '空氣', { color: DIM, size: 26 })
+      const br = (y1, y2, s, col, a) => fade(a, () => { path([[X - 12, y1], [X - 22, y1], [X - 22, y2], [X - 12, y2]], { stroke: col, w: 3 }); text(X - 34, (y1 + y2) / 2, s, { color: col, align: 'right', size: 32 }) })
+      br(B - vs, B, '1', ORANGE, S(2, .28, .38)); br(top, B - vs - 3, i > 3 ? ee.toFixed(i === 6 ? 2 : 1) : 'e', GOLD, S(2, .6, .7))
+      fade(S(2, .02, .1) * (1 - S(4, 0, .08)), () => { text(X - 10, Y - 34, '體積', { color: DIM, size: 28 }); text(X + WD + 30, Y - 34, '重量', { color: DIM, size: 28 }); text(X + WD + 20, B - vs / 2, 'Gₛ', { color: ORANGE, align: 'left' }); text(X + WD + 20, B - vs - vw / 2, 'w Gₛ', { color: BLUE, align: 'left' }); text(X + WD + 20, top + va / 2, '0', { color: DIM, align: 'left' }) })
+      fade(S(2, .64, .78) * (1 - S(4, 0, .08)), () => { eq(610, 230, [['e', GOLD], '＝', { n: '縫', d: '土粒', c: GOLD }], 54); text(610, 330, '整塊 ＝ 1 ＋ e', { size: 32 }) })
+      fade(S(4, .04, .12) * (1 - S(6, 0, .1)), () => {
+        const a = i === 5 ? 1 : 0; fade(S(4, .22, .3), () => { text(X + WD + 16, B - vs / 2, '2.70', { color: ORANGE, align: 'left' }); text(X + WD + 16, B - vs - vw / 2, sat > .5 ? '0.80' : '0.54', { color: BLUE, align: 'left' }) })
+        fade((1 - a) * S(4, .5, .58), () => { text(610, 130, '飽和度', { color: BLUE, size: 28 }); eq(610, 196, [{ n: '0.54', d: '0.80', c: BLUE }, '＝', ['68%', BLUE]], 44) })
+        fade((1 - a) * S(4, .74, .82), () => { text(610, 300, '比水重幾倍', { color: GOLD, size: 28 }); eq(610, 370, [{ n: '3.24', d: '1.80', c: GOLD }, '＝', ['1.8', GOLD]], 44) })
+        fade(a * S(5, .06, .2), () => { text(610, 130, '飽和', { color: BLUE, size: 28 }); eq(610, 196, [{ n: '2.7＋0.8', d: '1.8', c: BLUE }, '＝', ['1.94', BLUE]], 44) })
+        fade(a * S(5, .44, .56), () => { text(610, 300, '泡在水裡', { color: GREEN, size: 28 }); eq(610, 366, ['1.94 － 1 ＝', ['0.94', GREEN]], 42) })
+      })
+      fade(S(6, .3, .9), () => { [['整塊', 3.24 / (1 + ee), GOLD], ['只算土粒', 2.7 / (1 + ee), ORANGE]].forEach(([s, v, col], k) => { text(400, 150 + k * 110, s, { color: DIM, size: 26, align: 'left' }); box(400, 172 + k * 110, v * 130, 30, { fill: col, r: 5 }); text(414 + v * 130, 187 + k * 110, v.toFixed(2), { color: col, align: 'left', size: 30 }) }); text(400, 372, `飽和度 ${(54 / ee).toFixed(0)}%`, { color: BLUE, size: 34, align: 'left' }); if (54 / ee > 97) text(400, 420, '再壓，就得把水擠出來', { color: PINK, size: 28, align: 'left' }); slider((e - .54) / .76) })
+    })
+  }
+})
+</script>
+</html>

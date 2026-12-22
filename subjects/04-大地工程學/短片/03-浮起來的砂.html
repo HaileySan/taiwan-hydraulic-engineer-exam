@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水往上冒，砂為什麼會浮起來？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const TAN = '#c9a45f', CX = 250, CW = 170, SB = 440, L = 160, ST = SB - L, WTOP = 210     // 砂柱：底 SB、頂 ST，砂面上水位 WTOP
+const beats = [
+  { dur: 9, say: ['挖地下室挖到一半，|坑底的砂突然像[o 煮開一樣]翻滾。', '站上去，人就往下陷。發生什麼事？'], cut: [0, .55] },
+  { dur: 11, say: ['做一個簡單的實驗：|一桶砂，從底下接一條水管。', '把右邊水槽抬高，|水就[g 從下往上]擠過砂的縫。'], cut: [0, .46] },
+  { dur: 11, say: ['這是一場拔河。', '[o 砂]在水裡還有重量，往下壓。|[g 水]擠過去時，拖著砂往上推。'], cut: [0, .3] },
+  { dur: 2, say: '砂泡在水裡的重量，剛好跟同體積的水差不多。|砂厚 1 公尺，水槽要高出多少，砂才會浮？', ask: { options: ['0.5 公尺', '1 公尺', '2 公尺'], right: 1, yes: '對，差不多 1 公尺就浮了。', no: '往上推的力 ＝ 高出來的水重。|它要跟砂的重量打平。' } },
+  { dur: 12, say: ['抬到 1 公尺，兩邊[p 打平]。', '顆粒之間不再壓緊，|砂就變成[g 一鍋湯]，什麼都撐不住。'], cut: [0, .32] },
+  { dur: 11, say: ['水頭差除以砂的厚度，叫[p 水力坡降 i]。', '它追上[h 臨界值]，砂就浮。|臨界值大約是 1。'], cut: [0, .45] },
+  { dur: 11, say: ['那坑底怎麼救？|把擋水的[o 板樁]打深一點。', '水要繞更遠的路，每公尺的推力變小，|砂就壓得住了。'], cut: [0, .4] },
+  { dur: 2, say: '換你試：上下拖右邊的水槽。' },
+]
+let h = .5
+const Y1 = v => WTOP - v * L, drag = (x, y) => h = clamp((WTOP - y) / L, 0, 1.15)
+film({
+  title: '水往上冒，砂為什麼會浮起來？', beats, poster: [4, 1], drag, nudge: (dx, dy) => h = clamp(h - dy / 300, 0, 1.15),
+  note: '<p>一句話帶走：水往上推的力，追上砂在水裡的重量，砂就浮起來。</p><p>i ＝ h/L，臨界值 i<sub>c</sub> ＝ γ′/γ<sub>w</sub> ＝ (G<sub>s</sub> － 1)/(1 ＋ e)。G<sub>s</sub> 2.65、e 0.65 時剛好是 1。安全係數 ＝ i<sub>c</sub> ÷ 出口的 i。真的開挖面要用流網找出口坡降，不是每處都一樣。</p>',
+  next: '<p>下一支：<a href="04-慢慢沉的房子.html">房子為什麼蓋好多年還在沉？</a></p>',
+  draw(S, now, i) {
+    const R = k => { const v = Math.sin(k * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) }
+    const pit = (deep, boil, a, danger) => fade(a, () => {
+      const g = 170, bed = 330, pb = bed + 40 + deep
+      box(30, g, 340, 370, { fill: '#9a8050' }); box(370, bed, 400, 210, { fill: '#9a8050' }); box(30, g + 34, 340, 336, { fill: '#2d6f9e88' }); box(370, bed, 400, 210, { fill: '#2d6f9e88' }); path(curve(x => [x, g + 34 + wave(x, now) * .5], 30, 364, 30), { stroke: BLUE, w: 4 }); box(362, g - 40, 14, pb - g + 40, { fill: '#c9d2de', r: 2 })
+      for (let k = 0; k < 70; k++) dot(36 + R(k + 200) * 728, 345 + R(k + 300) * 185, 4, '#e0c07c66')
+      for (let k = 0; k < 4; k++) { const r = 26 + k * 34, pts = curve(u => u < .3 ? [368 - r, lerp(g + 60, pb, u / .3)] : u < .7 ? [368 - r * Math.cos((u - .3) / .4 * Math.PI), pb + r * .5 * Math.sin((u - .3) / .4 * Math.PI)] : [368 + r, lerp(pb, bed, (u - .7) / .3)], 0, 1, 60); path(pts, { stroke: '#a7dcff66', w: 3 }); for (let j = 0; j < 5; j++) { const p = pts[Math.floor(((now * (danger ? .16 : .07) + j / 5 + k * .07) % 1) * 60)]; dot(p[0], p[1], 5, '#e6f7ff') } }
+      if (boil) for (let k = 0; k < 36; k++) { const u = (now * 1.1 + R(k)) % 1, x = 390 + R(k + 50) * 130; dot(x + (R(k + 9) - .5) * 40 * u, bed - Math.sin(Math.PI * u) * 46 * R(k + 80) * boil, 6, TAN) }
+    })
+    pit(20, S(0, .15, .4), 1 - S(1, 0, .08), true); fade(1 - S(1, 0, .08), () => { const s = S(0, .5, .9); at(630, 292 + 34 * s, () => diver(0, 0, { now, strain: s, lift: s })); box(560, 330, 150, 70 * s, { fill: '#7f7657', r: 6 }) })
+    // 砂柱實驗
+    const hh = i < 3 ? lerp(0, .5, S(1, .5, .85)) : i === 3 ? .5 : i < 7 ? lerp(.5, 1, S(4, .02, .24)) : lerp(1, h, S(7, 0, .3)), boil = i === 7 ? S(7, .1, .3) * clamp((hh - .97) * 30) : clamp((hh - .97) * 30)
+    fade(S(1, .04, .12) * (1 - S(6, 0, .08) + S(7, .02, .2)), () => {
+      const y1 = Y1(hh), l = CX - CW / 2, r = CX + CW / 2, tx = 470
+      // 水
+      box(l, WTOP, CW, SB - WTOP + 44, { fill: DEEP }); box(l, SB + 20, tx - l + 10, 24, { fill: DEEP }); box(tx - 10, y1, 22, SB + 44 - y1, { fill: DEEP }); box(tx - 50, y1, 102, 56, { fill: DEEP })
+      path([[l, WTOP - 40], [l, SB + 44], [tx + 12, SB + 44], [tx + 12, y1 + 56], [tx + 52, y1 + 56], [tx + 52, y1 - 26]], { stroke: '#c9d2de', w: 5 }); path([[r, WTOP - 6], [r, SB + 20], [tx - 10, SB + 20], [tx - 10, y1 + 56], [tx - 50, y1 + 56], [tx - 50, y1 - 26]], { stroke: '#c9d2de', w: 5 }); if (hh > .04) path([[r, WTOP + 2], [r + 16, WTOP + 6], [r + 20, WTOP + 60]], { stroke: BLUE, w: 2 + 5 * hh })
+      path([[l, SB], [r, SB]], { stroke: '#c9d2de', w: 4, dash: [6, 6] })
+      for (let k = 0; k < 60; k++) { const row = Math.floor(k / 8), q = k % 8, sx = l + 14 + q * 20.5 + (row % 2) * 6, sy = SB - 12 - row * 20, u = Math.sin(now * (2 + R(k) * 2) + k) * boil; dot(clamp(sx + u * 12, l + 12, r - 12), lerp(sy, SB - 14 - R(k + 7) * (L + 34), boil * .9) + Math.cos(now * 3 + k * 2) * 7 * boil, 10, k % 3 ? TAN : '#b48d49') }
+      if (hh > .03) for (let k = 0; k < 16; k++) { const u = (now * .5 * hh + R(k)) % 1; dot(l + 10 + R(k + 30) * (CW - 20), lerp(SB, WTOP + 8, u), 4, '#e6f7ff') }
+      path([[l - 40, WTOP], [tx + 90, WTOP]], { stroke: DIM, w: 2, dash: [6, 7] }); if (hh > .06) fade(S(1, .6, .75), () => { path([[tx + 74, WTOP], [tx + 74, y1]], { stroke: GOLD, w: 6 }); text(tx + 88, (WTOP + y1) / 2, `高出 ${hh.toFixed(2)} m`, { color: GOLD, align: 'left', size: 28 }) })
+      fade(S(2, .02, .1), () => { path([[l - 20, ST], [l - 20, SB]], { stroke: ORANGE, w: 4 }); text(l - 32, (ST + SB) / 2, '1 m', { color: ORANGE, align: 'right', size: 28 }) })
+      // 拔河
+      fade(S(2, .34, .46) * (1 - S(5, 0, .06) + S(7, .02, .2)), () => { const bx = 640, by = 330; arrow(bx - 34, by, bx - 34, by + 110, ORANGE, 16); if (hh > .04) arrow(bx + 34, by, bx + 34, by - 110 * hh, BLUE, 16); path([[bx - 80, by], [bx + 80, by]], { stroke: DIM, w: 3 }); text(bx - 58, by + 60, '砂重', { color: ORANGE, align: 'right', size: 28 }); text(bx + 58, by - 26, '水推', { color: BLUE, align: 'left', size: 28 }) })
+      fade(S(5, .04, .14) * (1 - S(7, 0, .1)), () => { eq(656, 330, [['i', GOLD], '＝', { n: 'h', d: 'L', c: GOLD }], 52); fade(S(5, .46, .58), () => { eq(650, 436, [['i_c', PINK], '＝', { n: 'γ′', d: 'γ_w', c: PINK }, '≈ 1'], 44) }) })
+      fade(S(7, .3, .9), () => { text(CX, 74, hh > .97 ? '浮起來了！' : `顆粒還壓著 ${((1 - hh) * 100).toFixed(0)}%`, { color: hh > .97 ? PINK : ORANGE, size: 34, weight: 650 }); grip(tx, y1 - 34) })
+    })
+    const dp = S(6, .3, .7) * 62; pit(20 + dp, 1 - S(6, .4, .65), S(6, .04, .12) * (1 - S(7, 0, .06)), dp < 30); fade(S(6, .66, .8) * (1 - S(7, 0, .06)), () => text(600, 250, '路變長，推力變小', { color: GREEN, size: 32 })); fade(S(6, .04, .12) * (1 - S(7, 0, .06)), () => text(384, 150, '板樁', { color: '#c9d2de', size: 28, align: 'left' }))
+  }
+})
+</script>
+</html>

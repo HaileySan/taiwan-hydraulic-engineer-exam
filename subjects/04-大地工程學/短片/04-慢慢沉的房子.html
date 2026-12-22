@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>房子蓋好多年，為什麼還在沉？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const CL = 90, CR = 350, CB = 450, P0 = 190, DROP = 90            // 圓筒與活塞
+const beats = [
+  { dur: 9, say: ['蓋在砂地上的房子，蓋好就沉完了。', '蓋在[o 黏土]上的，十年後還在沉。|它在等什麼？'], cut: [0, .42] },
+  { dur: 11, say: ['用一個模型來想：|[o 彈簧]是土的骨架，[g 水]塞滿縫隙。', '蓋子上有一個很小的洞。|黏土的縫太細，水跑得很慢。'], cut: [0, .45] },
+  { dur: 10, say: ['重物放上去的那一刻，|水來不及跑，也壓不扁。', '所以全部重量都由[g 水]扛，|[o 彈簧]根本還沒感覺到。'], cut: [0, .45] },
+  { dur: 13, say: ['水一點一點漏出去，|蓋子慢慢往下沉。', '[g 水]扛的越來越少，|[o 彈簧]扛的越來越多。', '等水壓洩完，就不沉了。|這個過程叫做[p 壓密]。'], cut: [0, .32, .7] },
+  { dur: 2, say: '黏土層厚 2 倍，|要等幾倍的時間才沉完？', ask: { options: ['2 倍', '4 倍', '8 倍'], right: 1, yes: '對，4 倍。', no: '要擠出去的水變多了，|而且每滴水要走的路也變長了。' } },
+  { dur: 11, say: ['水量 2 倍，路也 2 倍遠，|所以時間是 [p 2 × 2 ＝ 4 倍]。', '如果上下都能排水，|路只要走一半，就快 4 倍。'], cut: [0, .5] },
+  { dur: 13, say: ['那總共會沉多少？|要看這塊土[h 以前被壓過多重]。', '沒超過以前的紀錄，只沉一點點。', '一超過，就開始[o 大沉]。|土是有記憶的。'], cut: [0, .34, .64] },
+  { dur: 2, say: '換你試：左右拖，讓時間往前走。' },
+]
+let tt = .12
+const U = t => 1 - Math.exp(-3.2 * t)
+film({
+  title: '房子蓋好多年，為什麼還在沉？', beats, poster: [3, .5], drag: x => tt = slide(x), nudge: dx => tt = clamp(tt + dx / 600),
+  note: '<p>一句話帶走：黏土沉得慢，是在等水擠出來。水壓一點一點還給土粒，土才慢慢壓緊。</p><p>多久：T<sub>v</sub> ＝ c<sub>v</sub>t/H<sub>dr</sub>²，雙面排水時 H<sub>dr</sub> 是層厚的一半。沉多少：先比 σ₀′ ＋ Δσ 和預壓密壓力 σ<sub>c</sub>′，沒超過用 C<sub>s</sub>，超過的那段用 C<sub>c</sub>。彈簧模型只有一個洞，真的土層是靠近排水面的先壓密。</p>',
+  next: '<p>下一支：<a href="05-斜著裂.html">往下壓，土為什麼斜著裂？</a></p>',
+  draw(S, now, i) {
+    const house = (x, y, s = 1) => at(x, y, () => { box(-70, -120, 140, 120, { fill: '#f3e3c4' }); path([[-86, -120], [0, -176], [86, -120]], { fill: '#c96a55', close: true }); for (const a of [-44, 14]) box(a, -92, 30, 30, { fill: '#7fb4d8' }); box(-14, -44, 28, 44, { fill: '#7a4a24' }) }, 0, s)
+    fade(1 - S(1, 0, .08), () => {
+      const yr = S(0, .1, .95) * 10, s1 = 24 * Math.min(1, yr / .4), s2 = 86 * U(yr / 10)
+      house(210, 320 + s1); house(590, 320 + s2); box(30, 320, 360, 220, { fill: '#cdb27a' }); box(410, 320, 360, 220, { fill: '#7d6a5c' })
+      for (let k = 0; k < 60; k++) dot(42 + (Math.sin(k * 12.9) * 43758.5 % 1 + 1) % 1 * 336, 340 + (Math.sin(k * 78.2) * 43758.5 % 1 + 1) % 1 * 190, 5, '#a88d55'); for (let k = 0; k < 9; k++) path([[424, 364 + k * 19], [756, 364 + k * 19]], { stroke: '#64554a', w: 2 }); path([[60, 320], [760, 320]], { stroke: DIM, w: 2, dash: [6, 8] }); text(210, 500, '砂', { color: BG, size: 34 }); text(590, 500, '黏土', { size: 34 }); text(400, 70, `第 ${yr.toFixed(0)} 年`, { color: GOLD, size: 42 })
+    })
+    const U1 = i < 3 ? 0 : i === 3 ? U(S.t / 13 * 1.25) : i < 7 ? .98 : lerp(.98, U(tt * 1.25), S(7, 0, .3)), load = S(2, .06, .22)
+    fade(S(1, .04, .12) * (1 - S(5, 0, .08) + S(7, .02, .2)), () => {
+      const py = P0 + DROP * U1 * load; box(CL, py, CR - CL, CB - py, { fill: '#2873ab' }); const press = (1 - U1) * load
+      for (let k = 0; k < 30; k++) { const x = CL + 14 + k * 53 % (CR - CL - 28), y = py + 14 + (k * 37 % 100) / 100 * (CB - py - 28); dot(x, y, 3.5, '#d5f0ff'); if (press > .1 && k % 3 === 0) arrow(x, y, x, y - 14 - 24 * press, '#a7dcff', 3) }
+      for (const x of [CL + 65, CR - 65]) { const n = 7, pts = []; for (let k = 0; k <= n * 2; k++) pts.push([x + (k === 0 || k === n * 2 ? 0 : k % 2 ? 26 : -26), lerp(py + 10, CB, k / (n * 2))]); path(pts, { stroke: ORANGE, w: 7 }) }
+      box(CL + 2, py - 12, CR - CL - 4, 22, { fill: '#aab6c6', r: 3 }); box((CL + CR) / 2 - 5, py - 13, 10, 24, { fill: '#2873ab' }); if (press > .03) for (let k = 0; k < 7; k++) { const u = (now * 1.4 + k / 7) % 1; dot((CL + CR) / 2 + (k % 2 ? 1 : -1) * u * 50 * press, py - 14 - Math.sin(Math.PI * u) * 40 * press, 4, BLUE) }
+      path([[CL, 120], [CL, CB], [CR, CB], [CR, 120]], { stroke: '#c9d2de', w: 7 })
+      fade(load, () => { const y = lerp(20, py - 12, S(2, .06, .2)); at((CL + CR) / 2 - 78, y, () => { path([[-42, 0], [42, 0], [32, -56], [-32, -56]], { fill: '#6b7788', close: true }); text(0, -26, '重', { size: 28 }) }); at((CL + CR) / 2 + 78, y, () => { path([[-42, 0], [42, 0], [32, -56], [-32, -56]], { fill: '#6b7788', close: true }); text(0, -26, '重', { size: 28 }) }) })
+      fade(i === 1 ? S(1, .1, .2) : 0, () => { path([[CR - 40, 330], [430, 270]], { stroke: ORANGE, w: 3 }); text(440, 264, '彈簧 ＝ 土的骨架', { color: ORANGE, align: 'left' }); path([[CR - 20, 400], [430, 370]], { stroke: BLUE, w: 3 }); text(440, 366, '水 ＝ 縫隙裡的水', { color: BLUE, align: 'left' }); fade(S(1, .46, .58), () => { path([[(CL + CR) / 2 + 8, py - 18], [430, 150]], { stroke: GOLD, w: 3 }); text(440, 146, '小洞 ＝ 水跑得很慢', { color: GOLD, align: 'left' }) }) })
+      fade(S(2, .3, .42), () => { const bx = 480, bh = 250; [['水扛', 1 - U1, BLUE], ['彈簧扛', U1, ORANGE]].forEach(([s, v, col], k) => { const x = bx + k * 140; box(x, CB - bh, 90, bh, { stroke: LINE, r: 5 }); box(x, CB - bh * v, 90, bh * v, { fill: col, r: 5 }); text(x + 45, CB + 32, s, { color: col, size: 28 }); text(x + 45, CB - bh - 28, (v * 100).toFixed(0) + '%', { color: col, size: 32 }) }) })
+      fade(S(7, .3, .9), () => { text(400, 46, U1 > .95 ? '幾乎沉完了' : `已經沉了 ${(U1 * 100).toFixed(0)}%`, { color: GOLD, size: 36, weight: 650 }); slider(tt) })
+    })
+    // 厚度與時間
+    fade(S(5, .06, .14) * (1 - S(6, 0, .08)), () => {
+      const lay = (x, h, s, both, a, sp) => fade(a, () => { const y = 260 - h / 2; box(x, y, 180, h, { fill: '#7d6a5c' }); box(x, y - 26, 180, 26, { fill: '#cdb27a' }); box(x, y + h, 180, 26, { fill: both ? '#cdb27a' : '#4b4f5a' }); for (let k = 0; k < 14; k++) { const q = (k * .37 + .1) % 1, dir = both && q > .5 ? 1 : -1, len = dir < 0 ? q * h : (1 - q) * h, u = (now * 40 * sp + k * 31) % (len + 10); dot(x + 16 + k * 47 % 150, y + q * h + dir * Math.min(u, len), 5, '#a7dcff') } text(x + 90, 440, s, { color: GOLD, size: 34, weight: 650 }) })
+      lay(70, 90, '1 倍時間', false, 1, 1); lay(310, 180, '4 倍時間', false, S(5, .12, .24), 1); lay(550, 180, '1 倍時間', true, S(5, .5, .62), 1); text(160, 486, '厚 1', { color: DIM, size: 28 }); fade(S(5, .12, .24), () => text(400, 486, '厚 2', { color: DIM, size: 28 })); fade(S(5, .5, .62), () => text(640, 486, '厚 2，上下排水', { color: DIM, size: 28 })); eq(400, 60, [['時間', GOLD], '∝', ['排水距離', BLUE], { sup: '2', c: BLUE }], 42)
+    })
+    // 土的記憶
+    fade(S(6, .04, .12) * (1 - S(7, 0, .1)), () => {
+      const X0 = 110, Y0 = 440, f = u => u < .45 ? 60 + u * 60 : 87 + (u - .45) * 420; axes(X0, Y0, 600, 360, '壓力（對數）', '縫隙多少'); const u = S(6, .3, .95) , uu = u < .45 / .95 ? u * .95 : u * .95
+      path(curve(v => [X0 + 40 + v * 520, 90 + f(v) - 30], 0, 1, 80), { stroke: LINE, w: 3 }); path(curve(v => [X0 + 40 + v * 520, 90 + f(v) - 30], 0, Math.max(.01, uu), 80), { stroke: ORANGE, w: 7 }); dot(X0 + 40 + uu * 520, 60 + f(uu), 12, INK); const x = X0 + 40 + .45 * 520; path([[x, Y0], [x, 90]], { stroke: PINK, dash: [7, 7] }); text(x, 62, '以前壓過的最大重量', { color: PINK, size: 28 }); fade(S(6, .36, .46), () => text(X0 + 160, 190, '沉一點點', { color: GREEN, size: 30 })); fade(S(6, .7, .8), () => text(X0 + 300, 330, '大沉', { color: ORANGE, size: 34, align: 'left' }))
+    })
+  }
+})
+</script>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>往下壓，土為什麼斜著裂？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const TAN = '#c9a45f', CX = 180, CT = 130, CB = 430, HW = 85, OX = 370, OY = 430, K = 1.2, T30 = Math.tan(Math.PI / 6)
+const P = (a, s1 = 300, s3 = 100) => { const t = a * Math.PI / 90; return [(s1 + s3) / 2 + (s1 - s3) / 2 * Math.cos(t), (s1 - s3) / 2 * Math.sin(t)] }, XY = ([s, t]) => [OX + s * K, OY - t * K]
+const beats = [
+  { dur: 9, say: ['拿一根土柱，直直往下壓。', '它不是壓扁，也不是直直裂開，|而是[h 斜著]滑開。為什麼？'], cut: [0, .4] },
+  { dur: 12, say: ['想像拿刀斜斜切一刀。|切面上有兩種力。', '[g 壓緊]的力，讓兩塊貼住。|[h 滑開]的力，讓兩塊錯動。', '刀的角度一變，兩種力就跟著變。'], cut: [0, .3, .68] },
+  { dur: 14, say: ['每切一個角度，就在右邊點一個點：|橫的是[g 壓緊]，直的是[h 滑開]。', '從水平切到垂直……', '這些點，剛好繞出[p 半個圓]。|這就是莫爾圓。'], cut: [0, .32, .72] },
+  { dur: 2, say: '「[h 滑開]的力」最大，|是切在幾度的時候？', ask: { options: ['30°', '45°', '60°'], right: 1, yes: '對，45°，就是圓的最高點。可是土不是在這裡裂。', no: '找圓的最高點。|圓上的角度，是刀的 2 倍。' } },
+  { dur: 13, say: ['因為土有摩擦：|[g 壓得越緊]，就越[o 拉得住]。', '把「拉得住的極限」畫成一條[o 斜線]。', '慢慢加壓，圓越長越大，|[p 碰到線的那一點]，就是裂開的切面。'], cut: [0, .3, .52] },
+  { dur: 10, say: ['碰到的地方不是最高點，而是 [p 60°]。', '公式是 45° 加上摩擦角的一半：|45 ＋ 30 ÷ 2 ＝ 60。'], cut: [0, .4] },
+  { dur: 12, say: ['那下雨呢？明明沒有多壓。', '[g 水壓]把顆粒撐開，壓緊的力同時變小，|整個圓[g 往左平移]。', '圓沒變大，也會撞到線。|這就是下雨崩山的原因。'], cut: [0, .24, .64] },
+  { dur: 2, say: '換你試：左右拖，轉動切面。' },
+]
+let th = 30
+film({
+  title: '往下壓，土為什麼斜著裂？', beats, poster: [4, 1], drag: x => th = slide(x) * 90, nudge: dx => th = clamp(th + dx / 6, 0, 90),
+  note: '<p>一句話帶走：圓上每一點，是一個切面上的力。圓碰到強度線，土就沿那個切面滑開。</p><p>例子：σ₃ ＝ 100、σ₁ ＝ 300 kPa，φ′ ＝ 30°、c′ ＝ 0，破壞點在 (150, 86.6)。σ₁′ ＝ σ₃′ tan²(45° ＋ φ′/2) ＋ 2c′ tan(45° ＋ φ′/2)。角度從最大主應力作用的面（這裡是水平面）量起。</p>',
+  next: '<p>下一支：<a href="06-會滑的楔形.html">擋土牆一退，土為什麼跟著滑？</a></p>',
+  draw(S, now, i) {
+    // 目前切面角度與應力
+    const a = i === 0 ? 60 : i === 1 ? lerp(35, 62, (1 - Math.cos(clamp(S.t - 8, 0, 4) * 1.57)) / 2) : i === 2 ? S(2, .28, .72) * 90 : i === 3 ? 45 : i < 7 ? 60 : lerp(60, th, S(7, 0, .3))
+    const s1 = i === 4 ? lerp(110, 300, S(4, .5, .8)) : i === 6 ? 260 : 300, s3 = i === 6 ? 120 : 100, u = i === 6 ? S(6, .28, .6) * 50 : 0
+    const slip = i === 0 ? S(0, .45, .8) * 34 : i === 4 ? S(4, .82, .96) * 26 : i === 5 ? 26 : i === 6 ? S(6, .62, .8) * 26 : 0
+    const press = i === 0 ? S(0, .05, .4) : 1, t = a * Math.PI / 180, my = (CT + CB) / 2
+    c.save(); c.translate(lerp(400 - CX, 0, i ? S(1, 0, .12) : 0), 0)
+    const cut = [Math.cos(t), Math.sin(t)], line = L => [[CX - cut[0] * L, my + cut[1] * L], [CX + cut[0] * L, my - cut[1] * L]]
+    box(CX - HW - 40, CB, 2 * HW + 80, 24, { fill: '#8d99a9', r: 4 })
+    const half = up => { c.save(); if (up) c.translate(-cut[0] * slip, cut[1] * slip); c.beginPath(); const [A, B] = line(900); c.moveTo(...A); c.lineTo(...B); const n = up ? -1 : 1; c.lineTo(B[0] + n * cut[1] * 900, B[1] + n * cut[0] * 900); c.lineTo(A[0] + n * cut[1] * 900, A[1] + n * cut[0] * 900); c.closePath(); c.clip(); box(CX - HW, CT, HW * 2, CB - CT, { fill: up ? TAN : '#b48d49' }); for (let k = 0; k < 60; k++) { const r = v => { const q = Math.sin(v) * 43758.5; return q - Math.floor(q) }; dot(CX - HW + 6 + r(k * 12.9) * (2 * HW - 12), CT + 6 + r(k * 78.2) * (CB - CT - 12), 4, '#00000022') } c.restore() }
+    half(false); half(true)
+    const ty = CT + cut[1] * slip, tx = CX - cut[0] * slip; box(tx - HW - 14, ty - 22, 2 * HW + 28, 22, { fill: '#8d99a9', r: 4 }); arrow(tx, ty - 40 - 60 * press * s1 / 300, tx, ty - 26, GOLD, 16)
+    fade(i ? S(1, .1, .2) : 0, () => { path(line(clamp(HW / Math.max(.01, cut[0]), 0, 128)).map(([x, y]) => [x, y]), { stroke: INK, w: 4, dash: slip > 4 ? [] : [9, 7] }) })
+    const [sn, tau] = P(a, s1, s3), F = .32
+    fade(S(1, .3, .42) * (slip > 4 ? .0 : 1), () => { const L = sn * F; arrow(CX - cut[1] * (L + 12), my - cut[0] * (L + 12), CX - cut[1] * 8, my - cut[0] * 8, BLUE, 9); if (tau > 6) arrow(CX + cut[0] * 8 - 9 * cut[1], my - cut[1] * 8 - 9 * cut[0], CX - cut[0] * (tau * .75) - 9 * cut[1], my + cut[1] * tau * .75 - 9 * cut[0], PINK, 9) })
+    fade(S(1, .3, .42) * (1 - S(2, 0, .06)), () => { text(CX + 230, 220, '壓緊的力', { color: BLUE, align: 'left', size: 32 }); arrow(CX + 170, 220, CX + 218, 220, BLUE, 9); text(CX + 230, 300, '滑開的力', { color: PINK, align: 'left', size: 32 }); arrow(CX + 170, 300, CX + 218, 300, PINK, 9) })
+    fade(i > 1 ? 1 : 0, () => text(CX, 492, `切面 ${a.toFixed(0)}°`, { color: INK, size: 30 })); c.restore()
+    // 莫爾圓
+    fade(S(2, .04, .12), () => {
+      axes(OX, OY, 400, 340, '', ''); text(OX + 390, OY + 32, '壓緊 σ', { color: BLUE, size: 28, align: 'right' }); text(OX + 10, OY - 358, '滑開 τ', { color: PINK, size: 28, align: 'left' })
+      const all = i === 2 ? a : 90, pts = curve(q => { const p = P(q, s1, s3); return XY([p[0] - u, p[1]]) }, 0, Math.max(.5, all), 80)
+      if (i === 6) path(curve(q => XY(P(q, s1, s3)), 0, 90, 60), { stroke: DIM, w: 3, dash: [7, 7] }); path(pts, { stroke: GOLD, w: 6 })
+      fade(i > 3 ? S(4, .3, .42) : 0, () => { path([[OX, OY], XY([310, 310 * T30])], { stroke: ORANGE, w: 5 }); text(OX + 372, OY - 238, '極限', { color: ORANGE, size: 30 }) })
+      const p = [sn - u, tau], q = XY(p), vis = i === 4 ? S(4, .8, .86) : i === 6 ? S(6, .56, .62) : 1
+      fade(vis, () => { path([[q[0], OY], q, [OX, q[1]]], { stroke: DIM, w: 2, dash: [5, 6] }); dot(q[0], q[1], 12, i > 3 && i < 7 ? PINK : INK) })
+      if (i === 2) for (const g of [0, 15, 30, 45, 60, 75, 90]) if (g <= a + .1) { const z = XY(P(g)); dot(z[0], z[1], 7, GOLD) }
+      fade(S(5, .06, .16) * (1 - S(6, 0, .1)), () => { const o = XY([200, 0]), z = XY(P(60)); path([XY([300, 0]), o, z], { stroke: INK, w: 3 }); c.beginPath(); c.arc(o[0], o[1], 34, 0, -Math.PI * 2 / 3, true); c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke(); text(o[0] + 40, o[1] - 50, '120°', { color: GOLD, size: 26, align: 'left' }); text(OX + 240, 34, '45° ＋ φ/2 ＝ 60°', { color: GOLD, size: 38, weight: 650 }) })
+      fade(i === 6 ? S(6, .28, .36) : 0, () => { arrow(OX + 190 * K, OY - 116, OX + 136 * K, OY - 116, BLUE, 9); text(OX + 190 * K + 14, OY - 122, '水壓 u', { color: BLUE, size: 28, align: 'left' }) })
+      fade(S(7, .3, .9), () => { const r = tau / Math.max(1, sn * T30); text(OX + 240, 30, r > .995 ? '就是這個角度，裂！' : `用掉 ${(r * 100).toFixed(0)}% 的摩擦`, { color: r > .995 ? PINK : ORANGE, size: 32, weight: 650 }); slider(th / 90) })
+    })
+  }
+})
+</script>
+</html>

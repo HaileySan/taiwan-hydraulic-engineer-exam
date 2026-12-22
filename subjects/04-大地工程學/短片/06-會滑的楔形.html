@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>擋土牆一退，土為什麼跟著滑？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const TAN = '#a98757', WX = 230, T = 130, B = 440, HT = B - T, G = 9.81, rad = Math.PI / 180
+const Pa = a => 225 / Math.tan(a * rad) * Math.tan((a - 30) * rad)            // 楔形角度 a 時牆要出的力，γ18、H5、φ30
+const parts = w => { const d = 5 - w, k = 1 / 3; return [k * (9 * d * d + 18 * d * w + (20 - G) / 2 * w * w), G / 2 * w * w] }
+const beats = [
+  { dur: 9, say: ['擋土牆只要往外退一點點，', '後面就會有[o 一塊三角形的土]|跟著滑下來。'], cut: [0, .4] },
+  { dur: 13, say: ['把這塊土單獨拿出來看，它受三個力。', '[p 重量]往下拉。|[v 底下的土]托著它，摩擦也幫忙拉住。', '剩下拉不住的，|才由[h 牆]來扛。'], cut: [0, .3, .68] },
+  { dur: 12, say: ['為什麼剛好是這個角度？|每個角度都試試看。', '太陡，土塊很小。太平，根本滑不動。', '[h 60°] 的時候，牆要出最多力。|設計就照這個算。'], cut: [0, .3, .62] },
+  { dur: 13, say: ['牆不動，土壓是中等。', '牆[g 往外退]，摩擦幫忙拉住土，|壓力最小，叫[g 主動]土壓力。', '牆[o 往土裡推]，摩擦反過來跟你作對，|壓力最大，叫[o 被動]土壓力。'], cut: [0, .22, .6] },
+  { dur: 2, say: '大雨後，牆後面積滿了水。|牆要扛的力會怎樣？', ask: { options: ['差不多', '變 1.3 倍', '變 2 倍以上'], right: 2, yes: '對，超過 2 倍。水沒有摩擦，全部壓在牆上。', no: '土會被摩擦拉住三分之二，|水可不會。' } },
+  { dur: 12, say: ['土泡在水裡變輕了，|只剩 [o 42]。', '可是[g 水]沒有摩擦，不打折，|一來就是 [g 123]。', '75 變成 165。|所以擋土牆一定要有[p 排水孔]。'], cut: [0, .3, .62] },
+  { dur: 2, say: '換你試：上下拖牆後面的[g 水位]。' },
+]
+let hw = 2.5
+film({
+  title: '擋土牆一退，土為什麼跟著滑？', beats, poster: [0, 1], drag: (x, y) => hw = clamp((B - y) / HT * 5, 0, 5), nudge: (dx, dy) => hw = clamp(hw - dy / 80, 0, 5),
+  note: '<p>一句話帶走：土想滑，摩擦拉住一部分，牆扛剩下的。水沒有摩擦，全部要牆扛。</p><p>例子：牆高 5 m、φ′ ＝ 30°、γ ＝ 18、γ<sub>sat</sub> ＝ 20，單位 kN/m。K<sub>a</sub> ＝ tan²(45° － φ′/2) ＝ 1/3，K<sub>p</sub> ＝ 3。被動的滑動面比較平，是 45° － φ′/2 ＝ 30°，而且要推動很多才會到 3 倍。邊坡也是同一件事：安全係數 ＝ 拉住的力 ÷ 想滑的力。</p>',
+  next: '<p>下一支：<a href="07-地變成水.html">地震時，地為什麼變成水？</a></p>',
+  draw(S, now, i) {
+    const ang = i === 2 ? (S.t < 12 * .62 ? 60 + 24 * Math.sin(S.t / (12 * .62) * Math.PI * 2) : 60) : i === 3 ? lerp(60, 30, S(3, .5, .58)) : i === 4 ? lerp(30, 60, S(4, 0, .4)) : 60, t = Math.tan(ang * rad)
+    const mv = i === 0 ? S(0, .08, .7) * 34 : i === 1 ? 34 * (1 - S(1, 0, .1)) : i === 3 ? (S.t < 7.8 ? S(3, .26, .44) * 26 : lerp(26, -26, S(3, .6, .78))) : i === 4 ? -26 * (1 - S(4, 0, .5)) : 0
+    const wlev = i === 4 ? S(4, .2, 1) * 5 : i === 5 ? 5 : i === 6 ? lerp(5, hw, S(6, 0, .3)) : 0, act = Math.max(0, mv), pas = Math.max(0, -mv)
+    // 地盤、楔形、牆
+    path([[WX - mv, B], [30, B], [30, 520], [770, 520], [770, B - 0], [WX, B]], { fill: '#6b5638', close: true }); path([[WX, B], [770, B], [770, 520], [30, 520], [30, B]], { fill: '#6b5638', close: true }); path([[WX, B], [WX + HT / t, T], [770, T], [770, B]], { fill: '#7f6643', close: true })
+    if (i < 3 || i === 3) at(-mv, act * .9 - pas * .577, () => { path([[WX, B], [WX + HT / t, T], [WX, T]], { fill: i === 3 && pas > 2 ? ORANGE : '#c9a45f', close: true }) }); else path([[WX, B], [WX + HT / t, T], [WX, T]], { fill: '#8f7348', close: true })
+    path([[WX, B], [WX + HT / t, T]], { stroke: BG, w: 4 }); box(0, B, 800, 0, {})
+    box(30, B, 740, 80, { fill: '#6b5638' }); if (i !== 1) path([[WX + HT / t, T], [770, T]], { stroke: '#7fa86f', w: 7 })
+    if (wlev > .03) { const y = B - wlev / 5 * HT; box(WX, y, 770 - WX, B - y, { fill: '#2d7fc066' }); path(curve(x => [x, y + wave(x, now) * .5], WX, 770, 40), { stroke: BLUE, w: 4 }) }
+    const wall = i === 1 ? 1 - S(1, .04, .12) : 1; fade(wall, () => path([[WX - mv, T - 14], [WX - mv - 34, T - 14], [WX - mv - 62, B], [WX - mv, B]], { fill: '#aab6c6', close: true }))
+    if (i === 0) { text(560, 340, '後面的土', { size: 30 }); fade(S(0, .4, .55), () => arrow(WX - 90, 270, WX - 160, 270, BLUE, 10)) }
+    // 三個力
+    if (i === 1) { const x = WX + 62, y = T + 118; fade(S(1, .3, .4), () => { arrow(x, y, x, y + 150, GOLD, 12); text(x - 14, y + 80, 'W', { color: GOLD, size: 36, math: true, align: 'right' }) }); fade(S(1, .42, .52), () => { const bx = WX + 84, by = B - 84 * t; arrow(bx + 87, by + 150, bx + 6, by + 10, GREEN, 12); text(bx + 104, by + 150, '底下的土托住', { color: GREEN, align: 'left', size: 30 }) }); fade(S(1, .68, .78), () => { arrow(WX - 100, T + 200, WX - 6, T + 200, PINK, 12); text(WX - 110, T + 200, '牆', { color: PINK, align: 'right', size: 34 }) })
+      fade(S(1, .72, .84), () => { const X = 620, Y = 180, k = 150; box(500, 104, 272, 262, { fill: '#0f1420e6', r: 14 }); arrow(X, Y, X, Y + k, GOLD, 7); arrow(X, Y + k, X + k * .577, Y + k, PINK, 7); arrow(X + k * .577, Y + k, X, Y, GREEN, 7); text(636, Y - 42, '三個力剛好打平', { size: 28 }) }) }
+    // 試角度
+    fade(S(2, .04, .12) * (1 - S(3, 0, .08)), () => { const X = 500, Y = 400, w = 240; box(X - 40, 160, 310, 300, { fill: '#0f1420e6', r: 14 }); axes(X, Y, w, 190, '角度', '牆要出的力'); const f = a => [X + (a - 30) / 60 * (w - 16), Y - Pa(a) * 1.9]; path(curve(f, 30.5, 89, 80), { stroke: PINK, w: 5 }); const p = f(ang); dot(p[0], p[1], 10, INK); text(WX + 34, B - 26, `${ang.toFixed(0)}°`, { color: PINK, size: 30, align: 'left' }); fade(S(2, .64, .74), () => text(f(60)[0], f(60)[1] - 26, '60° 最大：75', { color: PINK, size: 28 })) })
+    // 主動、被動
+    fade(S(3, .04, .12) * (1 - S(4, 0, .1)), () => { box(480, 60, 300, 400, { fill: '#0f1420e6', r: 14 }); const v = mv >= 0 ? lerp(112, 75, mv / 26) : lerp(112, 675, Math.pow(pas / 26, 1.2)); const k = .46, Y = 410; [['往外退', 75, BLUE, S(3, .4, .46)], ['不動', 112, DIM, S(3, .08, .14)], ['往內推', 675, ORANGE, S(3, .74, .8)]].forEach(([s, q, col, a], j) => fade(a, () => { const x = 505 + j * 90; box(x, Y - q * k, 66, q * k, { fill: col, r: 4 }); text(x + 33, Y + 26, s, { color: col, size: 25 }); text(x + 33, Y - q * k - 20, q, { color: col, size: 28 }) })) ; if (Math.abs(mv) > 3) arrow(WX - 100 - mv, 60, WX - 100 - mv - Math.sign(mv) * 60, 60, mv > 0 ? BLUE : ORANGE, 12) })
+    // 土與水的力
+    fade(Math.max(S(5, .02, .1), 0) * 1, () => {
+      box(480, 60, 300, 400, { fill: '#0f1420e6', r: 14 }); const [e, w] = parts(wlev), k = 1.7, Y = 410, x = 640; const b = (X, base, v, col, s) => { box(X, Y - (base + v) * k, 80, v * k, { fill: col, r: 4 }); if (v > 14) text(X + 40, Y - (base + v / 2) * k, v.toFixed(0), { color: BG, size: 30, weight: 700 }) }
+      b(515, 0, 75, DIM); text(555, Y + 26, '沒水', { color: DIM, size: 28 }); b(x, 0, e, ORANGE); fade(i === 5 ? S(5, .32, .42) : 1, () => { b(x, e, w, BLUE); text(x + 40, Y - (e + w) * k - 24, (e + w).toFixed(0), { color: GOLD, size: 34, weight: 700 }) }); text(x + 40, Y + 26, i === 5 ? '積滿水' : '現在', { size: 28 })
+      fade(i === 6 ? S(6, .3, .9) : 0, () => { text(400, 34, `水深 ${wlev.toFixed(1)} m，牆扛 ${((e + w) / 75).toFixed(1)} 倍`, { color: GOLD, size: 34, weight: 650 }); grip(WX + 110, B - wlev / 5 * HT) })
+      fade(i === 5 ? S(5, .64, .76) : 0, () => { for (const y of [300, 390]) { const xx = WX - 34 - (y - T) / HT * 28; box(xx - 8, y - 6, 60, 12, { fill: BG }); path([[xx - 8, y], [xx - 30, y + 8], [xx - 40, y + 40]], { stroke: BLUE, w: 6 }) } text(96, 250, '排水孔', { color: GOLD, size: 30 }) })
+    })
+  }
+})
+</script>
+</html>

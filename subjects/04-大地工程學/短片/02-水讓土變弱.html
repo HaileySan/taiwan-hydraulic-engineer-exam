@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地下水位上升，土為什麼變弱？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const TAN = '#c9a45f', GX = 60, GY = 110, GB = 460, M = (GB - GY) / 5       // 5 公尺深的土柱
+const calc = d => { const s = 18 * d + 20 * (5 - d), u = 9.81 * (5 - d); return [s, u, s - u] }   // d＝水位在地面下幾公尺
+const beats = [
+  { dur: 9, say: ['連下幾天大雨，山坡垮了。', '土還是同一堆土，|只是裡面的[g 水變多]。為什麼就站不住？'], cut: [0, .4] },
+  { dur: 11, say: ['土能站住，靠的是顆粒[h 互相壓緊]。', '像一疊書：壓得緊，抽不動。|沒壓著，一碰就滑。'], cut: [0, .42] },
+  { dur: 11, say: ['看地下 5 公尺的一個點。', '上面的土全壓下來，90 kPa。|沒有水的時候，全部由[o 顆粒]扛。'], cut: [0, .36] },
+  { dur: 13, say: ['現在水位升到地面。', '土吸了水，總重變成 100。|可是[g 水也會往上頂]，它扛走 49。', '[o 顆粒之間]，只剩 51。|壓不緊，就容易滑。'], cut: [0, .26, .64] },
+  { dur: 10, say: ['顆粒真正壓緊的力，|叫做[o 有效應力]。', '土的強度只認它，|不認總重。'], cut: [0, .5] },
+  { dur: 2, say: '湖水加深 10 公尺，湖底被壓得更重。|湖底的土會變得更結實嗎？', ask: { options: ['會', '不會'], right: 1, yes: '對，不會。多的重量，水自己扛走了。', no: '總重多了 98，|可是水往上頂的力也多了 98。' } },
+  { dur: 2, say: '換你試：上下拖[g 地下水位]，|看[o 顆粒]還扛多少。' },
+]
+let d = 2.5
+film({
+  title: '地下水位上升，土為什麼變弱？', beats, poster: [3, 1], drag: (x, y) => d = clamp((y - GY) / M, 0, 5), nudge: (dx, dy) => d = clamp(d + dy / 200, 0, 5),
+  note: '<p>一句話帶走：總重由顆粒和水一起扛。水扛得多，顆粒就壓得鬆，土就變弱。</p><p>σ′ ＝ σ － u。算 σ 時，水位以上用濕單位重（這裡 18），以下用飽和單位重（這裡 20，單位 kN/m³）；u ＝ 9.81 × 水位以下的深度。強度 τ ＝ c′ ＋ σ′ tan φ′。</p>',
+  next: '<p>下一支：<a href="03-浮起來的砂.html">水往上冒，砂為什麼會浮起來？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      const f = S(0, .16, .5), sl = S(0, .42, .8)
+      path([[30, 170], [300, 190], [560, 450], [770, 450], [770, 540], [30, 540]], { fill: '#8d7048', close: true }); c.save(); c.beginPath(); c.moveTo(30, 170); c.lineTo(300, 190); c.lineTo(560, 450); c.lineTo(770, 450); c.lineTo(770, 540); c.lineTo(30, 540); c.closePath(); c.clip(); const top = lerp(500, 240, f); path([[30, top], [330, top + 20], [560, Math.max(450, top + 60)], [770, 470], [770, 540], [30, 540]], { fill: '#2d6f9eaa', close: true }); c.restore()
+      const a = sl; path(curve(u => [190 + 340 * u, 182 + 250 * Math.pow(u, .55) + 6], 0, 1, 40), { stroke: BG, w: 4 * a + .01 }); at(26 * a, 34 * a, () => path([...curve(u => [190 + 340 * u, 182 + 250 * Math.pow(u, .55) + 6], 0, 1, 40), [560, 450], [300, 190]], { fill: '#a98757', close: true }))
+      at(620, 408, () => diver(0, 0, { now, strain: sl, lift: sl, look: -1 }), 0, .9)
+      for (let k = 0; k < 46; k++) { const x = 40 + k * 157 % 720, y = (now * 420 + k * 71) % 460; if (y < (x < 300 ? 180 : x < 560 ? x - 110 : 450)) path([[x, y], [x - 3, y + 15]], { stroke: BLUE, w: 3 }) }
+    })
+    fade(S(1, .04, .12) * (1 - S(2, 0, .08)), () => {
+      const bk = (x, press) => { const pull = press ? Math.sin(now * 9) * 3 : (Math.sin(now * 1.5) * .5 + .5) * 90; for (let k = 0; k < 5; k++) box(x - 110 + (k === 2 ? pull : 0), 220 + k * 38, 220, 34, { fill: ['#5b7ea6', '#a06a58', ORANGE, '#5f8f6e', '#8a74a8'][k], r: 5 }); path([[x - 150, 412], [x + 170, 412]], { stroke: LINE, w: 4 }) }
+      bk(200, true); arrow(200, 90, 200, 206, PINK, 14); arrow(330, 313, 372, 313, GREEN, 6); text(200, 460, '壓得緊，抽不動', { color: PINK, size: 30 })
+      fade(S(1, .44, .56), () => { bk(580, false); arrow(580, 180, 580, 206, PINK, 5); text(590, 460, '沒壓著，一抽就走', { color: GREEN, size: 30 }) })
+    })
+    fade(S(2, .04, .12), () => {
+      const dd = i < 3 ? 5 : i < 6 ? lerp(5, 0, S(3, .04, .3)) : lerp(0, d, S(6, 0, .3)), [s, u, g] = calc(dd), wy = GY + dd * M, WW = 200
+      box(GX, GY, WW, GB - GY, { fill: '#7b6238' }); c.save(); c.beginPath(); c.rect(GX, GY, WW, GB - GY); c.clip(); const sq = clamp(g / 90, .3, 1); for (let r = 0; r < 11; r++) for (let q = 0; q < 7; q++) dot(GX + 4 + q * 36 + (r % 2) * 18, GY + 12 + r * 32, 17.5, r % 2 ? TAN : '#b9944f'); box(GX, wy, WW, GB - wy + 2, { fill: '#2d7fc077' }); c.restore()
+      path([[GX - 20, GY], [GX + WW + 20, GY]], { stroke: '#7fa86f', w: 7 }); if (dd < 4.98) path(curve(x => [x, wy + wave(x, now) * .5], GX, GX + WW, 20), { stroke: BLUE, w: 5 }); text(GX + WW / 2, GY - 32, dd > 4.98 ? '沒有水' : dd < .05 ? '水位到地面' : `水位：地下 ${dd.toFixed(1)} m`, { color: BLUE, size: 28 })
+      dot(GX + WW, GB, 11, INK); text(GX + WW / 2, GB + 32, '地下 5 公尺', { color: DIM, size: 26 })
+      // 扛重的三根柱
+      const bx = 400, K = 2.9, by = GB, bar = (x, v, col, s, a, base = 0) => fade(a, () => { box(x, by - (base + v) * K, 96, v * K, { fill: col, r: 5 }); if (v > 4) text(x + 48, by - (base + v / 2) * K, v.toFixed(0), { color: BG, size: 32, weight: 700 }); text(x + 48, by + 32, s, { color: col, size: 28 }) })
+      bar(bx - 40, s, INK, '總重', S(2, .3, .42)); const a = S(2, .5, .62)
+      fade(a, () => { box(560, by - g * K, 96, g * K, { fill: ORANGE, r: 5 }); text(608, by - g * K / 2, g.toFixed(0), { color: BG, size: 32, weight: 700 }); if (u > .6) { box(560, by - (g + u) * K, 96, u * K, { fill: BLUE, r: 5 }); if (u > 8) text(608, by - (g + u / 2) * K, u.toFixed(0), { color: BG, size: 32, weight: 700 }) } text(676, by - g * K / 2, '顆粒扛', { color: ORANGE, align: 'left', size: 28 }); if (u > 8) text(676, by - (g + u / 2) * K, '水扛', { color: BLUE, align: 'left', size: 28 }) }); path([[320, by], [770, by]], { stroke: LINE, w: 3 }); fade(a, () => text(508, by - 60, '＝', { size: 40 }))
+      fade(S(4, .06, .16) * (1 - S(6, 0, .2)), () => { eq(560, 66, [["σ′", ORANGE], '＝', ['σ', INK], '－', ['u', BLUE]], 54, S(4, .06, .3)) }); fade(S(4, .52, .64) * (1 - S(6, 0, .2)), () => text(560, 122, '強度 ＝ σ′ × tan φ′', { color: ORANGE, size: 30 }))
+      fade(S(6, .3, .9), () => { text(560, 60, `強度剩 ${(g / 90 * 100).toFixed(0)}%`, { color: ORANGE, size: 36, weight: 650 }); grip(GX - 26, wy) })
+    })
+  }
+})
+</script>
+</html>
