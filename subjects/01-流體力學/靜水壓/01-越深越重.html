@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水沒在動，是誰在壓你？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const GROUND = 510, B = 90, TOP = 166            // 1 m 畫成 90；水面在 166，潛水員頭上剛好 3 m
+const P = '<b class="p">', G = '<b class="g">', D = '<b class="h">', E = '</b>'
+const beats = [
+  { dur: 8, say: ['潛到池底，耳朵會痛。', '水明明沒在動，是誰在壓你？'], cut: [0, .55] },
+  { dur: 7, say: '先別看整池水，只看你頭頂正上方這一柱。<br>假設它的底面是 1 平方公尺。' },
+  { dur: 11, say: ['切下一塊，長、寬、高都是 1 公尺。', `它重 ${G}9.81 kN${E}，也就是 1 公噸的水，<br>跟一台小車差不多重。`], cut: [0, .4] },
+  { dur: 13, say: ['現在把水一塊一塊疊回你頭上。', `疊一塊，扛一塊的重。<br>疊三塊，就扛三塊的重。`], cut: [0, .3] },
+  { dur: 15, say: [`1 平方公尺上扛多重，就叫${P}壓力${E}。<br>${G}一塊多重${E}，乘上${D}疊了幾塊${E}。`, `寫成符號：${P}壓力 p${E} 等於 ${G}每 1 m³ 水的重量 γ${E}，<br>乘上${D}頭上的水深 h${E}。`], cut: [0, .5] },
+  { dur: 3, say: '換成一座大湖，一樣 3 公尺深。<br>湖底的壓力會變大嗎？', ask: { options: ['會變大', '一樣大', '會變小'], right: 1, yes: '對，一樣大。來看為什麼。', no: '直覺常常這樣猜。<br>看看多出來的水，壓在誰頭上。' } },
+  { dur: 12, say: ['湖變寬，水變多了。<br>可是一起扛的人也變多了。', `每個人頭上還是三塊。<br>${P}壓力${E}只看${D}深度${E}，不看湖有多大。`], cut: [0, .55] },
+  { dur: 14, say: ['重量是往下的，水為什麼還會推牆？<br>把兩邊的擋板拿掉看看。', '積木自己站得住。<br>水站不住，會往旁邊垮。', '所以平常是牆一直擋著水，<br>水也一直推著牆。'], cut: [0, .34, .74] },
+  { dur: 15, say: ['往旁邊推的力有多大？<br>看水裡的一小團水，四周都在擠它。', '假如右邊擠得比較弱，<br>這團水就會往右跑。', `但是水沒在動。<br>所以同一個深度，${P}每個方向的壓力都一樣大${E}。`], cut: [0, .3, .65] },
+  { dur: 13, say: ['既然每個方向都一樣大，<br>就把往下的壓力，原封不動轉向牆面。', `${D}越深${E}，${P}箭頭越長${E}。<br>排起來，剛好是一個三角形。`], cut: [0, .55] },
+  { dur: 2, say: `換你試：拖著小人到處走。<br>往旁邊移，${P}壓力${E}會變嗎？換到細管子裡呢？` },
+]
+const wave = (x, now) => Math.sin(x / 38 + now * 1.6) * 2.5
+function water(x0, x1, top, bottom, now, a = .34) {
+  const pts = []; for (let x = x0; x < x1; x += 10) pts.push([x, top + wave(x, now)]); pts.push([x1, top + wave(x1, now)])
+  fade(a, () => path([...pts, [x1, bottom], [x0, bottom]], { fill: BLUE, close: true })); path(pts, { stroke: BLUE, w: 3 })
+}
+function cube(cx, bottom, a = 1, gap = 4) { fade(a, () => box(cx - B / 2 + gap / 2, bottom - B + gap / 2, B - gap, B - gap, { fill: '#2d6f9e', stroke: BLUE, r: 9 })) }
+function ground(a = 1) { fade(a, () => path([[30, GROUND + 2], [770, GROUND + 2]], { stroke: '#48566b', w: 4 })) }
+function squeeze(x, y, r, len, n = 8, weak = 0) {
+  for (let k = 0; k < n; k++) { const q = k * 2 * Math.PI / n, L = len * (1 - weak * Math.max(0, Math.cos(q))); arrow(x + Math.cos(q) * (r + L), y + Math.sin(q) * (r + L), x + Math.cos(q) * r, y + Math.sin(q) * r, GOLD, 5) }
+}
+function car(x, y) {
+  path([[x - 46, y - 40], [x - 30, y - 66], [x + 22, y - 66], [x + 44, y - 40]], { fill: '#ffc68a', close: true })
+  path([[x - 34, y - 42], [x - 23, y - 59], [x - 6, y - 59], [x - 6, y - 42]], { fill: BG, close: true }); path([[x + 1, y - 42], [x + 1, y - 59], [x + 18, y - 59], [x + 31, y - 42]], { fill: BG, close: true })
+  box(x - 66, y - 42, 132, 30, { fill: '#f2a65a', r: 11 }); for (const s of [-38, 38]) { dot(x + s, y - 13, 14, '#33506b'); dot(x + s, y - 13, 6, INK) }
+}
+// 左右各一個 1 m 刻度的直尺
+function ruler(x, top, n, a) { fade(a, () => { path([[x, top], [x, top + n * B]], { stroke: PINK, w: 3 }); for (let k = 0; k <= n + .01; k++) path([[x - 8, top + k * B], [x + 8, top + k * B]], { stroke: PINK, w: 3 }) }) }
+
+let me = [250, 230]
+const POOL = [50, 480, 330], TUBE = [580, 690, 420], S0 = 150      // [左, 右, 底]，都接同一個水面高度 S0；90 px = 1 m
+function put(x, y) {
+  const [a, b, d] = x < 530 ? POOL : TUBE
+  me = [clamp(x, a + 24, b - 24), clamp(y, S0, d)]
+}
+film({
+  title: '水沒在動，是誰在壓你？', beats,
+  drag: put, nudge: (dx, dy) => { const [a, b] = me[0] < 530 ? POOL : TUBE; const x = me[0] + dx; put(dx > 0 && x > POOL[1] - 24 && b === POOL[1] ? 610 : dx < 0 && x < TUBE[0] + 24 && a === TUBE[0] ? 450 : x, me[1] + dy) },
+  note: '<p>一句話帶走：壓力＝水的單位重 × 你在水面下多深，p = γh。</p><p>這裡算的是水多出來的壓力（錶壓），水面上的大氣壓先不算。γ 用淡水的 9.81 kN/m³；1 kN/m² 就是 1 kPa。</p>',
+  next: '<p>下一支：整面閘門要扛多少力？（還沒做）</p>',
+  draw(S, now, i) {
+    // ── 1～7 段：同一位潛水員、同一柱水 ──
+    const main = 1 - S(7, 0, .08)
+    fade(main, () => {
+      const dive = S(0, .08, .62), cut = S(2, 0, .22), home = S(3, 0, .16)
+      const land = [S(3, .06, .2), S(3, .36, .48), S(3, .6, .72)], load = land[0] + land[1] + land[2]
+      const X = lerp(400, 190, S(4, 0, .14)), pool = 1 - S(1, .15, .5), poolGone = 1 - cut
+      const strain = i < 2 ? dive * .85 : i === 2 ? .85 * (1 - cut) : load / 3 * .95
+      ground()
+      if (i < 3) {
+        fade(poolGone, () => {
+          fade(lerp(.16, 1, pool), () => water(50, 750, TOP, GROUND, now))
+          fade(S(1, .15, .5), () => { box(X - B / 2, TOP, B, GROUND - TOP - 60, { fill: '#2d6f9e', stroke: BLUE, r: 6 }) })
+        })
+      }
+      const feet = lerp(TOP + 22, GROUND - 78, dive) + 78 * S(1, .08, .2), side = i === 2 ? S(2, .1, .3) : 1 - home
+      const dx = i < 2 ? X : i < 4 ? lerp(400, 400, side) : X
+      const head = diver(dx, feet, { strain, now, lift: i < 2 ? 0 : i === 2 ? 0 : S(3, 0, .1), look: i === 2 ? Math.sin(now * .8) : 0 })
+      fade((1 - S(1, 0, .08)) * dive, () => squeeze(dx, feet - 32, 50, 8 + 42 * dive))
+      fade(S(1, .45, .7) * poolGone, () => { path([[X - 45, 142], [X + 45, 142]], { stroke: INK, w: 3 }); text(X, 116, '1 m²') })
+
+      // 秤一塊水
+      fade(S(2, .02, .1) * (1 - home), () => {
+        const up = S(2, .06, .3), bx = lerp(400, 230, up), by = lerp(TOP + 2 * B, 330, up)
+        for (const k of [0, 1]) cube(400, TOP + (k + 1) * B - S(2, .06, .3) * 420)
+        const s = S(2, .38, .56), tilt = (1 - S(2, .56, .74)) * -.1
+        fade(s, () => { at(400, 336, () => { path([[-240, 0], [240, 0]], { stroke: INK, w: 6 }); at(lerp(330, 170, s), -3, () => car(0, 0)) }, tilt); path([[400, 342], [374, 384], [426, 384]], { fill: DIM, close: true }) })
+        at(400, 336, () => cube(bx - 400, by - 336 + s * 3), s ? tilt * s : 0)
+        fade(S(2, .24, .34) * (1 - S(2, .4, .46)), () => { text(230, 360, '1 m', { color: DIM }); text(155, 285, '1 m', { color: DIM }) })
+        fade(S(2, .64, .76), () => { text(230, 205, '9.81 kN', { color: BLUE, size: 36, weight: 650 }); text(570, 205, '約 1 公噸', { color: '#f2a65a' }) })
+      })
+      // 疊回去
+      const say = S(4, 0, .1)
+      if (i >= 3) for (let k = 0; k < 3; k++) {
+        const y0 = head - k * B
+        if (k === 0) { const m = land[0], a = m > 0 ? 1 : 0; fade(S(3, .02, .08), () => cube(lerp(230, X, i > 3 ? 1 : m), lerp(330, y0, m) - Math.sin(m * Math.PI) * 60)) }
+        else if (land[k] > 0) cube(X, y0 - (1 - land[k]) * 330)
+      }
+      const n = load < .5 ? 0 : load < 1.98 ? 1 : load < 2.98 ? 2 : 3
+      if (i === 3 && n) { text(585, 300, (9.81 * n).toFixed(2), { color: GOLD, size: 64, weight: 650 }); text(585, 352, 'kN，壓在 1 m² 上', { color: GOLD }); text(585, 236, `${n} 塊`, { color: PINK, size: 34 }) }
+      if (i === 3 || i === 4) ruler(X - 78, head - n * B, n, i === 3 ? (n ? 1 : 0) : 1 - S(5, 0, .3))
+      // 公式：三個欄位各自從中文、數字變成符號
+      fade((i === 4 ? 1 : 0) + (i === 5 ? 1 - S(5, 0, .4) : 0), () => {
+        const cols = [[372, GOLD, '壓力', '29.43', 'p', 0], [545, BLUE, '一塊多重', '9.81', 'γ', .12], [700, PINK, '疊幾塊', '3', 'h', .24]]
+        for (const [x, col, zh, num, sym, d] of cols) {
+          fade(S(4, .12 + d, .2 + d), () => { text(x, 190, zh, { color: col }); text(x, 256, num, { color: col, size: 42, weight: 650 }) })
+          const m = S(4, .54 + d / 3, .68 + d / 3); fade(m, () => text(x, lerp(256, 368, m), sym, { color: col, size: 84, math: true }))
+        }
+        for (const [y, k, sz] of [[256, S(4, .36, .44), 38], [368, S(4, .66, .76), 50]]) fade(k, () => { text(459, y, '＝', { size: sz }); text(622, y, '×', { size: sz }) })
+        fade(S(4, .8, .9), () => { text(372, 446, 'kPa', { color: DIM, size: 26 }); text(545, 446, 'kN/m³', { color: DIM, size: 26 }); text(700, 446, 'm', { color: DIM, size: 26 }) })
+      })
+      // 變成大湖
+      const q = S(5, .2, .9) * (1 - S(6, 0, .1))
+      fade(q, () => { box(135, head - 3 * B, 600, GROUND - head + 3 * B, { stroke: BLUE, dash: [10, 10], r: 6 }); text(480, 330, '？', { size: 90, color: BLUE }) })
+      if (i === 6) {
+        for (let k = 1; k < 6; k++) {
+          const m = S(6, .02 + k * .07, .16 + k * .07), x = 190 + k * 100 + (1 - m) * 260
+          fade(m, () => { const hd = diver(x, GROUND, { strain: .95, now: now + k * .37, lift: 1 }); for (let j = 0; j < 3; j++) cube(x, hd - j * B) })
+        }
+        fade(S(6, .62, .76), () => { for (let k = 0; k < 6; k++) text(190 + k * 100, 130, '3 塊', { color: PINK, size: 28 }) })
+      }
+    })
+
+    // ── 第 8 段：拿掉擋板 ──
+    fade(S(7, .04, .12) * (1 - S(8, 0, .07)), () => {
+      ground()
+      const back = S(7, .72, .86), lift = S(7, .2, .34) * (1 - S(7, .8, .9)), fall = S(7, .32, .62) * (1 - back)
+      for (let k = 0; k < 3; k++) box(157, GROUND - (k + 1) * B + 2, B - 4, B - 4, { fill: '#a9744f', stroke: '#d9a679', r: 7 })
+      text(200, 196, '積木', { color: '#d9a679' })
+      const n = lerp(60, 2, Math.pow(fall, .35)), a = lerp(45, 215, fall), h = 24300 * (n + 1) / (2 * a * n), pts = []
+      for (let k = 0; k <= 80; k++) { const u = -1 + k / 40; pts.push([560 + u * a, GROUND - h * (1 - Math.pow(Math.abs(u), n))]) }
+      path(pts, { fill: '#2d6f9e', stroke: BLUE, close: true })
+      text(560, 196, '水', { color: BLUE })
+      for (const x of [200, 560]) for (const s of [-1, 1]) fade(1 - lift, () => box(x + s * 52 - 4, GROUND - 285 - lift * 200, 8, 285, { fill: INK, r: 3 }))
+      for (const s of [-1, 1]) for (let h = 1; h <= 3; h++) { const L = 34 * h * S(7, .88, .97); if (L > 3) arrow(560 + s * 60, GROUND - 280 + h * 85, 560 + s * (60 + L), GROUND - 280 + h * 85, GOLD) }
+    })
+
+    // ── 第 9 段：一小團水，四面八方 ──
+    fade(S(8, .04, .12) * (1 - S(9, 0, .07)), () => {
+      water(50, 750, 110, GROUND, now)
+      const weak = S(8, .32, .42) * (1 - S(8, .62, .7)), run = S(8, .42, .6) * (1 - S(8, .62, .72)), x = 400 + run * 150
+      squeeze(x, 310, 52, 78 * S(8, .08, .2), 8, weak * .7)
+      dot(x, 310, 46, '#2d6f9e'); c.beginPath(); c.arc(x, 310, 46, 0, 7); c.strokeStyle = INK; c.lineWidth = 3; c.setLineDash([7, 7]); c.stroke(); c.setLineDash([])
+      text(x, 310, '水', {})
+    })
+
+    // ── 第 10 段：轉向牆面，排成三角形 ──
+    fade(S(9, .04, .12) * (1 - S(10, 0, .3)), () => {
+      const x = 520, y0 = 140, m = 110, k = 80
+      water(50, x, y0, y0 + 3 * m, now); box(x, 100, 26, 372, { fill: '#8b97a8', r: 3 }); path([[50, y0 + 3 * m + 2], [x + 26, y0 + 3 * m + 2]], { stroke: '#48566b', w: 4 })
+      const tri = S(9, .58, .8)
+      fade(tri * .3, () => path([[x, y0], [x, y0 + 3 * m], [x - 3 * k, y0 + 3 * m]], { fill: GOLD, close: true }))
+      for (let j = 1; j < 12; j++) if (j % 4) { const h = j / 4; fade(S(9, .54 + j * .012, .62 + j * .012) * .75, () => arrow(x - h * k, y0 + h * m, x - 2, y0 + h * m, GOLD, 3.5)) }
+      for (let h = 1; h <= 3; h++) {
+        const grow = S(9, .06 + h * .03, .16 + h * .03), turn = S(9, .24 + h * .07, .36 + h * .07), tipX = lerp(100 + h * 90, x - 2, turn), y = y0 + h * m, a = -Math.PI / 2 - turn * Math.PI / 2, L = h * k * grow
+        arrow(tipX + Math.cos(a) * L, y + Math.sin(a) * L, tipX, y, GOLD, 6)
+        fade(grow, () => { text(x + 42, y - 14, `${h} m`, { align: 'left', color: PINK, size: 28 }); text(x + 42, y + 18, `${(9.81 * h).toFixed(2)} kPa`, { align: 'left', color: GOLD, size: 28 }) })
+      }
+      fade(tri, () => path([[x, y0], [x - 3 * k, y0 + 3 * m]], { stroke: GOLD, w: 3, dash: [9, 8] }))
+      text(x + 42, y0, '水面：0', { align: 'left', size: 28, color: DIM })
+    })
+
+    // ── 第 11 段：自己拖 ──
+    fade(S(10, .2, .8), () => {
+      for (const [a, b, d] of [POOL, TUBE]) { water(a, b, S0, d + 26, now); path([[a, S0 - 34], [a, d + 26], [b, d + 26], [b, S0 - 34]], { stroke: DIM, w: 5 }) }
+      const [x, y] = me, h = (y - S0) / B
+      path([[50, y], [690, y]], { stroke: PINK, w: 2, dash: [5, 9] })
+      path([[x, S0], [x, y]], { stroke: PINK, w: 4 })
+      squeeze(x, y, 26, 4 + h * 21)
+      at(x, y + 22, () => diver(0, 0, { strain: h / 3, now }), 0, .62)
+      text(400, 58, `p ＝ 9.81 × ${h.toFixed(1)} ＝ ${(9.81 * +h.toFixed(1)).toFixed(1)} kPa`, { color: GOLD, size: 38, weight: 650 })
+      text(265, 392, '大池子，2 m 深', { color: DIM, size: 28 }); text(635, 482, '細管，3 m 深', { color: DIM, size: 28 })
+    })
+  }
+})
+</script>
+</html>
