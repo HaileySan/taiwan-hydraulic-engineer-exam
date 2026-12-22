@@ -91,7 +91,7 @@ film({
           fade(S(4, .12 + d, .2 + d), () => { text(x, 190, zh, { color: col }); text(x, 256, num, { color: col, size: 42, weight: 650 }) })
           const m = S(4, .54 + d / 3, .68 + d / 3); fade(m, () => text(x, lerp(256, 368, m), sym, { color: col, size: 84, math: true }))
         }
-        for (const [y, k, sz] of [[256, S(4, .36, .44), 38], [368, S(4, .66, .76), 50]]) fade(k, () => { text(459, y, '＝', { size: sz }); text(622, y, '×', { size: sz }) })
+        for (const [y, k, sz] of [[256, S(4, .36, .44), 38], [368, S(4, .66, .76), 50]]) fade(k, () => { text(y < 300 ? 466 : 459, y, '＝', { size: sz }); text(y < 300 ? 636 : 622, y, '×', { size: sz }) })
         fade(S(4, .8, .9), () => { text(372, 446, 'kPa', { color: DIM, size: 26 }); text(545, 446, 'kN/m³', { color: DIM, size: 26 }); text(700, 446, 'm', { color: DIM, size: 26 }) })
       })
       // 變成大湖

@@ -42,7 +42,7 @@ film({
         const yy = 110; box(a - p(y1) * s * L1 - 4, yy, p(y1) * s * L1 + 4, 34, { fill: BLUE }); box(a - (p(y1) + m(y1)) * s * L1 - 4, yy, m(y1) * s * L1, 34, { fill: GREEN }); text(a - 80, yy - 28, '衝力大', { color: GREEN, size: 28 })
         fade(R1, () => { box(b, yy, p(y2) * s * R1, 34, { fill: BLUE }); box(b + p(y2) * s * R1, yy, m(y2) * s * R1, 34, { fill: GREEN }); text(b + 80, yy - 28, '水壓大', { color: BLUE, size: 28 }); text((a + b) / 2, yy + 18, '＝', { size: 50, color: ORANGE }) })
       })
-      fade(S(4, .04, .12) * (1 - S(5, 0, .3)), () => { eq(230, 510, [['M', ORANGE], '＝', { n: 'q²', d: 'gy', c: GREEN }, '＋', { n: 'y²', d: '2', c: BLUE }], 42, S(4, .04, .3)); eq(580, 510, [{ n: 'y₂', d: 'y₁', c: BLUE }, '＝', { n: '1', d: '2' }, '（', { r: '1+8Fr²', c: GOLD }, '－1）'], 33, S(4, .5, .75)) })
+      fade(S(4, .04, .12) * (1 - S(5, 0, .3)), () => { fade(1 - S(4, .46, .54), () => eq(400, 505, [['M', ORANGE], '＝', { n: 'q²', d: 'gy', c: GREEN }, '＋', { n: 'y²', d: '2', c: BLUE }], 50, S(4, .04, .3))); eq(400, 505, [{ n: 'y₂', d: 'y₁', c: BLUE }, '＝', { n: '1', d: '2' }, '（', { r: '1+8Fr²', c: GOLD }, '－1）'], 46, S(4, .54, .78)) })
       fade(S(6, .1, .25) * (1 - S(7, 0, .2)), () => arrow(xj + 330, 150, xj + 190, 150, ORANGE, 12))
       fade(S(7, .3, .9), () => { grip(210, yb - y1 * k); const F = q / y1 / Math.sqrt(g * y1), E1 = y1 + q * q / (19.62 * y1 * y1), dE = (y2 - y1) ** 3 / (4 * y1 * y2); text(470, 50, `Fr ＝ ${F.toFixed(1)}`, { color: GOLD, size: 34 }); text(470, 98, `${y1.toFixed(2)} m 跳到 ${y2.toFixed(2)} m`, { color: BLUE, size: 32 }); text(470, 144, `磨掉 ${(dE / E1 * 100).toFixed(0)}% 的能量`, { color: PINK, size: 32 }) })
     })

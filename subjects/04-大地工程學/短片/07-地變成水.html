@@ -47,7 +47,7 @@ film({
       // 誰在扛
       fade((i === 6 ? 1 - S(6, 0, .08) : 1) * (i === 7 ? S(7, .02, .2) : S(1, .5, .62)), () => { const X = 540, bh = 260; [['顆粒扛', 1 - liq, ORANGE], ['水扛', liq, BLUE]].forEach(([s, v, col], k) => { const x = X + k * 120; box(x, SB - bh, 80, bh, { stroke: LINE, r: 5 }); box(x, SB - bh * v, 80, bh * v, { fill: col, r: 5 }); text(x + 40, SB + 34, s, { color: col, size: 28 }) }); fade(i === 3 ? S(3, .55, .66) : i === 4 ? 1 : 0, () => text(X + 100, 150, '強度 ＝ 0', { color: PINK, size: 38, weight: 650 })) })
       fade(S(6, .04, .12) * (1 - S(7, 0, .1)), () => { [['鬆的砂', ORANGE, '夯緊'], ['泡滿水', BLUE, '排水'], ['搖得夠大', PINK, '']].forEach(([s, col, f], k) => { const y = 160 + k * 90; fade(S(6, .04 + k * .13, .14 + k * .13), () => { box(500, y, 220, 64, { fill: '#1d2a3f', r: 12 }); text(610, y + 32, s, { color: col, size: 32 }) }); if (f) fade(S(6, .5 + k * .1, .6 + k * .1), () => { path([[512, y + 32], [708, y + 32]], { stroke: INK, w: 4 }); text(734, y + 32, f, { color: GREEN, size: 28, align: 'left' }) }) }); fade(S(6, .78, .9), () => eq(610, 470, [['F_L', GOLD], '＝', { n: '土抵抗的', d: '地震給的', c: GOLD }], 36)) })
-      fade(S(7, .3, .9), () => { text(400, 50, liq > .95 ? '完全液化，房子沉了' : liq > .05 ? '水壓升高，房子有點沉' : '砂夠緊，沒事', { color: liq > .95 ? PINK : liq > .05 ? GOLD : GREEN, size: 34, weight: 650 }); text(140, 525, '鬆', { color: BLUE, size: 28 }); text(660, 525, '緊', { color: ORANGE, size: 28 }); slider(den) })
+      fade(S(7, .3, .9), () => { text(400, 50, liq > .95 ? '完全液化，房子沉了' : liq > .05 ? '水壓升高，房子有點沉' : '砂夠緊，沒事', { color: liq > .95 ? PINK : liq > .05 ? GOLD : GREEN, size: 34, weight: 650 }); text(140, 541, '鬆', { color: BLUE, size: 28 }); text(660, 541, '緊', { color: ORANGE, size: 28 }); slider(den, 541) })
     })
   }
 })

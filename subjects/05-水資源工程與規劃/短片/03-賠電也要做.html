@@ -41,7 +41,7 @@ film({
     })
     fade(S(5, .04, .12), () => {
       const p = i < 6 ? 5 : lerp(5, pr, S(6, 0, .3)), k = .6, Y = 420, sell = 74 * p, b = (x, v, col, s, t, a) => fade(a, () => { box(x, Y - v * k, 130, v * k, { fill: col, r: 6 }); text(x + 65, Y - v * k - 28, `${v.toFixed(0)} 元`, { color: col, size: 36, weight: 650 }); text(x + 65, Y + 28, s, { size: 28 }); text(x + 65, Y + 62, t, { color: DIM, size: 24 }) }); b(190, 150, ORANGE, '買電', '100 度 × 1.5 元', S(5, .06, .18)); b(470, sell, GREEN, '賣電', `74 度 × ${p.toFixed(1)} 元`, i === 5 ? S(5, .5, .62) : 1); path([[140, Y], [660, Y]], { stroke: LINE, w: 4 })
-      fade(S(6, .3, .9), () => { const d = sell - 150; text(400, 60, Math.abs(d) < 5 ? '剛好打平' : d > 0 ? `賺 ${d.toFixed(0)} 元` : `賠 ${(-d).toFixed(0)} 元`, { color: d > -5 ? GREEN : PINK, size: 38, weight: 650 }); slider((pr - 1) / 5) })
+      fade(S(6, .3, .9), () => { const d = sell - 150; text(400, 60, Math.abs(d) < 5 ? '剛好打平' : d > 0 ? `賺 ${d.toFixed(0)} 元` : `賠 ${(-d).toFixed(0)} 元`, { color: d > -5 ? GREEN : PINK, size: 38, weight: 650 }); slider((pr - 1) / 5, 540) })
     })
   }
 })

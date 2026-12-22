@@ -37,7 +37,7 @@ film({
       arrow(60, y0 - 52, 60 + L, y0 - 52, BLUE, 9)
       const e = pt(s1 - 140, -46); fade(S(1, .3, .42), () => arrow(e[0], e[1], e[0] + dir[0] * L, e[1] + dir[1] * L, GREEN, 9))
       text(60 + L / 2, y0 - 88, '進 10 m/s', { color: BLUE, size: 28 })
-      fade(S(1, .3, .42) * (th < 1.7 ? 1 : 0), () => text(e[0] - 14, e[1] + dir[1] * L / 2, '出 10 m/s', { color: GREEN, size: 28, align: 'right' }))
+      fade(S(1, .3, .42) * (th < 1.7 ? clamp((th - .6) / .2) : 0), () => text(e[0] - 14, e[1] + dir[1] * L / 2, '出 10 m/s', { color: GREEN, size: 28, align: 'right' }))
     })
     // 右側：箭頭相減
     const O = i < 6 ? [540, 300] : [lerp(540, 610, S(6, 0, .3)), lerp(300, i === 6 ? 380 : 330, i === 6 ? S(6, 0, .25) : 1)], K = 130, m = S(2, .04, .36), A = [O[0] + K, O[1]], Z = [O[0] + dir[0] * K, O[1] + dir[1] * K]

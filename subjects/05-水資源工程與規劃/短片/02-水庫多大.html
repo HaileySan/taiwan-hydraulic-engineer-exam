@@ -35,7 +35,7 @@ film({
         if (v > d) fade(cut, () => box(x, YB - v * K, w, (v - d) * K, { fill: GREEN, r: 2 })); if (v < d) fade(S(2, .42, .56), () => { box(x, YB - d * K, w, (d - v) * K, { fill: ORANGE + (i === 3 && t > upto ? '55' : 'cc'), r: 2 }) }); text(x + w / 2, YB + 24, t ? M[t] : '6月', { color: DIM, size: 22 })
       })
       fade(S(1, .5, .62), () => { path([[X0, YB - d * K], [X0 + 12 * DX, YB - d * K]], { stroke: PINK, w: 5 }); if (i < 5) text(X0 + 12 * DX - 4, YB - d * K - 24, '要用 4', { color: PINK, size: 28, align: 'right' }) })
-      fade(i === 2 ? S(2, .04, .16) : 0, () => { text(X0 + 90, 118, '多的', { color: GREEN, size: 32 }) ; fade(S(2, .42, .56), () => text(X0 + 330, 270, '不夠', { color: ORANGE, size: 32 })) })
+      fade(i === 2 ? S(2, .04, .16) : 0, () => { text(X0 + 172, 130, '多的', { color: GREEN, size: 32 }) ; fade(S(2, .42, .56), () => text(X0 + 285, 262, '不夠', { color: ORANGE, size: 32 })) })
       // 水庫：欠多少＝水面下降多少
       fade(S(3, .02, .12), () => {
         const X = 600, w = 150, top = 110, full = 280, C = i < 6 ? 13 : Math.max(cap, .01), at0 = i < 3 ? 0 : i === 3 ? upto : i === 6 ? (now * 2) % 12 : 10, j = Math.floor(clamp(at0, 0, 11.99)), prev = j ? k[j - 1] : i < 6 ? 0 : k[11], cur = i === 4 || i === 5 ? 13 : at0 >= 12 ? k[11] : lerp(prev, k[j], at0 - j), scale = i < 6 ? full / 13 : full / 26, H0 = Math.min(C, 26) * scale
@@ -43,7 +43,7 @@ film({
         else { box(X, y0 + cur * scale, w, Math.max(0, H0 - cur * scale), { fill: sea(y0, YB) }); path([[X, y0 - 14], [X, YB], [X + w, YB], [X + w, y0 - 14]], { stroke: '#c9d2de', w: 6 }); if (i < 6 && cur > .2) { path([[X - 14, y0], [X - 14, y0 + cur * scale]], { stroke: ORANGE, w: 6 }); text(X + w / 2, y0 + cur * scale / 2, `欠 ${cur.toFixed(0)}`, { color: ORANGE, size: 34, weight: 650 }) } }
         text(X + w / 2, YB + 26, i === 3 && at0 < 12 ? `${M[j]} 月` : '水庫', { color: INK, size: 28 }); if (i === 3 && at0 < 12) dot(X0 + 6 + at0 * DX, YB - 4, 7, INK)
       })
-      fade(S(5, .04, .14) * (1 - S(6, 0, .2)), () => { eq(440, 30, [['欠的', ORANGE], '＝', ['上月欠的', ORANGE], '＋', ['要用', PINK], '－', ['來的', BLUE]], 38, S(5, .04, .4)); k.forEach((v, t) => { if (v > .1) fade(S(5, .2 + t * .03, .26 + t * .03), () => text(X0 + 6 + t * DX + 16, YB - d * K - 24, v, { color: v > 12.9 ? GOLD : INK, size: 28, weight: 650 })) }) })
+      fade(S(5, .04, .14) * (1 - S(6, 0, .2)), () => { eq(440, 30, [['欠的', ORANGE], '＝', ['上月欠的', ORANGE], '＋', ['要用', PINK], '－', ['來的', BLUE]], 38, S(5, .04, .4)); k.forEach((v, t) => { if (v > .1) fade(S(5, .2 + t * .03, .26 + t * .03), () => text(X0 + 6 + t * DX + 16, YB - d * K - 24, v, { color: v > 12.9 ? GOLD : INK, size: 25, weight: 650 })) }) })
       fade(S(6, .3, .9), () => { text(420, 34, enough ? `每月用 ${d.toFixed(1)}，水庫要 ${cap.toFixed(0)}` : `每月用 ${d.toFixed(1)}：整年的水都不夠，再大也沒用`, { color: enough ? GOLD : PINK, size: 32, weight: 650 }); grip(X0 - 36, YB - d * K) })
     })
   }

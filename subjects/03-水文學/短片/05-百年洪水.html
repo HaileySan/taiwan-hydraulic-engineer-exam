@@ -48,7 +48,7 @@ film({
       fade(S(5, .7, .82), () => { path([[X + x100 * w, Y], ...curve(u => [X + u * w, Y - pdf(u) * 720], x100, 1, 40), [X + w, Y]], { fill: ORANGE, close: true }); path([[X + x100 * w, Y], [X + x100 * w, Y - 240]], { stroke: ORANGE, w: 4 }); text(X + x100 * w, Y - 264, '百年洪水', { color: ORANGE, size: 32 }); text(X + x100 * w + 90, Y - 50, '只剩 1/100', { color: ORANGE, size: 28 }) })
     })
     fade(S(6, .3, .9), () => {
-      const X = 90, Y = 430, w = 620, h = 320, f = k => 1 - Math.pow(.99, k); axes(X, Y, w + 30, h + 20, '年', '至少遇到一次'); path(curve(k => [X + k / 200 * w, Y - f(k) * h], 0, 200, 100), { stroke: ORANGE, w: 5 }); const x = X + n / 200 * w, y = Y - f(n) * h; path([[x, Y], [x, y], [X, y]], { stroke: DIM, w: 2, dash: [5, 7] }); dot(x, y, 11, GOLD); text(500, 40, `${n} 年內遇到百年洪水：${(f(n) * 100).toFixed(1)}%`, { color: GOLD, size: 34, weight: 650 }); slider((n - 1) / 199)
+      const X = 90, Y = 430, w = 620, h = 320, f = k => 1 - Math.pow(.99, k); axes(X, Y, w + 30, h + 20, '年', '至少遇到一次'); path(curve(k => [X + k / 200 * w, Y - f(k) * h], 0, 200, 100), { stroke: ORANGE, w: 5 }); const x = X + n / 200 * w, y = Y - f(n) * h; path([[x, Y], [x, y], [X, y]], { stroke: DIM, w: 2, dash: [5, 7] }); dot(x, y, 11, GOLD); text(510, 30, `${n} 年內遇到百年洪水：${(f(n) * 100).toFixed(1)}%`, { color: GOLD, size: 34, weight: 650 }); slider((n - 1) / 199)
     })
   }
 })

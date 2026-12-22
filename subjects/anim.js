@@ -99,7 +99,7 @@ function diver(x, y, { strain = 0, lift = 0, now = 0, r = 36, look = 0 } = {}) {
 const LIST = [
   ['流體力學', [
     ['01-流體力學/靜水壓/01-越深越重', '水沒在動，是誰在壓你？'],
-    ['01-流體力學/靜水壓/02-整面牆的力', '整面閘門要扛多少力？力落在哪？'],
+    ['01-流體力學/靜水壓/02-整面牆的力', '整面牆要扛多少力？力落在哪？'],
     ['01-流體力學/靜水壓/03-彎管量壓力', '一根彎管，怎麼量出壓力？'],
     ['01-流體力學/靜水壓/04-彎的閘門', '閘門是彎的，怎麼算？'],
     ['01-流體力學/靜水壓/05-歪掉的水面', '水桶加速或旋轉，水面為什麼會歪？'],
@@ -182,7 +182,7 @@ button{font:inherit;color:inherit;background:#1d2635;border:0;border-radius:12px
 #seg i{display:block;height:6px;border-radius:3px;background:#2a364a;overflow:hidden}#seg button:hover i{background:#44546e}#seg u{display:block;height:100%;width:0;background:${GOLD}}
 footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}a{color:${BLUE}}
 @media(max-width:520px){#voice{padding:0 8px!important}#say{font-size:18px;min-height:4.9em}#bar{gap:6px}#bar>button{padding:0 10px}#play{min-width:96px}}
-@media(orientation:landscape) and (max-height:520px){main{width:100%;max-width:none;display:grid;grid-template-columns:min(60vw,calc((100dvh - 16px)*800/560)) 1fr;column-gap:16px;padding:8px 12px;align-content:start}#stage{grid-row:1/6}#say{font-size:18px;min-height:6.6em}#ask{flex-wrap:wrap}#bar{flex-wrap:wrap;gap:6px}#bar u{display:none}#bar button{flex:1;padding:0 8px}footer{grid-column:1/-1}}
+@media(orientation:landscape) and (max-height:520px){main{width:100%;max-width:none;display:grid;grid-template-columns:min(60vw,calc((100dvh - 16px)*800/560)) 1fr;column-gap:16px;padding:8px 12px;align-content:start}#stage{grid-row:1/6}#say{font-size:18px;min-height:6.6em}#ask{flex-wrap:wrap}#bar{gap:5px}#bar u{display:none}#bar button{flex:1 1 auto;min-width:0!important;padding:0 6px!important;font-size:15px;white-space:nowrap}footer{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){#say.in{animation:none}}
 </style>`)
   document.body.innerHTML = `<main><h1>${title}</h1><div id="stage"><canvas tabindex="0" role="img" aria-label="${title} 動畫，內容見下方字幕"></canvas><button id="start"><b>${title}</b><span>▶ 開始看</span></button></div><div id="seg"></div><div id="say" aria-live="polite"></div><div id="ask"></div>
