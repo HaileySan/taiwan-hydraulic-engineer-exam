@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>閘門是彎的，怎麼算？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const OX = 300, OY = 110, R = 270, PI = Math.PI          // 畫面上半徑 270；情境半徑 2 m、門寬 1 m
+const FH = .5 * 9.81 * 4, FV = 9.81 * PI, FR = Math.hypot(FH, FV), TH = Math.atan2(FV, FH)
+const arc = (r = R, a = 0, b = PI / 2, ox = OX) => Array.from({ length: 41 }, (_, k) => { const q = a + (b - a) * k / 40; return [ox + r * Math.cos(q), OY + r * Math.sin(q)] })
+const beats = [
+  { dur: 10, say: ['這扇閘門是彎的，四分之一個圓。', '每一點的[p 推力]，方向都不一樣。|這要怎麼加？'], cut: [0, .4] },
+  { dur: 9, say: ['先別管門。|把門上面這塊水切下來，單獨看它。', '它停著不動，|代表身上的力全部打平。'], cut: [0, .55] },
+  { dur: 11, say: ['左邊的水往右推它：[p 19.6 kN]。|就是上一支算過的三角形。', '它沒有往右跑，|所以門一定用一樣大的力把它擋住。'], cut: [0, .5] },
+  { dur: 10, say: ['它自己有重量，往下壓：[g 30.8 kN]。', '它沒有掉下去，|所以門一定把它整塊托住。'], cut: [0, .4] },
+  { dur: 11, say: ['彎的門，就拆成兩件簡單的事。', '[p 水平力]：把門壓扁成直的牆，照直牆算。|[g 垂直力]：門上面那塊水有多重。'], cut: [0, .3] },
+  { dur: 11, say: ['兩支合起來，就是門受的[o 總力]。', '每支小箭頭都是從圓心往外射，|所以[o 總力]也一定通過圓心。'], cut: [0, .45] },
+  { dur: 3, say: '現在換水在門的下面。|垂直方向的力，往哪邊？', ask: { options: ['往下', '往上', '沒有'], right: 1, yes: '對，往上。那是多大呢？', no: '水永遠是推，不會拉。|水在下面，就往上推。' } },
+  { dur: 13, say: ['水從下面往上推門。', '大小怎麼算？假裝門上面補滿水，|那塊[g 假想的水]多重，就往上推多少。', '這就是[g 浮力]。船浮起來，也是同一件事。'], cut: [0, .25, .7] },
+  { dur: 2, say: '換你試：拖動圓弧的邊，改變半徑。|哪個力長得快？兩個的比例會變嗎？' },
+]
+let r = 2
+const drag = (x, y) => r = clamp(Math.hypot(x - 90, y - OY) / 110, .6, 3.6)
+film({
+  title: '閘門是彎的，怎麼算？', beats, poster: [0, 1], drag, nudge: (dx, dy) => r = clamp(r + (dx / 20 - dy / 9) * .1, .6, 3.6),
+  note: '<p>一句話帶走：水平力看「投影成直牆」，垂直力看「弧面正上方到水面的水重」。水在下方時大小照算，方向改成往上。</p><p>例子是半徑 2 m、寬 1 m、圓心剛好在水面的四分之一圓弧。總力通過圓心，只有圓弧形的門才成立。</p>',
+  next: '<p>下一支：<a href="05-歪掉的水面.html">水桶加速或旋轉，水面為什麼會歪？</a></p>',
+  draw(S, now, i) {
+    const A = 1 - S(8, 0, .1), under = S(7, .02, .16), cut = S(1, .08, .3) * (1 - S(5, .3, .5))
+    fade(A, () => {
+      const quad = [[OX, OY], ...arc()]
+      // 水在上面
+      fade(1 - under, () => {
+        fade(1 - cut * .75, () => path([[40, OY], [OX, OY], [OX, OY + R], [40, OY + R]], { fill: sea(OY, OY + R), close: true }))
+        path(quad, { fill: sea(OY, OY + R), close: true }); fade(cut, () => path(quad, { stroke: BLUE, close: true, w: 4 }))
+        path([[40, OY], [OX + R, OY]], { stroke: BLUE }); floor(OY + R, 40, OX)
+      })
+      // 水在下面
+      fade(under, () => {
+        path([[OX, OY + R + 60], [OX, OY + R], ...arc().reverse(), [740, OY], [740, OY + R + 60]], { fill: sea(OY, OY + R + 60), close: true }); path([[OX + R, OY], [740, OY]], { stroke: BLUE }); floor(OY + R + 60, OX - 60, 760)
+        fade(S(7, .3, .42), () => path(quad, { stroke: BLUE, fill: '#5bb8f522', close: true, dash: [10, 9] }))
+        fade(S(7, .3, .42), () => text(OX + 96, OY + 60, '假想的水', { color: BLUE, size: 28 }))
+      })
+      path(arc(R + 9), { stroke: '#c9d2de', w: 16 })
+      // 沿半徑的小箭頭
+      const small = Math.max(S(0, .15, .4) * (1 - S(1, 0, .15)), S(5, .42, .56) * (1 - S(6, .2, .8)))
+      fade(small * (1 - under), () => { for (let k = 1; k <= 9; k++) { const q = k * PI / 18, L = 118 * Math.sin(q), a = R - 1; arrow(OX + (a - L) * Math.cos(q), OY + (a - L) * Math.sin(q), OX + a * Math.cos(q), OY + a * Math.sin(q), GOLD, 5) } })
+      fade(S(7, .08, .24), () => { for (let k = 1; k <= 9; k++) { const q = k * PI / 18, L = 70 * Math.sin(q), a = R + 19; arrow(OX + (a + L) * Math.cos(q), OY + (a + L) * Math.sin(q), OX + a * Math.cos(q), OY + a * Math.sin(q), GOLD, 5) } })
+      fade(S(7, .46, .6), () => { arrow(OX + 114, OY + 196, OX + 114, OY + 84, GREEN, 12); text(OX + 130, OY + 150, '30.8 kN', { color: GREEN, align: 'left', size: 28 }) })
+      // 水塊上的力（2.6 px = 1 kN 的 2 倍）
+      const k = 4, hide = 1 - S(5, 0, .16), y1 = OY + R * 2 / 3, x2 = OX + 4 * R / 3 / PI
+      fade(hide * (1 - under), () => {
+        const h = S(2, .06, .22), hb = S(2, .55, .7), v = S(3, .06, .22), vb = S(3, .48, .62)
+        arrow(OX - 6 - FH * k * h, y1, OX - 6, y1, GOLD, 11); fade(h, () => text(OX - 100, y1 - 34, '19.6 kN', { color: GOLD }))
+        const gx = OX + Math.sqrt(1 - 4 / 9) * R
+        fade(1 - S(4, 0, .1), () => { arrow(gx + FH * k * hb + 24, y1, gx + 24, y1, INK, 9); fade(hb, () => text(gx + 112, y1 + 34, '門擋回去', { size: 28 })) })
+        arrow(x2, OY + 40, x2, OY + 40 + FV * k * v, BLUE, 11); fade(v, () => text(x2 + 18, OY + 92, '30.8 kN', { color: BLUE, align: 'left' }))
+        const by = OY + Math.sqrt(1 - (4 / 3 / PI) ** 2) * R + 24
+        fade(1 - S(4, 0, .1), () => { arrow(x2, by + 110 * vb, x2, by, INK, 9); fade(vb, () => text(x2 + 18, by + 90, '門托住', { size: 28, align: 'left' })) })
+      })
+      // 拆成兩件事
+      fade(S(4, .06, .16) * (1 - S(5, 0, .12)), () => {
+        fade(S(4, .3, .42), () => { path([[OX, OY], [OX, OY + R]], { stroke: GOLD, w: 7 }); text(196, 440, '直牆那麼高', { color: GOLD, size: 28 }) })
+        fade(S(4, .36, .48), () => eq(230, 505, [['F_H', GOLD], '＝', ['γ', GOLD], ['h_c', GOLD], ['A', GOLD]], 40))
+        fade(S(4, .6, .72), () => eq(590, 505, [['F_V', BLUE], '＝', ['γ', BLUE], '×', ['上方水的體積', BLUE]], 32))
+      })
+      // 合力過圓心
+      fade(S(5, .06, .14) * (1 - S(6, .1, .6)), () => {
+        const ex = OX + Math.cos(TH) * R, ey = OY + Math.sin(TH) * R, m = S(5, .14, .32), s = 3.7, bx = ex - FH * s, byy = ey - FV * s
+        arrow(bx, byy, bx + FH * s, byy, GOLD, 8); arrow(ex, byy, ex, byy + FV * s, BLUE, 8)
+        fade(m, () => { arrow(bx, byy, ex, ey, ORANGE, 13); text(ex + 26, ey + 46, '36.5 kN', { color: ORANGE, size: 38, weight: 650, align: 'left' }) })
+        fade(S(5, .55, .68), () => { path([[OX, OY], [ex, ey]], { stroke: ORANGE, dash: [6, 9] }); dot(OX, OY, 9, ORANGE); text(OX, OY - 32, '圓心', { color: ORANGE, size: 28 }) })
+      })
+    })
+    fade(S(8, .3, .9), () => {
+      const ox = 90, Rr = r * 110, p = arc(Rr, 0, PI / 2, ox), h = 4.905 * r * r, v = 9.81 * PI / 4 * r * r
+      path([[ox, OY], ...p], { fill: sea(OY, OY + Rr), close: true }); path([[30, OY], [ox, OY], [ox, OY + Rr], [30, OY + Rr]], { fill: sea(OY, OY + Rr), close: true }); path([[30, OY], [ox + Rr, OY]], { stroke: BLUE }); path(arc(Rr + 8, 0, PI / 2, ox), { stroke: '#c9d2de', w: 14 })
+      grip(ox + Rr * Math.cos(.78), OY + Rr * Math.sin(.78), PI / 4 * 3)
+      text(640, 130, `半徑 ${r.toFixed(1)} m`, { color: PINK, size: 34 }); text(640, 210, `水平 ${h.toFixed(1)} kN`, { color: GOLD, size: 34 }); text(640, 262, `垂直 ${v.toFixed(1)} kN`, { color: BLUE, size: 34 }); text(640, 330, `合力 ${Math.hypot(h, v).toFixed(1)} kN`, { color: ORANGE, size: 38, weight: 650 }); text(640, 384, '方向固定 57.5°', { color: DIM, size: 28 })
+    })
+  }
+})
+</script>
+</html>

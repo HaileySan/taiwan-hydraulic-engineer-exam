@@ -1,8 +1,9 @@
 // 觀念短片的共用引擎。用法：film({title, beats, draw, drag, note})
 // 畫布座標固定 800 × 560；draw(S, now) 只看時間軸位置，所以任何一刻都能跳過去重畫。
+// 字幕：[p 字] 金、[g 字] 藍、[h 字] 粉、[v 字] 綠、[o 字] 橘；| 換行。
 // S(i, a, b)：第 i 段從 a 到 b（0～1）的平滑進度；還沒播到是 0，播完是 1。
 const W = 800, H = 560
-const INK = '#f3efe6', DIM = '#8b97a8', BLUE = '#5bb8f5', GOLD = '#ffd166', PINK = '#ff8fa3', BG = '#10151f'
+const INK = '#f3efe6', DIM = '#8b97a8', BLUE = '#5bb8f5', GOLD = '#ffd166', PINK = '#ff8fa3', BG = '#10151f', GREEN = '#7ee0a0', ORANGE = '#f2a65a', DEEP = '#2d6f9e', LINE = '#48566b'
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const lerp = (a, b, t) => a + (b - a) * t
 const ease = x => (x = clamp(x), x * x * x * (x * (6 * x - 15) + 10))
@@ -32,6 +33,39 @@ function text(x, y, s, { color = INK, size = 30, align = 'center', math, weight 
   c.font = math ? `italic ${size}px "STIX Two Text","Times New Roman",serif` : `${weight} ${size}px system-ui,"PingFang TC","Noto Sans TC",sans-serif`
   c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y)
 }
+// 一行算式，置中。項目可以是 '＝'、['p', GOLD]、['F_H', PINK]（底線後面是下標）、{ n: 'V²', d: '2g', c: GREEN }（分數）
+function eq(x, y, toks, size = 44, show = 1) {
+  if (show <= 0) return
+  const isMath = s => /^[A-Za-zα-ωΔΣ²³⁄√½¼]{1,3}$/.test(s) && !/^(kN|kPa|sin|cos|tan|log|ln)$/.test(s)
+  const seg = toks.map(t => {
+    if (t.n) { const w = Math.max(...[t.n, t.d].map(s => { text(0, -999, s, { size: size * .72, math: isMath(s) }); return c.measureText(s).width })); return { ...t, w: w + 8 } }
+    const [s, col = INK] = [].concat(t), [b, sub] = s.split('_'), m = isMath(b), z = m ? size * 1.15 : size
+    text(0, -999, b, { size: z, math: m }); const wb = c.measureText(b).width
+    let ws = 0; if (sub) { text(0, -999, sub, { size: size * .6 }); ws = c.measureText(sub).width + 2 }
+    return { b, sub, m, z, col, wb, w: wb + ws }
+  })
+  const gap = size * .24; const all = seg.reduce((a, s) => a + s.w, 0) + gap * (seg.length - 1); let X = x - all / 2
+  c.save(); if (show < 1) { c.beginPath(); c.rect(X - 10, y - size * 2, (all + 20) * show, size * 4); c.clip() }
+  for (const s of seg) {
+    if (s.n) { const q = { color: s.c || INK, size: size * .72 }, cx = X + s.w / 2; text(cx, y - size * .46, s.n, { ...q, math: isMath(s.n) }); text(cx, y + size * .5, s.d, { ...q, math: isMath(s.d) }); path([[X, y], [X + s.w, y]], { stroke: q.color, w: 2.5 }) }
+    else { text(X, y, s.b, { color: s.col, size: s.z, math: s.m, align: 'left' }); if (s.sub) text(X + s.wb + 2, y + size * .34, s.sub, { color: s.col, size: size * .6, align: 'left' }) }
+    X += s.w + gap
+  }
+  c.restore()
+}
+// 水：上亮下暗。gate 之類不規則的水體用 path(pts, { fill: sea(上, 下), close: true })
+function sea(top, bottom) { const g = c.createLinearGradient(0, top, 0, Math.max(bottom, top + 1)); g.addColorStop(0, '#2f7fb0'); g.addColorStop(1, '#173f66'); return g }
+// 管道裡的水：area(u) 是 u＝0～1 處的斷面積。pos(v) 把「流過多少體積」換成位置，窄的地方自然走得快
+function duct(area, N = 240) { const V = [0]; for (let k = 1; k <= N; k++) V.push(V[k - 1] + area((k - .5) / N) / N); return { total: V[N], pos(v) { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; V[m] < v ? a = m : b = m } return (a + (v - V[a]) / (V[b] - V[a])) / N } } }
+// 可拖動的把手
+function grip(x, y, rot = 0) { at(x, y, () => { box(-26, -20, 52, 40, { fill: PINK, r: 20 }); for (const s of [-1, 1]) path([[-9, s * 4], [0, s * 12], [9, s * 4]], { stroke: BG }) }, rot) }
+const wave = (x, now) => Math.sin(x / 38 + now * 1.6) * 2.5
+function water(x0, x1, top, bottom, now, a = 1) {
+  const pts = []; for (let x = x0; x < x1; x += 10) pts.push([x, top + wave(x, now)]); pts.push([x1, top + wave(x1, now)])
+  fade(a, () => path([...pts, [x1, bottom], [x0, bottom]], { fill: sea(top, bottom), close: true })); path(pts, { stroke: BLUE, w: 3 })
+}
+function floor(y, x0 = 30, x1 = 770) { path([[x0, y + 2], [x1, y + 2]], { stroke: LINE, w: 4 }) }
+function axes(x, y, w, h, xl = '', yl = '') { arrow(x, y, x + w, y, DIM, 3); arrow(x, y, x, y - h, DIM, 3); text(x + w - 4, y + 26, xl, { color: DIM, size: 26, align: 'right' }); text(x + 4, y - h - 20, yl, { color: DIM, size: 26, align: 'left' }) }
 // 小潛水員：腳底在 (x, y)，strain 0 輕鬆～1 很吃力。回傳頭頂的 y。
 function diver(x, y, { strain = 0, lift = 0, now = 0, r = 36, look = 0 } = {}) {
   const sy = 1 - .2 * strain, sx = 1 + .12 * strain, shake = strain > .5 ? Math.sin(now * 34) * (strain - .5) * 2 : 0
@@ -50,37 +84,40 @@ function diver(x, y, { strain = 0, lift = 0, now = 0, r = 36, look = 0 } = {}) {
 }
 
 // ── 播放器 ──
-function film({ title, beats, draw, drag, nudge, note = '', next = '' }) {
+function film({ title, beats, draw, drag, nudge, poster = [0, .9], note = '', next = '' }) {
   document.title = title
   document.head.insertAdjacentHTML('beforeend', `<style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:${BG};color:${INK};font:17px/1.6 system-ui,"PingFang TC","Noto Sans TC",sans-serif}
 main{width:min(100%,max(340px,calc((100dvh - 262px)*800/560)));max-width:1100px;margin:auto;padding:12px 14px 28px}
 h1{font-size:17px;font-weight:600;margin:0 0 6px;color:${DIM}}
+#stage{position:relative}#start{position:absolute;inset:0;width:100%;border-radius:14px;background:#10151fc4;display:grid;place-content:center;justify-items:center;gap:26px}#start:hover{background:#10151fa8}#start b{font-size:clamp(26px,5.4vw,50px);line-height:1.35;font-weight:700;padding:0 6%;text-wrap:balance}#start span{background:${GOLD};color:${BG};font-weight:700;font-size:20px;border-radius:30px;padding:11px 28px}.idle #say,.idle #bar,.idle h1{visibility:hidden}[hidden]{display:none!important}
 canvas{display:block;width:100%;aspect-ratio:800/560;border-radius:14px;touch-action:manipulation;cursor:pointer}canvas.drag{touch-action:none;cursor:grab}
 canvas:focus-visible,button:focus-visible{outline:3px solid ${GOLD};outline-offset:2px}
 #say{min-height:3.3em;margin:10px 0 8px;font-size:clamp(20px,2.7vh + 3px,28px);line-height:1.6;text-align:center;text-wrap:balance;display:grid;place-content:center}
 #say.in{animation:in .45s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
-#say b{font-weight:650}.p{color:${GOLD}}.g{color:${BLUE}}.h{color:${PINK}}
+#say b{font-weight:650}.p{color:${GOLD}}.g{color:${BLUE}}.h{color:${PINK}}.v{color:${GREEN}}.o{color:${ORANGE}}
 #ask{display:flex;gap:10px;justify-content:center}#ask:empty{display:none}
 button{font:inherit;color:inherit;background:#1d2635;border:0;border-radius:12px;min-height:46px;min-width:46px;padding:0 18px;cursor:pointer}button:hover{background:#2a364a}
 #ask button{flex:1;max-width:190px;background:#26344b}#ask .yes{background:#2f8f6b}#ask .no{background:#5a4048}
 #bar{display:flex;gap:10px;align-items:center;margin-top:10px}#play{background:${INK};color:${BG};font-weight:650;min-width:104px}
-#seg{flex:1;display:flex;gap:3px}#seg button{flex:1;min-width:0;padding:0;height:46px;background:none;border-radius:4px}
+#voice{color:${DIM}}#voice[aria-pressed=true]{color:${BG};background:${GOLD}}#seg{flex:1;display:flex;gap:3px}#seg button{flex:1;min-width:0;padding:0;height:46px;background:none;border-radius:4px}
 #seg i{display:block;height:6px;border-radius:3px;background:#2a364a;overflow:hidden}#seg button:hover i{background:#44546e}#seg u{display:block;height:100%;width:0;background:${GOLD}}
-footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}
-@media(max-width:520px){#say{font-size:18px;min-height:4.9em}#bar{gap:6px}#bar>button{padding:0 10px}#play{min-width:84px}}
+footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}a{color:${BLUE}}
+@media(max-width:520px){#voice{padding:0 8px!important}#say{font-size:18px;min-height:4.9em}#bar{gap:6px}#bar>button{padding:0 10px}#play{min-width:84px}}
 @media(prefers-reduced-motion:reduce){#say.in{animation:none}}
 </style>`)
-  document.body.innerHTML = `<main><h1>${title}</h1><canvas tabindex="0" role="img" aria-label="${title} 動畫，內容見下方字幕"></canvas><div id="say" aria-live="polite"></div><div id="ask"></div>
-<div id="bar"><button id="prev" aria-label="上一段">◀</button><button id="play"></button><div id="seg"></div><button id="fwd" aria-label="下一段">▶</button></div><footer>${note}${next}</footer></main>`
+  document.body.innerHTML = `<main><h1>${title}</h1><div id="stage"><canvas tabindex="0" role="img" aria-label="${title} 動畫，內容見下方字幕"></canvas><button id="start"><b>${title}</b><span>▶ 開始看</span></button></div><div id="say" aria-live="polite"></div><div id="ask"></div>
+<div id="bar"><button id="prev" aria-label="上一段">◀</button><button id="play"></button><div id="seg"></div><button id="fwd" aria-label="下一段">▶</button><button id="voice" aria-pressed="false">旁白</button></div><footer>${note}${next}</footer></main>`
   const $ = s => document.querySelector(s), cv = $('canvas'), say = $('#say'), last = beats.length - 1
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
   c = cv.getContext('2d')
-  let i = 0, t = 0, playing = !calm, now = 0, prev = 0, shown = '', answered = false, timer
+  let i = poster[0], t = poster[1] * beats[i].dur, playing = false, idle = true, voice = false, talking = false, now = 0, prev = 0, shown = '', answered = false, timer
   $('#seg').innerHTML = beats.map((_, k) => `<button aria-label="第 ${k + 1} 段"><i><u></u></i></button>`).join('')
   const bars = document.querySelectorAll('#seg u')
   const S = (k, a = 0, b = 1) => k < i ? 1 : k > i ? 0 : ease((t / beats[i].dur - a) / (b - a))
+  document.body.className = 'idle'
   function go(k, f = 0, run = playing) {
+    if (idle) { idle = false; document.body.className = ''; $('#start').remove() }
     clearTimeout(timer); i = clamp(k, 0, last); t = beats[i].dur * (calm && !f ? 1 : f); playing = run; answered = false
     cv.classList.toggle('drag', i === last && !!drag); buttons(); paint()
   }
@@ -95,19 +132,31 @@ footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}
       }
     })
   }
-  function caption(s) { if (s === shown) return; shown = s; say.innerHTML = `<div>${s}</div>`; say.classList.remove('in'); void say.offsetWidth; say.classList.add('in') }
+  function caption(s) { if (s === shown) return; shown = s; say.innerHTML = '<div>' + s.replace(/\[([pghvo]) (.+?)\]/g, '<b class="$1">$2</b>').replace(/([A-Za-zγ])_(\w)/g, '$1<sub>$2</sub>').replace(/\|/g, '<br>') + '</div>'; say.classList.remove('in'); void say.offsetWidth; say.classList.add('in'); speak() }
+  // 旁白用瀏覽器內建的中文語音，沒念完不換下一句
+  const synth = window.speechSynthesis
+  function speak() {
+    if (!synth) return
+    synth.cancel(); talking = false; if (!voice || idle) return
+    const u = new SpeechSynthesisUtterance(say.textContent.replace(/γ/g, ' gamma ').replace(/ρ/g, ' rho ').replace(/kPa/g, '千帕').replace(/kN/g, '千牛頓').replace(/＝/g, '等於').replace(/×/g, '乘'))
+    u.lang = 'zh-TW'; u.voice = synth.getVoices().find(v => /zh[-_]TW/i.test(v.lang)) || null
+    talking = u; u.onend = u.onerror = () => { if (talking === u) talking = false }; synth.speak(u)
+  }
+  $('#voice').hidden = !synth
+  $('#voice').onclick = () => { voice = !voice; $('#voice').setAttribute('aria-pressed', voice); speak() }
+  const cuts = () => { const b = beats[i], n = [].concat(b.say).length; return (b.cut || Array.from({ length: n }, (_, j) => j / n)).map(f => f * b.dur) }
   function paint() {
     const f = t / beats[i].dur
-    if (!answered) caption([].concat(beats[i].say).filter((_, k, a) => k === 0 || f >= (beats[i].cut || a.map((_, j) => j / a.length))[k]).pop())
+    if (!answered && !idle) caption([].concat(beats[i].say).filter((_, k, a) => k === 0 || f >= (beats[i].cut || a.map((_, j) => j / a.length))[k]).pop())
     bars.forEach((b, k) => b.style.width = (k < i ? 100 : k > i ? 0 : f * 100) + '%')
     const done = i === last && f >= 1
     $('#play').textContent = done ? '↺ 重看' : playing ? '❚❚ 暫停' : '▶ 播放'
-    const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, W, H); draw(S, now, i)
-    $('footer').hidden = i < last      // 結論留到最後才給
+    const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, W, H); at(W / 2, H / 2, () => { const bg = c.createRadialGradient(0, 0, 30, 0, 0, 280); bg.addColorStop(0, '#1a2336'); bg.addColorStop(1, '#10151f00'); c.fillStyle = bg; c.fillRect(-280, -280, 560, 560) }, 0, W / H, 1); draw(S, now, i)
+    $('footer').hidden = idle || i < last      // 結論留到最後才給
   }
   function tick(ms) {
     const dt = Math.min(.05, (ms - prev) / 1000); prev = ms; if (!calm) now += dt
-    if (playing) { t = Math.min(beats[i].dur, t + dt); if (t >= beats[i].dur && i < last && !beats[i].ask) { i++; t = 0; cv.classList.toggle('drag', i === last && !!drag); buttons() } }
+    if (playing) { const stop = talking ? Math.min(...cuts().filter(x => x > t + 1e-6), beats[i].dur) - .001 : beats[i].dur; t = Math.max(t, Math.min(stop, t + dt)); if (t >= beats[i].dur && i < last && !beats[i].ask) { i++; t = 0; cv.classList.toggle('drag', i === last && !!drag); buttons() } }
     paint(); requestAnimationFrame(tick)
   }
   const toggle = () => { if (i === last && t >= beats[i].dur) go(0, 0, true); else if (calm || (beats[i].ask && t >= beats[i].dur)) go(i + 1); else playing = !playing }
@@ -117,12 +166,14 @@ footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}
   cv.onpointerdown = e => { if (i === last && drag) { cv.setPointerCapture(e.pointerId); drag(...pt(e)) } else toggle() }
   cv.onpointermove = e => { if (i === last && drag && cv.hasPointerCapture(e.pointerId)) drag(...pt(e)) }
   onkeydown = e => {
+    if (idle) return
     const onCanvas = document.activeElement === cv
     if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); toggle() }
     else if (nudge && onCanvas && i === last && e.key.startsWith('Arrow')) { e.preventDefault(); nudge(...{ ArrowUp: [0, -9], ArrowDown: [0, 9], ArrowLeft: [-20, 0], ArrowRight: [20, 0] }[e.key]) }
     else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1)
   }
   const size = () => { cv.width = Math.round(cv.clientWidth * Math.min(3, devicePixelRatio)); cv.height = Math.round(cv.width * H / W); paint() }
-  go(0); new ResizeObserver(size).observe(cv); requestAnimationFrame(ms => { prev = ms; tick(ms) })
+  $('#start').onclick = () => { go(0, 0, !calm); cv.focus({ preventScroll: true }) }
+  new ResizeObserver(size).observe(cv); requestAnimationFrame(ms => { prev = ms; tick(ms) })
   window.seek = (k, f = 1) => go(k, f, false)
 }

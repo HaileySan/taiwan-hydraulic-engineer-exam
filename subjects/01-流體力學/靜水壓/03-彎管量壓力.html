@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一根彎管，怎麼量出壓力？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const HG = '#c3ccd8', K = 500, A = [170, 170], LX = 320, RX = 500, LEVEL = 295, T = 17   // 500 px = 1 m
+const beats = [
+  { dur: 10, say: ['水管裡的壓力，用眼睛看不到。', '接一根彎管，裡面裝一點水銀。|壓力一來，水銀就被推歪了。'], cut: [0, .4] },
+  { dur: 9, say: '先記一條規則：同一種液體、連在一起、|[g 一樣高]的地方，[p 壓力就一樣大]。' },
+  { dur: 11, say: ['從開口出發。這裡只有空氣，[p 壓力]算 0。', '往下走，頭上的水銀變多，[p 壓力往上加]。|水銀有水的 13.6 倍重，走一點就加很多。'], cut: [0, .3] },
+  { dur: 7, say: '橫著跨到左邊。|一樣高，[p 壓力不變]。' },
+  { dur: 3, say: '接下來要往上走 0.4 公尺的水。|壓力會怎樣？', ask: { options: ['再變大', '變小', '不變'], right: 1, yes: '對，變小。', no: '想想看：往上走，頭上的水變少了。' } },
+  { dur: 9, say: ['往上走，頭上的水變少，[p 壓力往下減]。', '走到水管中心，答案就出來了：|[p 36.1 kPa]。'], cut: [0, .55] },
+  { dur: 11, say: ['整趟寫成一行，走一步寫一項。', '不管彎管多複雜，都只有這句：|[h 往下走就加，往上走就減]。'], cut: [0, .55] },
+  { dur: 2, say: '換你試：上下拖右邊的水銀面，|看管裡的[p 壓力]跟著怎麼變。' },
+]
+let shift = 75
+const pAt = d => 133.416 * 2 * d / K - 9.81 * (LEVEL + d - A[1]) / K
+const drag = (x, y) => shift = clamp(LEVEL - y, 12, 125)
+film({
+  title: '一根彎管，怎麼量出壓力？', beats, poster: [0, 1], drag, nudge: (dx, dy) => shift = clamp(shift - dy, 12, 125),
+  note: '<p>一句話帶走：從知道壓力的一端出發，往下加 γh，往上減 γh，走到要求的那一端。</p><p>水 9.81 kN/m³，水銀 13.6 × 9.81 ＝ 133.4 kN/m³，都是錶壓。只有「同一種液體、中間連通」的兩點才能橫著跨過去。</p>',
+  next: '<p>下一支：<a href="04-彎的閘門.html">閘門是彎的，怎麼算？</a></p>',
+  draw(S, now, i) {
+    const d = i < 7 ? 75 * S(0, .5, .85) : lerp(75, shift, S(7, 0, .3)), yl = LEVEL + d, yr = LEVEL - d, B = 470
+    const tube = (pts, col, w = 2 * T) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt'; c.stroke() }
+    const all = [[A[0] + 30, A[1]], [LX, A[1]], [LX, B], [RX, B], [RX, 90]]
+    fade(S(0, .28, .42), () => {
+      tube(all, '#6d7c91', 2 * T + 8); tube([...all.slice(0, 4), [RX, 84]], BG)
+      tube([[A[0] + 30, A[1]], [LX, A[1]], [LX, yl]], DEEP); tube([[LX, yl], [LX, B], [RX, B], [RX, yr]], HG)
+    })
+    dot(...A, 64, '#6d7c91'); dot(...A, 57, DEEP)
+    const known = S(5, .7, .8)
+    fade(1 - known, () => text(A[0], A[1], '？', { size: 50, color: GOLD })); fade(i < 7 ? known : 1, () => text(A[0], A[1], (i < 7 ? 36.1 : pAt(d)).toFixed(1), { size: 36, color: GOLD, weight: 650 }))
+    text(A[0], A[1] + 88, '水管', { color: DIM, size: 28 }); fade(S(0, .4, .5) * (1 - S(1, 0, .1)), () => text(RX + 34, B - 10, '水銀', { color: HG, align: 'left' }))
+    // 等高線
+    fade(S(1, .1, .25), () => { path([[LX - 46, yl], [RX + 46, yl]], { stroke: BLUE, dash: [8, 8] }); fade(1 - S(2, 0, .1), () => { for (const x of [LX, RX]) dot(x, yl, 9 + Math.sin(now * 4) * 2, GOLD); text((LX + RX) / 2, yl - 26, '一樣大', { color: GOLD, size: 28 }) }) })
+    // 尺寸
+    fade(S(2, .36, .5), () => { path([[RX + 38, yr], [RX + 38, yl]], { stroke: PINK }); text(RX + 50, (yr + yl) / 2, `${(2 * d / K).toFixed(2)} m`, { color: PINK, size: 28, align: 'left' }) })
+    fade(S(4, 0, .5), () => { path([[LX - 38, A[1] + 34], [LX - 38, yl]], { stroke: PINK }); text(LX - 50, (A[1] + yl) / 2 + 40, `${((yl - A[1]) / K).toFixed(2)} m`, { color: PINK, size: 28, align: 'right' }) })
+    // 走路的小人與壓力表
+    const down = S(2, .3, .85), cross = S(3, .1, .7), up = S(5, .06, .45), left = S(5, .46, .62)
+    const wx = lerp(lerp(RX, LX, cross), A[0] + 84, left), wy = lerp(lerp(yr, yl, down), A[1], up), p = 40.02 * down - 3.92 * up
+    fade(S(2, .04, .14) * (1 - S(6, 0, .1)), () => {
+      at(wx, wy + 14, () => diver(0, 0, { now, strain: p / 55 }), 0, .55)
+      box(668, 470 - 300, 52, 300, { stroke: LINE, r: 8 }); box(672, 466 - p * 7, 44, p * 7, { fill: GOLD, r: 5 })
+      text(694, 138, p.toFixed(1), { color: GOLD, size: 40, weight: 650 }); text(694, 500, 'kPa', { color: DIM, size: 28 })
+    })
+    fade(S(6, .02, .1) * (1 - S(7, 0, .3)), () => {
+      
+      eq(400, 528, [['p_A', GOLD], '＝', '0', '＋', ['γ_m', HG], ['h_m', PINK], '－', ['γ', BLUE], ['h', PINK]], 42, S(6, .06, .46))
+      arrow(RX - 40, yr, RX - 40, yl, GREEN, 7); fade(S(6, .55, .62), () => text(RX - 54, (yr + yl) / 2 + 20, '加', { color: GREEN, align: 'right', size: 32 }))
+      fade(S(6, .3, .4), () => arrow(LX + 44, yl, LX + 44, A[1], ORANGE, 7)); fade(S(6, .55, .62), () => text(LX + 58, (A[1] + yl) / 2 - 20, '減', { color: ORANGE, align: 'left', size: 32 }))
+    })
+    fade(S(7, .3, .9), () => { eq(400, 528, [['γ_m', HG], '×', [(2 * d / K).toFixed(2), PINK], '－', ['γ', BLUE], '×', [((yl - A[1]) / K).toFixed(2), PINK], '＝', [pAt(d).toFixed(1) + ' kPa', GOLD]], 32); grip(RX, yr) })
+  }
+})
+</script>
+</html>

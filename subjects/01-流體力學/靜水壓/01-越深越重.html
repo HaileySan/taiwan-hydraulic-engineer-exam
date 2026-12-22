@@ -21,11 +21,6 @@ const beats = [
   { dur: 13, say: ['既然每個方向都一樣大，<br>就把往下的壓力，原封不動轉向牆面。', `${D}越深${E}，${P}箭頭越長${E}。<br>排起來，剛好是一個三角形。`], cut: [0, .55] },
   { dur: 2, say: `換你試：拖著小人到處走。<br>往旁邊移，${P}壓力${E}會變嗎？換到細管子裡呢？` },
 ]
-const wave = (x, now) => Math.sin(x / 38 + now * 1.6) * 2.5
-function water(x0, x1, top, bottom, now, a = .34) {
-  const pts = []; for (let x = x0; x < x1; x += 10) pts.push([x, top + wave(x, now)]); pts.push([x1, top + wave(x1, now)])
-  fade(a, () => path([...pts, [x1, bottom], [x0, bottom]], { fill: BLUE, close: true })); path(pts, { stroke: BLUE, w: 3 })
-}
 function cube(cx, bottom, a = 1, gap = 4) { fade(a, () => box(cx - B / 2 + gap / 2, bottom - B + gap / 2, B - gap, B - gap, { fill: '#2d6f9e', stroke: BLUE, r: 9 })) }
 function ground(a = 1) { fade(a, () => path([[30, GROUND + 2], [770, GROUND + 2]], { stroke: '#48566b', w: 4 })) }
 function squeeze(x, y, r, len, n = 8, weak = 0) {
@@ -49,7 +44,7 @@ film({
   title: '水沒在動，是誰在壓你？', beats,
   drag: put, nudge: (dx, dy) => { const [a, b] = me[0] < 530 ? POOL : TUBE; const x = me[0] + dx; put(dx > 0 && x > POOL[1] - 24 && b === POOL[1] ? 610 : dx < 0 && x < TUBE[0] + 24 && a === TUBE[0] ? 450 : x, me[1] + dy) },
   note: '<p>一句話帶走：壓力＝水的單位重 × 你在水面下多深，p = γh。</p><p>這裡算的是水多出來的壓力（錶壓），水面上的大氣壓先不算。γ 用淡水的 9.81 kN/m³；1 kN/m² 就是 1 kPa。</p>',
-  next: '<p>下一支：整面閘門要扛多少力？（還沒做）</p>',
+  next: '<p>下一支：<a href="02-整面牆的力.html">整面閘門要扛多少力？力落在哪？</a></p>',
   draw(S, now, i) {
     // ── 1～7 段：同一位潛水員、同一柱水 ──
     const main = 1 - S(7, 0, .08)
