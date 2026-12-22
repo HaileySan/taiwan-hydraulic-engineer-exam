@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一陣雨過後，河水什麼時候漲？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const A = [1, 2, 3, 3, 1], OX = 90, OY = 290, COL = ['#8fd3ff', '#66b9ef', '#4597cf', '#3478ab', '#28608b']
+const q = (t, D) => { let s = 0; for (let k = 0; k < 5; k++) { const a = k, b = k + 1; s += A[k] * Math.max(0, Math.min(b, t) - Math.max(a, t - D)) } return s }   // 每一環均勻匯入；t、D 以 10 分鐘為單位
+const beats = [
+  { dur: 9, say: ['整個山谷同時下雨。|可是河水不會馬上漲到最高。', '因為每滴水，離出口的遠近不一樣。'], cut: [0, .5] },
+  { dur: 9, say: '把山谷依照「[g 多久流到出口]」塗色。|最近的 10 分鐘，最遠的 50 分鐘。' },
+  { dur: 13, say: ['下一陣很短的雨，看看出口。', '近的先到，中間的一大群接著到，|最遠的最後才到。', '出口的流量畫下來，|就是一條[p 有山峰的線]。'], cut: [0, .25, .7] },
+  { dur: 12, say: ['最遠那滴水走到出口的時間，|叫做[h 集流時間]。這裡是 50 分鐘。', '雨如果下得比它久，|整個山谷就會[p 同時]在供水，流量到頂。'], cut: [0, .5] },
+  { dur: 10, say: ['到頂時最好算：|[v 雨有多大]乘上[g 山谷有多大]，再打個折。', '折扣 [o C] 是沒被地面吃掉的比例。|這叫合理化公式。'], cut: [0, .5] },
+  { dur: 2, say: '同樣大的雨，只下 20 分鐘就停。|出口的最高流量會怎樣？', ask: { options: ['一樣高', '比較低', '比較高'], right: 1, yes: '對，比較低。遠的還沒到，近的已經流完了。', no: '雨停的時候，最遠的水還在路上。' } },
+  { dur: 2, say: '換你試：左右拖，改變雨下多久。|多長的雨，才會讓流量到頂？' },
+]
+let D = 2
+film({
+  title: '一陣雨過後，河水什麼時候漲？', beats, poster: [2, .75], drag: x => D = lerp(.3, 8, slide(x)), nudge: dx => D = clamp(D + dx / 80, .3, 8),
+  note: '<p>一句話帶走：河水漲多快、漲多高，看水從各處走到出口要多久。</p><p>合理化公式：Q ＝ C i A ÷ 3.6（i 用 mm/h，A 用 km²，Q 是 m³/s）。只適合小集水區，而且降雨延時要不短於集流時間。例子：C 0.5、每小時 36 mm、10 km²，算出 50 m³/s。</p>',
+  next: '<p>下一支：<a href="03-一場接一場.html">雨連下三小時，河水怎麼疊？</a></p>',
+  draw(S, now, i) {
+    const ring = (k, f) => { c.beginPath(); c.moveTo(OX, OY); c.arc(OX, OY, (k + 1) * 62, -f, f); c.closePath() }, ang = [.62, .6, .62, .56, .3], col = S(1, .1, .4)
+    // 山谷
+    for (let k = 4; k >= 0; k--) { ring(k, ang[k]); c.fillStyle = '#3f5c40'; c.fill(); fade(col * clamp(S(1, .08 + k * .08, .2 + k * .08) * 2), () => { ring(k, ang[k]); c.fillStyle = COL[k]; c.globalAlpha *= .8; c.fill() }) }
+    path([[OX, OY], [OX + 290, OY]], { stroke: '#cfeaff', w: 4 }); dot(OX, OY, 10, ORANGE); text(OX - 6, OY + 34, '出口', { color: ORANGE, size: 28 })
+    fade(S(1, .55, .7), () => { for (const k of [0, 2, 4]) text(OX + 62 * (k + .5) + 6, OY - (k === 4 ? 22 : 24), `${(k + 1) * 10}`, { color: INK, size: 26, weight: 700 }); text(OX + 150, 92, '走到出口要幾分鐘', { size: 28, color: DIM }) })
+    // 水滴：依距離抽樣，雨下 Dn 之後往出口走
+    const Dn = i < 3 ? .35 : i < 6 ? 7 : D, clock = i === 0 ? 0 : i === 2 ? S.t / 13 * 7 : i === 3 ? S.t / 12 * 8 : i === 6 ? (now * .9) % 10 : 0
+    const drops = 90, sp = i === 0 ? 0 : 1
+    if (i === 0) for (let k = 0; k < 60; k++) { const r = 20 + k * 47 % 280, a = (k * .37 % 1 - .5) * .9, x = OX + r * Math.cos(a), y = OY + r * Math.sin(a), u = (now * 1.4 + k * .13) % 1; path([[x, y - 60 + 60 * u], [x, y - 48 + 60 * u]], { stroke: BLUE, w: 3 }) }
+    if (i === 2 || i === 3 || i === 6) for (let k = 0; k < drops; k++) { const z = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4][k % 10], far = z + (k * .381 % 1), a = (k * .618 % 1 - .5) * 2 * (ang[z] - .06), waves = i === 2 ? 1 : 8; for (let m = 0; m < waves; m++) { const t0 = m * Dn / waves, r = (far - (clock - t0)); if (clock >= t0 && r > 0) dot(OX + r * 62 * Math.cos(a * Math.min(1, r / 1.2)), OY + r * 62 * Math.sin(a * Math.min(1, r / 1.2)), 4, INK) } }
+    // 出口流量
+    fade(S(2, .02, .1), () => {
+      const X = 480, Y = 400, w = 270, xs = w / 10, ys = i === 2 ? 190 : 22, full = 10 * ys; axes(X, Y, w + 20, 290, '時間'); text(X + w + 16, 112, '出口流量', { color: DIM, size: 26, align: 'right' })
+      const f = t => i === 2 ? q(t, .35) / .35 / 3 * ys / 1 : q(t, Dn) * ys, tm = i === 2 || i === 3 || i === 6 ? clock : 10
+      const dd = i === 6 ? D : Dn; box(X, 62, Math.min(dd, 10) * xs, 16, { fill: BLUE, r: 4 }); text(X + Math.min(dd, 10) * xs + 10, 70, '雨', { color: BLUE, size: 26, align: 'left' })
+      if (i === 6) path(curve(t => [X + t * xs, Y - f(t)], 0, 10, 120), { stroke: GOLD, w: 5 }); else path(curve(t => [X + t * xs, Y - f(t)], 0, Math.max(.01, Math.min(tm, 10)), 100), { stroke: GOLD, w: 6 })
+      dot(X + Math.min(10, tm) * xs, Y - f(Math.min(10, tm)), 8, INK)
+      fade(S(3, .1, .2), () => { path([[X + 5 * xs, Y], [X + 5 * xs, Y - 240]], { stroke: PINK, dash: [7, 8] }); text(X + 5 * xs, Y + 30, '50 分', { color: PINK, size: 28 }) })
+      fade(i === 6 ? 1 : 0, () => { path([[X, Y - full], [X + w, Y - full]], { stroke: DIM, w: 2, dash: [6, 8] }); let m = 0; for (let t = 0; t < 14; t += .1) m = Math.max(m, q(t, D)); text(400, 28, `雨下 ${(D * 10).toFixed(0)} 分鐘，最高 ${(m * 5).toFixed(0)} m³/s${m > 9.95 ? '，到頂' : ''}`, { color: m > 9.95 ? GREEN : GOLD, size: 32, weight: 650 }); slider((D - .3) / 7.7) })
+    })
+    fade(S(4, .04, .14) * (1 - S(6, 0, .3)), () => { eq(400, 478, [['Q', GOLD], '＝', ['C', ORANGE], ['i', GREEN], ['A', BLUE]], 60, S(4, .04, .3)); fade(S(4, .4, .5), () => text(400, 534, '0.5 × 36 × 10 ÷ 3.6 ＝ 50 m³/s', { size: 28, color: DIM })) })
+  }
+})
+</script>
+</html>

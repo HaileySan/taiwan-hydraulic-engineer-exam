@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>百年洪水，一百年才來一次嗎？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+// 固定亂數種子，每次看到的結果都一樣；20 個小鎮 × 50 年，每格 1/100
+let seed = 0; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+let G; for (let s = 1; s < 4000; s++) { seed = s; G = Array.from({ length: 20 }, () => Array.from({ length: 50 }, () => rnd() < .01)); const n = G.filter(r => r.some(Boolean)).length, two = G.some(r => r.filter(Boolean).length > 1); if (n === 8 && two) break }
+const beats = [
+  { dur: 9, say: ['新聞說：這是[o 百年一次]的大洪水。', '那是不是接下來 99 年，|都可以放心了？'], cut: [0, .5] },
+  { dur: 11, say: ['把每一年想成抽一次球。|袋子裡 100 顆，只有[o 1 顆紅的]。', '抽到紅球，那年就淹水。|抽完[g 放回去]，明年重新抽。'], cut: [0, .5] },
+  { dur: 2, say: '今年剛抽到紅球。|明年再抽到的機會是多少？', ask: { options: ['1/100', '比 1/100 小', '0'], right: 0, yes: '對，還是 1/100。球不記得去年的事。', no: '球放回去了，袋子跟去年一模一樣。' } },
+  { dur: 13, say: ['找 20 個小鎮，每個都抽 50 年。|一格是一年。', '數數看：[o 8 個小鎮]遇到了，|有的甚至遇到兩次。', '50 年內遇到百年洪水的機會，|大約是[p 四成]。'], cut: [0, .4, .72] },
+  { dur: 12, say: ['怎麼算？反過來想比較簡單：|先算[g 50 年都沒遇到]。', '每年沒遇到是 0.99，連乘 50 次，剩 [g 0.605]。', '所以[o 至少遇到一次]，|就是 1 減 0.605 ＝ [p 39.5%]。'], cut: [0, .35, .68] },
+  { dur: 11, say: ['那百年洪水有多大？|把歷年的最大流量堆成一座山。', '從[g 平均]往右走 [p K 個標準差]，|右邊只剩 1/100，就是[o 百年洪水]。'], cut: [0, .45] },
+  { dur: 2, say: '換你試：左右拖，改變工程要用幾年。' },
+]
+let n = 50
+film({
+  title: '百年洪水，一百年才來一次嗎？', beats, poster: [3, 1], drag: x => n = Math.round(1 + slide(x) * 199), nudge: dx => n = clamp(n + Math.sign(dx), 1, 200),
+  note: '<p>一句話帶走：重現期 T 年，意思是每年都有 1/T 的機會。n 年內至少遇到一次：R ＝ 1 － (1 － 1/T)<sup>n</sup>。</p><p>設計流量：x<sub>T</sub> ＝ 平均 ＋ K<sub>T</sub> × 標準差，K<sub>T</sub> 由選用的機率分布決定。畫面中的 20 個小鎮是模擬，挑了一組剛好 8 個的結果來展示，每次抽都會不一樣。</p>',
+  next: '<p>下一支：<a href="06-抽水成漏斗.html">抽井水時，水面為什麼變成漏斗？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      const f = S(0, .1, .35); path([[30, 300], [260, 330], [300, 480], [500, 480], [540, 330], [770, 300], [770, 540], [30, 540]], { fill: '#5d5143', close: true })
+      const top = lerp(440, 268, f); water(30, 770, Math.max(top, 300) > 330 ? top : top, 540, now, .8); path([[30, 300], [260, 330], [300, 480], [500, 480], [540, 330], [770, 300], [770, 545], [30, 545]], { fill: '#5d5143', close: true }); c.save(); c.globalAlpha *= .72; path([[30, top], [770, top], [770, 312], [540, 342], [500, 480], [300, 480], [260, 342], [30, 312]], { fill: DEEP, close: true }); c.restore()
+      const house = (x, y) => { box(x - 34, y - 52, 68, 52, { fill: '#f3e3c4' }); path([[x - 44, y - 52], [x, y - 88], [x + 44, y - 52]], { fill: '#c96a55', close: true }); box(x - 8, y - 28, 18, 28, { fill: '#7a4a24' }) }
+      house(110, 308); house(690, 308); fade(f, () => at(690, 222, () => diver(0, 0, { now, strain: .4, lift: 1 }), 0, .8)); text(400, 90, '百年一次', { color: ORANGE, size: 50, weight: 700 })
+    })
+    fade(S(1, .04, .12) * (1 - S(3, 0, .06)), () => {
+      path([[190, 200], [470, 200], [500, 460], [160, 460]], { fill: '#3a465a', close: true }); for (let k = 0; k < 100; k++) { const r = Math.floor(k / 13), x = 188 + (k % 13) * 23 + (r % 2) * 11, y = 440 - r * 23 + Math.sin(k * 3) * 2; dot(x, y, 10, k === 45 ? ORANGE : '#b9c6d6') }
+      const yr = i === 1 ? Math.floor(clamp((S.t - 1.6) / .85, 0, 9)) : 9, ph = i === 1 ? clamp((S.t - 1.6) / .85, 0, 9.99) % 1 : .5, red = yr === 6 || i === 2, u = Math.sin(Math.PI * clamp(ph * 1.15)); if (i === 2 || S.t > 1.6) dot(330, lerp(300, 120, i === 2 ? 1 : u), 24, red ? ORANGE : '#b9c6d6')
+      text(630, 260, i === 2 ? '今年' : `第 ${yr + 1} 年`, { size: 40 }); text(630, 320, red ? '淹水！' : '沒事', { color: red ? ORANGE : DIM, size: 40, weight: 650 })
+    })
+    fade(S(3, .04, .1) * (1 - S(5, 0, .08)), () => {
+      const sm = S(4, 0, .1), done = S(3, .04, .4) * 50; at(lerp(0, 24, sm), lerp(0, 24, sm), () => { G.forEach((row, r) => { let hit = false; row.forEach((v, k) => { if (k < done) { if (v) hit = true; box(60 + k * 11.4, 60 + r * 21, 9.4, 17, { fill: v ? ORANGE : '#2c3950', r: 2 }) } }); if (hit) text(650, 69 + r * 21, '淹', { color: ORANGE, size: 21, weight: 700 }) }) }, 0, lerp(1, .52, sm))
+      fade(1 - sm, () => { text(60, 510, '← 50 年 →', { color: DIM, size: 28, align: 'left' }); fade(S(3, .42, .52), () => text(735, 270, '8/20', { color: ORANGE, size: 44, weight: 700 })) })
+      fade(S(4, .04, .14), () => { text(590, 110, '50 年都沒遇到', { color: BLUE, size: 30 }); fade(S(4, .36, .48), () => { eq(590, 180, ['0.99', { sup: '50' }, '＝', ['0.605', BLUE]], 50) }); fade(S(4, .7, .82), () => { text(590, 300, '至少遇到一次', { color: ORANGE, size: 30 }); eq(590, 366, ['1－0.605＝', ['39.5%', GOLD]], 46) }); const m = S(4, .36, .66); for (let k = 0; k <= 50 * m; k++) box(60 + k * 6.2, 510 - 180 * Math.pow(.99, k), 4.6, 180 * Math.pow(.99, k), { fill: k ? DEEP : BLUE }) })
+    })
+    fade(S(5, .06, .14) * (1 - S(6, 0, .3)), () => {
+      const X = 60, Y = 440, w = 680, pdf = u => { const z = (u - .27) / .1; return Math.exp(-z - Math.exp(-z)) }, g = S(5, .06, .35), pts = curve(u => [X + u * w, Y - pdf(u) * 720 * g], 0, 1, 120), xm = .27 + .0577, x100 = .27 + .46
+      axes(X, Y, w + 20, 330, '每年最大流量', '出現次數'); path([...pts, [X + w, Y], [X, Y]], { fill: '#5bb8f533', close: true }); path(pts, { stroke: BLUE, w: 5 })
+      fade(S(5, .4, .5), () => { path([[X + xm * w, Y], [X + xm * w, Y - 300]], { stroke: BLUE, dash: [7, 7] }); text(X + xm * w, Y - 322, '平均', { color: BLUE, size: 28 }) })
+      const s = S(5, .52, .72), xx = lerp(xm, x100, s); fade(S(5, .5, .56), () => { arrow(X + xm * w, Y - 150, X + xx * w, Y - 150, GOLD, 7); fade(s, () => text(X + (xm + x100) / 2 * w, Y - 184, 'K × 標準差', { color: GOLD, size: 30 })) })
+      fade(S(5, .7, .82), () => { path([[X + x100 * w, Y], ...curve(u => [X + u * w, Y - pdf(u) * 720], x100, 1, 40), [X + w, Y]], { fill: ORANGE, close: true }); path([[X + x100 * w, Y], [X + x100 * w, Y - 240]], { stroke: ORANGE, w: 4 }); text(X + x100 * w, Y - 264, '百年洪水', { color: ORANGE, size: 32 }); text(X + x100 * w + 90, Y - 50, '只剩 1/100', { color: ORANGE, size: 28 }) })
+    })
+    fade(S(6, .3, .9), () => {
+      const X = 90, Y = 430, w = 620, h = 320, f = k => 1 - Math.pow(.99, k); axes(X, Y, w + 30, h + 20, '年', '至少遇到一次'); path(curve(k => [X + k / 200 * w, Y - f(k) * h], 0, 200, 100), { stroke: ORANGE, w: 5 }); const x = X + n / 200 * w, y = Y - f(n) * h; path([[x, Y], [x, y], [X, y]], { stroke: DIM, w: 2, dash: [5, 7] }); dot(x, y, 11, GOLD); text(500, 40, `${n} 年內遇到百年洪水：${(f(n) * 100).toFixed(1)}%`, { color: GOLD, size: 34, weight: 650 }); slider((n - 1) / 199)
+    })
+  }
+})
+</script>
+</html>

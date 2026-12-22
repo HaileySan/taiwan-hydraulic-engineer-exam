@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下了 100 毫米的雨，為什麼河裡沒那麼多？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const P = [10, 30, 35, 15, 10], X0 = 130, Y0 = 440, BW = 104, K = 8, F = t => 6 + 38 * Math.exp(-1.1 * t)
+const run = f => P.map(p => Math.max(0, p - f)), sum = a => a.reduce((x, y) => x + y, 0)
+const beats = [
+  { dur: 9, say: ['山上下了 100 毫米的雨。', '流進河裡的，卻只有一部分。|其他的去哪了？'], cut: [0, .45] },
+  { dur: 10, say: ['地面像一塊乾海綿。|一開始[o 吸得很快]。', '吸飽之後，只能慢慢往下漏，|[o 吸水速度]就慢下來。'], cut: [0, .5] },
+  { dur: 12, say: ['把每小時的[g 雨]和[o 吸水速度]疊在一起。', '雨比吸得慢，全部被吃掉。|雨比吸得快，[p 多出來的]才會流走。'], cut: [0, .4] },
+  { dur: 10, say: ['每次都畫曲線太麻煩。|考試常把它拉平成一條線。', '每小時固定扣一樣多，|這個數字叫 [o φ 指數]。'], cut: [0, .5] },
+  { dur: 2, say: 'φ 是每小時 12 毫米。|第一個小時只下 10 毫米，會流走多少？', ask: { options: ['10 毫米', '0', '－2 毫米'], right: 1, yes: '對，0。不夠扣就全部吃光。', no: '雨不夠扣，|地面不會倒吐水出來。' } },
+  { dur: 11, say: ['所以扣的時候要[h 一小時一小時看]，|不能直接用總雨量減。', '剩下的：18 ＋ 23 ＋ 3 ＝ [p 44 毫米]，|這就是有效降雨。'], cut: [0, .45] },
+  { dur: 2, say: '換你試：河裡量到的水量，相當於 30 毫米。|上下拖 [o φ]，找出它是多少。' },
+]
+let phi = 8
+film({
+  title: '下了 100 毫米的雨，為什麼河裡沒那麼多？', beats, poster: [0, .6], drag: (x, y) => phi = clamp((Y0 - y) / K, 0, 36), nudge: (dx, dy) => phi = clamp(phi - dy / 36, 0, 36),
+  note: '<p>一句話帶走：雨先被地面扣一筆，剩下的才是逕流。雨量 － 損失 ＝ 直接逕流。</p><p>吸水速度的曲線就是 Horton 入滲。φ 指數把所有損失攤成每小時固定的扣額；反求 φ 時，雨量低於 φ 的那幾小時要整段拿掉再試。曲線與雨量都是示意數字。</p>',
+  next: '<p>下一支：<a href="02-河水何時漲.html">一陣雨過後，河水什麼時候漲？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .08), () => {
+      path([[30, 210], [300, 300], [520, 420], [770, 440], [770, 540], [30, 540]], { fill: '#4d6b45', close: true }); path([[30, 300], [300, 380], [500, 470], [770, 490], [770, 540], [30, 540]], { fill: '#6b5b4b', close: true })
+      box(560, 428, 210, 34, { fill: DEEP }); at(200, 90, () => { for (const [x, y, r] of [[0, 0, 44], [50, -14, 52], [104, 2, 42], [320, -4, 44], [370, -18, 52], [424, 0, 40]]) dot(x, y, r, '#7d8ba0') })
+      for (let k = 0; k < 40; k++) { const x = 60 + k * 37 % 620, g = x < 300 ? 210 + (x - 30) / 3 : x < 520 ? 300 + (x - 300) * .545 : 424, y = 130 + (now * 330 + k * 61) % (g - 130); path([[x, y], [x - 3, y + 14]], { stroke: BLUE, w: 3 }) }
+      const m = S(0, .4, .55); fade(m, () => { for (let k = 0; k < 8; k++) { const x = 90 + k * 52, y = 260 + k * 22; arrow(x, y, x, y + 44 + Math.sin(now * 3 + k) * 5, ORANGE, 5) } text(150, 440, '滲進土裡', { color: ORANGE }); text(660, 400, '河', { color: BLUE }) })
+    })
+    fade(S(1, .04, .12) * (1 - S(2, 0, .08)), () => {
+      const w = S(1, .05, .95); box(110, 180, 260, 200, { fill: '#c9a45f', r: 22 }); c.save(); c.beginPath(); c.roundRect(110, 180, 260, 200, 22); c.clip(); box(110, 180, 260, 200 * Math.pow(w, .45), { fill: '#3b6d86' }); c.restore(); for (let k = 0; k < 16; k++) dot(134 + k * 61 % 220, 200 + k * 43 % 160, 7 + k % 3 * 2, '#00000030')
+      for (let k = 0; k < 9; k++) path([[130 + k * 28, 80 + (now * 200 + k * 37) % 95], [130 + k * 28, 92 + (now * 200 + k * 37) % 95]], { stroke: BLUE, w: 4 })
+      axes(470, 400, 280, 260, '時間', '吸水速度'); path(curve(u => [470 + 260 * u, 400 - 26 - 200 * Math.exp(-3.6 * u)], 0, Math.max(.01, w), 60), { stroke: ORANGE, w: 6 }); const u = w; dot(470 + 260 * u, 400 - 26 - 200 * Math.exp(-3.6 * u), 10, ORANGE)
+    })
+    fade(S(2, .04, .12), () => {
+      axes(X0, Y0, 600, 340, '小時', '每小時毫米'); const flat = S(3, .1, .5), f0 = i < 6 ? 12 : lerp(12, phi, S(6, 0, .3))
+      P.forEach((p, k) => {
+        const x = X0 + 20 + k * (BW + 8), g = S(2, .06 + k * .04, .16 + k * .04); box(x, Y0 - p * K * g, BW, p * K * g, { fill: DEEP, stroke: BLUE, r: 4 }); if (g > .9) text(x + BW / 2, Y0 - 24, p, { color: '#bfe3ff', size: 28 })
+        const cut = S(2, .5, .7)
+        if (flat < .5) { const top = curve(u => [x + BW * u, Y0 - Math.max(0, Math.min(p, F(k + u))) * K], 0, 1, 20); fade(cut * (1 - flat * 2), () => { path([...top, [x + BW, Y0 - p * K], [x, Y0 - p * K]], { fill: GOLD, close: true }) }) }
+        else { const r = Math.max(0, p - f0); if (r > 0) fade((flat - .5) * 2, () => { box(x, Y0 - p * K, BW, r * K, { fill: GOLD, r: 4 }); if (i > 4 && r > 3.2) text(x + BW / 2, Y0 - p * K + r * K / 2, r.toFixed(i === 6 ? 1 : 0), { color: BG, size: 26, weight: 700 }) }) }
+      })
+      fade(S(2, .3, .42), () => { const pts = curve(u => [X0 + 20 + 550 * u, Y0 - lerp(F(u * 5), f0, flat) * K], 0, 1, 80); path(pts, { stroke: ORANGE, w: 6 }) })
+      fade(S(3, .5, .62), () => text(712, Y0 - f0 * K, `φ ${f0.toFixed(i === 6 ? 1 : 0)}`, { color: ORANGE, size: 32, align: 'left' }))
+      fade(S(5, .5, .62) * (1 - S(6, 0, .2)), () => text(590, 60, '有效降雨 44 毫米', { color: GOLD, size: 34, weight: 650 }))
+      fade(S(6, .3, .9), () => { grip(X0 - 34, Y0 - phi * K); const s = sum(run(phi)), ok = Math.abs(s - 30) < .8; text(560, 60, `流走 ${s.toFixed(0)} 毫米${ok ? '，找到了！' : '，目標 30'}`, { color: ok ? GREEN : GOLD, size: 34, weight: 650 }) })
+    })
+  }
+})
+</script>
+</html>

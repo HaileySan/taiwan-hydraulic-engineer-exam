@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抽井水時，水面為什麼變成漏斗？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const CX = 400, GY = 120, BOT = 450, WT = 170, R0 = 340, rw = 9
+let Q = 1
+const dd = (r, q) => 32 * q * Math.log(R0 / Math.max(rw, r))      // 水面下降（畫面單位）
+const beats = [
+  { dur: 9, say: ['井一直抽水，附近的地下水位會往下掉。', '不是整片一起掉，|而是掉成一個[p 漏斗]。為什麼？'], cut: [0, .4] },
+  { dur: 11, say: ['地下水不是河，它在砂子的縫裡[g 慢慢擠]。', '想讓它走得快，水面就要[p 更斜]。|斜 2 倍，就快 2 倍。', '這是達西定律。'], cut: [0, .4, .8] },
+  { dur: 13, say: ['從天上往下看。|水從四面八方往井裡集中。', '每一個圓圈，每秒通過的水[g 一樣多]。', '可是越靠近井，圓圈[h 越小]，|水就得[v 跑越快]。'], cut: [0, .32, .6] },
+  { dur: 11, say: ['要跑越快，水面就要[p 越斜]。|所以越靠近井越陡。', '一圈一圈接起來，|就是漏斗的形狀。'], cut: [0, .5] },
+  { dur: 2, say: '從 100 公尺走到 10 公尺，水位降了 1 公尺。|從 10 公尺走到 1 公尺，會再降多少？', ask: { options: ['0.1 公尺', '1 公尺', '10 公尺'], right: 1, yes: '對，再降 1 公尺。', no: '路短了 10 倍，|可是斜度也變陡了 10 倍。' } },
+  { dur: 11, say: ['路短 10 倍，但是陡 10 倍，剛好打平。|所以看的是距離的[p 倍數]，不是差幾公尺。', '這就是公式裡 [p ln] 的由來。'], cut: [0, .55] },
+  { dur: 2, say: '換你試：左右拖，改變抽水量。|抽 2 倍，水位降幾倍？' },
+]
+film({
+  title: '抽井水時，水面為什麼變成漏斗？', beats, poster: [3, 1], drag: x => Q = lerp(.1, 1.9, slide(x)), nudge: dx => Q = clamp(Q + dx / 400, .1, 1.9),
+  note: '<p>一句話帶走：每一圈通過的水一樣多，圈越小水越急，水面就越陡。</p><p>受限含水層穩定抽水：Q ＝ 2πT(h₂－h₁) ÷ ln(r₂/r₁)，T ＝ Kb。未受限含水層的水層厚度跟著水面變，水頭要改成平方差。抽水剛開始時水位還在變，要用 Theis 公式。圖中的垂直方向放大過。</p>',
+  next: '<p>下一支：<a href="07-假想的井.html">井旁邊有條河，怎麼算？</a></p>',
+  draw(S, now, i) {
+    const side = Math.max(i < 1 ? 1 : i === 1 ? 1 - S(1, 0, .06) : 0, S(3, .02, .1) * (i === 5 ? 1 : 1)), q = i === 0 ? S(0, .15, .6) : i < 6 ? 1 : lerp(1, Q, S(6, 0, .3))
+    fade(side, () => {
+      box(30, GY, 740, 30, { fill: '#4d6b45' }); box(30, GY + 26, 740, BOT - GY - 26, { fill: '#a98d5f' }); box(30, BOT, 740, 60, { fill: '#4b4f5a' })
+      const y = x => WT + 20 + dd(Math.abs(x - CX), q), pts = curve(x => [x, y(x)], 30, 770, 370); path([...pts, [770, BOT], [30, BOT]], { fill: '#2d6f9ecc', close: true }); path(pts, { stroke: BLUE, w: 5 })
+      for (let k = 0; k < 150; k++) { const x = 40 + k * 97 % 725, yy = GY + 44 + k * 61 % 280; dot(x, yy, 3, '#00000026') }
+      path([[30, WT + 20], [770, WT + 20]], { stroke: INK, w: 2, dash: [8, 9] })
+      if (q > .05) for (let k = 0; k < 34; k++) { const sd = k % 2 ? 1 : -1, u = (now * .12 * q + k * .137) % 1, r = Math.sqrt(R0 * R0 * (1 - u) + rw * rw), top = y(CX + sd * r), yy = lerp(top + 14, BOT - 12, (k * .29) % 1); dot(CX + sd * r, yy, 3.6, '#d5f0ff') }
+      box(CX - 11, 60, 22, BOT - 70, { fill: '#26344b', stroke: '#c9d2de', lw: 4 }); box(CX - 8, y(CX), 16, BOT - y(CX) - 14, { fill: BLUE }); box(CX - 40, 34, 80, 34, { fill: ORANGE, r: 8 }); box(CX + 40, 44, 46, 14, { fill: ORANGE }); if (q > .1) path([[CX + 86, 51], [CX + 110, 58], [CX + 122, 90]], { stroke: BLUE, w: 4 + 8 * q })
+      fade(i === 3 ? S(3, .12, .24) : 0, () => { for (const r of [30, 90, 200]) { const s = 32 / r, a = Math.atan(s), x = CX + r, L = 62; path([[x - Math.cos(a) * L / 2, y(x) + Math.sin(a) * L / 2], [x + Math.cos(a) * L / 2, y(x) - Math.sin(a) * L / 2]], { stroke: GOLD, w: 8 }) } text(CX + 74, 372, '陡', { color: GOLD, size: 34 }); text(CX + 226, 256, '緩', { color: GOLD, size: 34 }) })
+      fade(i === 5 ? S(5, .06, .16) : 0, () => { const f = 32 * Math.log(10), r = [320, 32, 9], y0 = y(CX + 320); const y1 = y(CX + 32); path([[CX + 320, y0], [CX + 320, GY - 16]], { stroke: PINK, w: 3 }); path([[CX + 32, y1], [CX + 32, GY + 30]], { stroke: PINK, w: 3 }); text(CX + 320, GY - 36, '100 m', { color: PINK, size: 28 }); text(CX + 26, GY + 13, '10 m', { color: PINK, size: 28, align: 'left' }); path([[CX + 345, y0], [CX + 345, y1]], { stroke: GOLD, w: 6 }); path([[CX + 32, y1], [CX + 352, y1]], { stroke: GOLD, w: 2, dash: [5, 6] }); text(CX + 332, (y0 + y1) / 2, '1 m', { color: GOLD, align: 'right', size: 32 }) })
+      fade(S(5, .5, .62) * (1 - S(6, 0, .2)), () => { box(56, 320, 290, 116, { fill: BG, r: 14 }); eq(200, 378, ['降多少', '∝', ['Q', BLUE], ['ln', GOLD], { n: 'r₂', d: 'r₁', c: GOLD }], 36, S(5, .52, .75)) })
+      fade(S(6, .3, .9), () => { text(190, 60, `抽水 ${q.toFixed(1)} 倍`, { color: ORANGE, size: 34 }); text(630, 60, `水位降 ${q.toFixed(1)} 倍`, { color: BLUE, size: 34 }); slider((Q - .1) / 1.8, 530) })
+    })
+    // 砂子與斜度
+    fade(S(1, .04, .12) * (1 - S(2, 0, .06)), () => {
+      [[200, 1], [600, 2]].forEach(([x, s], k) => fade(k ? S(1, .42, .52) : 1, () => { const L = 280, dy = 50 * s; path([[x - L / 2, 230 - dy / 2], [x + L / 2, 230 + dy / 2], [x + L / 2, 400], [x - L / 2, 400]], { fill: '#a98d5f', close: true }); path([[x - L / 2, 230 - dy / 2], [x + L / 2, 230 + dy / 2], [x + L / 2, 400], [x - L / 2, 400]], { fill: '#2d6f9e99', close: true }); for (let j = 0; j < 40; j++) dot(x - L / 2 + 14 + j * 67 % (L - 26), 276 + j * 41 % 112, 9, '#c9a86d'); for (let j = 0; j < 14; j++) { const u = (now * .09 * s + j / 14) % 1; dot(x - L / 2 + u * L, 270 + dy / 2 * (u - .5) + (j * 37 % 100) + Math.sin(u * 34 + j) * 9, 4.5, '#e6f7ff') } path([[x - L / 2, 230 - dy / 2], [x + L / 2, 230 + dy / 2]], { stroke: GOLD, w: 7 }); text(x, 150, k ? '斜 2 倍' : '緩緩斜', { color: GOLD }); text(x, 446, k ? '快 2 倍' : '慢慢擠', { color: GREEN }) }))
+    })
+    // 俯視圓圈
+    fade(S(2, .04, .1) * (1 - S(3, 0, .06)), () => {
+      const cy = 280; dot(CX, cy, 262, '#9b8157'); dot(CX, cy, 262, '#2d6f9e88')
+      ;[230, 150, 75].forEach((r, k) => { fade(S(2, .3 + k * .04, .4 + k * .04), () => { c.beginPath(); c.arc(CX, cy, r, 0, 7); c.strokeStyle = PINK; c.lineWidth = 5; c.stroke() }) })
+      for (let k = 0; k < 120; k++) { const a = k * 2.4, u = (now * .1 + k * .0713) % 1, r = Math.sqrt(258 * 258 * (1 - u) + 200); dot(CX + r * Math.cos(a), cy + r * Math.sin(a), 4, '#e6f7ff') }
+      dot(CX, cy, 14, BG); c.beginPath(); c.arc(CX, cy, 14, 0, 7); c.strokeStyle = ORANGE; c.lineWidth = 5; c.stroke()
+      fade(S(2, .64, .76), () => { [[230, 40], [150, 61], [75, 110]].forEach(([r, L]) => { arrow(CX + r + L * .1, cy, CX + r - L * .55, cy, GREEN, 9) }); text(96, 70, '圈大，慢', { color: GREEN, size: 30 }); text(700, 70, '圈小，快', { color: GREEN, size: 30 }); path([[150, 88], [206, 150]], { stroke: GREEN, w: 2 }); path([[650, 88], [462, 236]], { stroke: GREEN, w: 2 }) })
+    })
+  }
+})
+</script>
+</html>

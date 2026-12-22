@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨連下三小時，河水怎麼疊？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const U = [0, 4, 10, 7, 4, 2, 0], COL = ['#5bb8f5', '#7ee0a0', '#f2a65a'], X0 = 90, Y0 = 450, DX = 74
+const u = t => { if (t <= 0 || t >= 6) return 0; const k = Math.floor(t), f = t - k; return lerp(U[k], U[k + 1], f) }
+const beats = [
+  { dur: 8, say: ['在山谷拍一下手，會聽到一個回音。', '下一小時的雨，河水也會回一個形狀。|每次都一樣。'], cut: [0, .45] },
+  { dur: 10, say: ['先記住最基本的一個：|下 [g 1 公分]的雨，河水回應長這樣。', '這條線就叫做[g 單位歷線]。'], cut: [0, .55] },
+  { dur: 9, say: ['下 [v 3 公分]呢？', '每個時刻都放大 3 倍。|高度變了，[h 尖峰的時間沒有變]。'], cut: [0, .35] },
+  { dur: 8, say: '晚一個小時才下，|整條線就[h 往右挪一格]。形狀不變。' },
+  { dur: 13, say: ['現在連下三小時：[g 1]、[v 3]、[o 2] 公分。|每小時各回一條線，各自錯開。', '把同一時刻的三個高度，|直接[p 疊起來]。', '這條[p 總和]，就是河水真正的樣子。'], cut: [0, .4, .72] },
+  { dur: 2, say: '每小時的雨都變成 2 倍。|尖峰流量和尖峰時間會怎樣？', ask: { options: ['都變 2 倍', '流量 2 倍，時間不變', '都不變'], right: 1, yes: '對。放大只改高度，不改時間。', no: '回想剛剛 3 公分的那條線，|它往上長，有往右跑嗎？' } },
+  { dur: 11, say: ['考試就做一張表：|一列一列放大，往右錯開一格，再直的加起來。', '最後別忘了，加回平常就有的[g 基流]。'], cut: [0, .6] },
+  { dur: 2, say: '換你試：上下拖三根雨柱，|看[p 總和]怎麼變。' },
+]
+let P = [1, 3, 2]
+const RX = [560, 630, 700], drag = (x, y) => { const k = x < 595 ? 0 : x < 665 ? 1 : 2; if (x > 500 && y < 260) P[k] = clamp(Math.round((200 - y) / 40 * 2) / 2, 0, 4) }
+film({
+  title: '雨連下三小時，河水怎麼疊？', beats, poster: [4, 1], drag, nudge: (dx, dy) => P[1] = clamp(P[1] - Math.sign(dy) * .5, 0, 4),
+  note: '<p>一句話帶走：雨加倍，流量加倍；雨晚一小時，流量也晚一小時。所以放大、錯開、相加就好。</p><p>這是兩個假設：線性、不隨時間改變。用的雨量是扣掉損失後的有效降雨，單位歷線的延時要和雨的時間間隔相同；不同時，先用 S 曲線換延時。</p>',
+  next: '<p>下一支：<a href="04-洪峰壓扁.html">水庫怎麼把洪峰壓扁？</a></p>',
+  draw(S, now, i) {
+    fade(1 - S(1, 0, .1), () => { path([[30, 470], [170, 200], [270, 360], [400, 470]], { fill: '#33465a', close: true }); path([[400, 470], [560, 260], [660, 170], [770, 470]], { fill: '#3d5269', close: true }); floor(470); const p = S.t % 4; at(400, 470, () => diver(0, 0, { now, lift: p < .5 ? 1 : 0 })); for (let k = 0; k < 3; k++) { const r = (p - k * .16) * 190; if (r > 0 && r < 230) fade(1 - r / 230, () => { for (const [a, b] of [[-.7, .7], [Math.PI - .7, Math.PI + .7]]) { c.beginPath(); c.arc(400, 420, 40 + r, a, b); c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke() } }) } for (let k = 0; k < 3; k++) { const r = 270 - (p - 1.5 - k * .16) * 150; if (r < 270 && r > 60) fade((r - 60) / 260, () => { c.beginPath(); c.arc(400, 420, r, -.45, .45); c.strokeStyle = BLUE; c.lineWidth = 4; c.stroke(); c.beginPath(); c.arc(400, 420, r, Math.PI - .45, Math.PI + .45); c.stroke() }) } })
+    const big = 1, h = 6.4, tot = t => P.reduce((s, p, k) => s + (i < 7 ? [1, 3, 2][k] : p) * u(t - k), 0)
+    fade(S(1, .04, .12) * (i === 6 ? 1 - S(6, 0, .08) : 1), () => {
+      axes(X0, Y0, 640, 370, '小時', '流量'); for (let k = 0; k <= 8; k++) text(X0 + k * DX, Y0 + 26, k === 8 ? '' : k, { color: DIM, size: 24 })
+      const pp = i < 7 ? [1, 3, 2] : P
+      const line = (k, a, s, col, lift = null) => fade(a, () => { const pts = curve(t => [X0 + (t + k) * DX, Y0 - s * u(t) * h - (lift ? lift(t + k) * h : 0)], 0, 6, 60); path([...pts, ...(lift ? curve(t => [X0 + (t + k) * DX, Y0 - lift(t + k) * h], 6, 0, 60) : [[X0 + (k + 6) * DX, Y0], [X0 + k * DX, Y0]])], { fill: col + (lift ? 'cc' : '44'), close: true }); path(pts, { stroke: col, w: 4 }) })
+      // 雨柱
+      const show = [S(1, .06, .16), Math.max(S(2, .06, .2)), S(4, .06, .14)]
+      ;[0, 1, 2].forEach(k => { const first = i < 4; const x = first && k === 1 ? lerp(RX[0], RX[1], i === 3 ? S(3, .2, .6) : 0) : RX[k], hide = first && k === 0 && i > 1 ? 0 : 1; fade(show[k] * hide, () => { box(x - 26, 200 - pp[k] * 40, 52, pp[k] * 40, { fill: COL[k], r: 5 }); text(x, 226, pp[k], { color: COL[k], size: 28 }) }) }); fade(show[0], () => { path([[522, 201], [740, 201]], { stroke: DIM }); text(630, 256, '每小時的雨（公分）', { color: DIM, size: 26 }) })
+      if (i === 1) line(0, S(1, .14, .3), 1, COL[0]); if (i === 2) { line(0, 1 - S(2, .1, .3), 1, COL[0]); line(0, S(2, .02, .1), lerp(1, 3, S(2, .3, .6)), COL[1]); path([[X0 + 2 * DX, Y0], [X0 + 2 * DX, Y0 - 230]], { stroke: PINK, dash: [6, 8] }) }
+      if (i === 3) line(S(3, .2, .6), 1, 3, COL[1])
+      if (i > 3) {
+        const st = i === 4 ? S(4, .42, .66) : 1, base = [t => 0, t => pp[0] * u(t), t => pp[0] * u(t) + pp[1] * u(t - 1)]
+        ;[0, 1, 2].forEach(k => line(k, i === 4 ? S(4, .06 + k * .05, .16 + k * .05) : 1, pp[k], COL[k], t => base[k](t) * st))
+        fade(i === 4 ? S(4, .7, .8) : 1, () => { path(curve(t => [X0 + t * DX, Y0 - tot(t) * h], 0, 8, 100), { stroke: GOLD, w: 7 }) })
+        if (i === 7) { let m = 0, a = 0; for (let t = 0; t <= 8; t++) if (tot(t) > m) { m = tot(t); a = t } text(330, 60, `尖峰 ${m.toFixed(0)}，在第 ${a} 小時`, { color: GOLD, size: 34, weight: 650 }); RX.forEach((x, k) => grip(x, 200 - P[k] * 40)) }
+      }
+    })
+    fade(S(6, .04, .14) * (1 - S(7, 0, .2)), () => {
+      const x = k => 190 + k * 70, rows = [1, 3, 2]; text(110, 110, '小時', { color: DIM, size: 26 }); for (let k = 0; k < 9; k++) text(x(k), 110, k, { color: DIM, size: 26 }); path([[50, 134], [770, 134]], { stroke: LINE })
+      rows.forEach((p, r) => fade(S(6, .1 + r * .12, .2 + r * .12), () => { text(110, 176 + r * 62, p + ' 公分', { color: COL[r], size: 28 }); U.forEach((v, k) => text(x(k + r), 176 + r * 62, p * v, { color: COL[r], size: 32 })) }))
+      path([[50, 338], [770, 338]], { stroke: LINE }); fade(S(6, .46, .56), () => { text(110, 382, '總和', { color: GOLD, size: 30 }); for (let k = 0; k < 9; k++) text(x(k), 382, tot(k), { color: GOLD, size: 34, weight: 650 }) }); fade(S(6, .64, .74), () => text(400, 460, '＋ 基流，才是河裡量到的流量', { color: BLUE, size: 30 }))
+    })
+  }
+})
+</script>
+</html>

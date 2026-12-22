@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水庫怎麼把洪峰壓扁？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const I = t => t < 0 ? 0 : 100 * Math.pow(t / 3, 2.2) * Math.exp(2.2 * (1 - t / 3)), N = 240, T = 14
+const sim = K => { const o = [0]; let s = 0; for (let k = 1; k <= N; k++) { for (let j = 0; j < 6; j++) { const t = (k - 1 + j / 6) * T / N; s += (I(t) - s / K) * T / N / 6 } o.push(s / K) } return o }
+const at0 = (o, t) => o[Math.round(clamp(t / T) * N)], O3 = sim(3), pk = o => o.indexOf(Math.max(...o)) * T / N, TP = pk(O3), X0 = 400, Y0 = 440, XS = 350 / T, YS = 3
+const beats = [
+  { dur: 9, say: ['上游來了一波大洪水。', '經過水庫之後，[v 洪峰矮了一截]，還晚到。|水庫做了什麼？'], cut: [0, .45] },
+  { dur: 11, say: ['把水庫想成一個浴缸：|上面[g 水龍頭]開很大，下面有個[v 排水口]。', '水來得比排得快，水位就升高。|水位越高，[v 排水]也越快。'], cut: [0, .5] },
+  { dur: 11, say: ['把兩邊的流量畫出來：|[g 進來的]，和[v 出去的]。', '兩條線中間[p 夾住的面積]，|就是暫時存在水庫裡的水。'], cut: [0, .5] },
+  { dur: 2, say: '出去的流量，什麼時候最大？', ask: { options: ['進來的最大時', '兩條線相交時', '洪水全部過完時'], right: 1, yes: '對，相交的那一刻。', no: '進來最大時，還是進得比出得多，|水位還在升。' } },
+  { dur: 12, say: ['相交之前，進得比出得多，水位一直升。', '[h 相交這一刻]，進出一樣多，水位最高，|所以[v 排得最快]。', '之後進得少，水位往下掉，|存的水慢慢還給下游。'], cut: [0, .3, .66] },
+  { dur: 9, say: '整件事只有一本帳：|[g 進來的]減[v 出去的]，就是[p 存水]的變化。' },
+  { dur: 2, say: '換你試：左右拖，改變水庫能裝多少。' },
+]
+let cap = 3
+film({
+  title: '水庫怎麼把洪峰壓扁？', beats, poster: [4, .5], drag: x => cap = lerp(.3, 9, slide(x)), nudge: dx => cap = clamp(cap + dx / 80, .3, 9),
+  note: '<p>一句話帶走：先存起來，再慢慢放。洪峰變低、變晚，但總水量沒有少。</p><p>「出流尖峰落在相交點」適用出流只看水位的水庫。河道的蓄水同時看入流和出流，要用馬斯金更法，尖峰就不一定在相交點。</p>',
+  next: '<p>下一支：<a href="05-百年洪水.html">百年洪水，一百年才來一次嗎？</a></p>',
+  draw(S, now, i) {
+    const o = i < 6 ? O3 : sim(lerp(3, cap, S(6, 0, .3))), K = i < 6 ? 3 : lerp(3, cap, S(6, 0, .3))
+    const t = i === 0 ? S.t / 9 * T : i === 1 ? S.t / 11 * 5 : i === 2 ? S(2, .04, .5) * T : i === 3 ? TP * .72 : i === 4 ? lerp(TP * .5, S.t < 7.2 ? TP : 13, S.t < 7.2 ? ease(S.t / 4.2) : ease((S.t - 7.2) / 4.4)) : i === 5 ? T : (now * 1.6) % T
+    const from = i === 4 && S.t >= 7.2 ? lerp(TP, 13, ease((S.t - 7.2) / 4.4)) : t, tt = i === 4 ? (S.t < 7.2 ? t : from) : t, qi = I(tt), qo = at0(o, tt), sto = qo * K
+    // 浴缸
+    const L = 70, R = 300, B = 420, lv = clamp(sto / (i < 6 ? 200 : 60 * Math.max(3, K)) * 230, 0, 235)
+    box(L, B - lv, R - L, lv, { fill: sea(B - lv, B) }); if (lv > 2) path(curve(x => [x, B - lv + wave(x, now) * .8], L, R, 30), { stroke: BLUE, w: 4 }); path([[L, 160], [L, B], [R, B], [R, 160]], { stroke: '#c9d2de', w: 8 })
+    box(30, 84, 110, 24, { fill: '#8d99a9', r: 6 }); box(112, 84, 28, 46, { fill: '#8d99a9', r: 6 }); if (qi > 1) box(126 - qi * .13, 130, qi * .26, Math.max(0, B - lv - 130), { fill: BLUE })
+    box(R - 44, B, 28, 30, { fill: '#8d99a9' }); if (qo > .5) box(R - 30 - qo * .13, B + 30, qo * .26, 70, { fill: GREEN })
+    fade(i < 6 ? 1 : 0, () => { text(160, 112, `進 ${qi.toFixed(0)}`, { color: BLUE, align: 'left' }); text(R - 60, B + 62, `出 ${qo.toFixed(0)}`, { color: GREEN, align: 'right' }) })
+    // 流量圖
+    fade(i === 0 ? S(0, .02, .1) : i === 1 ? 1 - S(1, 0, .06) + S(1, .94, 1) * 0 : S(2, 0, .06), () => {
+      axes(X0, Y0, 370, 350, '時間', '流量'); const show = i === 0 || i === 2 ? tt : T, X = t => X0 + t * XS, a = curve(t => [X(t), Y0 - I(t) * YS], 0, Math.max(.05, show), 120), b = curve(t => [X(t), Y0 - at0(o, t) * YS], 0, Math.max(.05, show), 120)
+      const tc = pk(o); fade(i === 2 ? S(2, .55, .7) : i > 2 ? 1 : 0, () => { path([...curve(t => [X(t), Y0 - I(t) * YS], 0, tc, 60), ...curve(t => [X(t), Y0 - at0(o, t) * YS], tc, 0, 60)], { fill: GOLD + '66', close: true }) })
+      path(a, { stroke: BLUE, w: 5 }); path(b, { stroke: GREEN, w: 5 })
+      if (i > 2 && i < 5 || i === 6) { path([[X(tt), Y0], [X(tt), Y0 - 320]], { stroke: DIM, w: 2, dash: [5, 7] }); dot(X(tt), Y0 - qi * YS, 8, BLUE); dot(X(tt), Y0 - qo * YS, 8, GREEN) }
+      fade(i === 4 ? S(4, .3, .4) : i > 4 ? 1 : 0, () => { dot(X(tc), Y0 - at0(o, tc) * YS, 11, PINK); if (i < 6) text(X(tc) + 16, Y0 - at0(o, tc) * YS - 24, '最高點', { color: PINK, size: 28, align: 'left' }) })
+      fade(i === 2 ? S(2, .62, .74) : i === 3 ? 1 : 0, () => text(X(3.5), Y0 - 175, '存', { color: INK, size: 34 }))
+    })
+    fade(S(5, .04, .14) * (1 - S(6, 0, .2)), () => { box(320, 482, 460, 66, { fill: BG, r: 10 }); eq(560, 516, [['I', BLUE], '－', ['O', GREEN], '＝', { n: 'dS', d: 'dt', c: GOLD }], 46, S(5, .04, .35)) })
+    fade(S(6, .3, .9), () => { const m = Math.max(...o); text(400, 34, `洪峰 100 → ${m.toFixed(0)}，晚了 ${(pk(o) - 3).toFixed(1)} 小時`, { color: GREEN, size: 34, weight: 650 }); slider((cap - .3) / 8.7) })
+  }
+})
+</script>
+</html>
