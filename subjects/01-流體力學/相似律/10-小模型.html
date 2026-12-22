@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小模型怎麼代表大壩？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const beats = [
+  { dur: 9, say: ['大壩太貴，不能先蓋一座來試。|蓋一座 [h 1/16] 的小模型呢？', '尺寸縮小很簡單。|難的是：[v 水該放多快]？'], cut: [0, .5] },
+  { dur: 10, say: ['先丟兩顆球。|左邊 16 公尺高，右邊 1 公尺高。', '高度差 [h 16 倍]，落地時間只差 [g 4 倍]。|1.8 秒對 0.45 秒。'], cut: [0, .5] },
+  { dur: 10, say: ['快慢由重力決定時，都是這樣：|[h 長度]縮 16 倍，[v 速度]只縮 4 倍。', '因為重力沒有跟著縮小。|所以要開[p 根號]。'], cut: [0, .5] },
+  { dur: 14, say: ['把小模型的影片，放大到跟真的一樣大。|小浪跑得太急，一看就知道是假的。', '把它[g 放慢 4 倍]播，就跟真的一模一樣。', '電影裡的假海浪，也是這樣拍的。'], cut: [0, .42, .78] },
+  { dur: 11, say: ['「看起來一樣」寫成數字，|就是[p 福祿數]相同。', '大壩和模型，各自代進去要一樣大。|這就是模型該放多快的標準。'], cut: [0, .45] },
+  { dur: 3, say: '[h 長度]縮 16 倍，[v 流速]縮 4 倍。|那[o 流量]縮幾倍？', ask: { options: ['64 倍', '256 倍', '1024 倍'], right: 2, yes: '對，1024 倍。', no: '流量是面積乘流速，|面積是長乘寬，要縮兩次。' } },
+  { dur: 9, say: '面積縮 16 × 16，流速再縮 4，|乘起來是 [o 1024]。所以小水槽就夠用了。' },
+  { dur: 2, say: '換你試：左右拖，改變模型縮小幾倍。' },
+]
+let N = 16
+const drag = x => N = Math.round(clamp((x - 160) / 480 * 48 + 2, 2, 50))
+film({
+  title: '小模型怎麼代表大壩？', beats, poster: [0, .95], drag, nudge: dx => N = clamp(N + Math.sign(dx), 2, 50),
+  note: '<p>一句話帶走：有水面、靠重力流動的，就讓福祿數相同。速度縮 √N，時間縮 √N，流量縮 N 的 2.5 次方，力縮 N³。</p><p>前提：模型和原型用同一種水、同樣的重力，形狀等比例縮小。水管或沉在深水裡的物體沒有水面效應，改讓雷諾數相同。</p>',
+  next: '<p>流體力學的短片到這裡結束。</p>',
+  draw(S, now, i) {
+    const dam = (x, y, s, flow) => at(x, y, () => {
+      path([[-230, -190], [0, -190], [0, 0], [-230, 0]], { fill: sea(-190, 0), close: true })
+      const face = q => [lerp(0, 150, q), -190 + 190 * Math.pow(q, 1.6)]
+      path([[0, 0], ...Array.from({ length: 21 }, (_, k) => face(k / 20))], { fill: '#8d99a9', close: true })
+      path(Array.from({ length: 21 }, (_, k) => { const p = face(k / 20); return [p[0] + 3, p[1] - 6] }).concat([[290, -7]]), { stroke: '#5bb8f5', w: 13 })
+      for (let k = 0; k < 12; k++) { const q = (now * flow + k / 12) % 1 * 1.5, p = q < 1 ? face(q) : [150 + (q - 1) * 280, 0]; dot(p[0] + 3, p[1] - 7, 3.6, '#e6f7ff') }
+      path([[-230, 2], [300, 2]], { stroke: LINE, w: 5 })
+    }, 0, s)
+    fade(1 - S(1, 0, .08), () => { dam(270, 440, 1, .35); const m = S(0, .2, .4); fade(m, () => { dam(660, 440, .19, i === 0 && S(0, .5, .6) > .5 ? 0 : .35 * 2); text(660, 370, '1/16', { color: PINK, size: 34 }) }); fade(S(0, .55, .68), () => text(660, 310, '？ m/s', { color: GREEN, size: 40, weight: 650 })) })
+    // 兩顆球，照真實時間落下
+    fade(S(1, .04, .1) * (1 - S(3, 0, .06)), () => {
+      const k = 24, gy = 480, tt = i === 1 ? Math.max(0, S.t - 1.8) : 9
+      const y = h => gy - Math.max(0, h - 4.905 * tt * tt) * k, f1 = Math.min(tt, Math.sqrt(32 / 9.81)), f2 = Math.min(tt, Math.sqrt(2 / 9.81))
+      floor(gy); path([[150, gy], [150, gy - 16 * k]], { stroke: PINK }); path([[470, gy], [470, gy - k]], { stroke: PINK }); text(140, gy - 8 * k, '16 m', { color: PINK, align: 'right' }); text(460, gy - 12, '1 m', { color: PINK, align: 'right' })
+      path([[165, gy - 16 * k], [250, gy - 16 * k]], { stroke: DIM }); path([[485, gy - k], [570, gy - k]], { stroke: DIM })
+      dot(208, y(16) - 13, 13, ORANGE); dot(528, y(1) - 13, 13, ORANGE)
+      text(276, 300, f1.toFixed(2) + ' 秒', { color: BLUE, size: 38, align: 'left', weight: 650 }); text(528, 416, f2.toFixed(2) + ' 秒', { color: BLUE, size: 38, weight: 650 })
+      fade(S(2, .08, .2), () => { text(276, 350, '落地 17.7 m/s', { color: GREEN, size: 28, align: 'left' }); text(598, 372, '落地 4.4 m/s', { color: GREEN, size: 28, align: 'center' }) })
+      eq(540, 170, [['速度比', GREEN], '＝', { r: '長度比', c: GOLD }], 40, S(2, .5, .7))
+    })
+    // 兩段影片
+    fade(S(3, .03, .1) * (1 - S(4, 0, .08)), () => {
+      const slow = S(3, .42, .5), tt = S.t || 0, w1 = 1.5, cutT = .46 * beats[3].dur
+      const phase2 = i === 3 ? (tt < cutT ? tt * 4 * w1 : cutT * 4 * w1 + (tt - cutT) * w1) : 0, base = Math.ceil((cutT * 4 * w1 - cutT * w1) / (2 * Math.PI)) * 2 * Math.PI
+      const ph1 = tt * w1, ph2 = tt < cutT ? phase2 : tt * w1 + base
+      ;[['真的大海', ph1, 210], ['小模型的影片', ph2, 590]].forEach(([s, ph, x]) => {
+        c.save(); c.beginPath(); c.roundRect(x - 170, 130, 340, 280, 14); c.clip(); c.fillStyle = '#1c3550'; c.fillRect(x - 170, 130, 340, 280)
+        const pts = []; for (let k = 0; k <= 60; k++) { const X = x - 170 + k * 340 / 60, a = k / 60 * 9 - ph; pts.push([X, 280 - 30 * Math.cos(a) - 9 * Math.cos(2 * a)]) }
+        path([...pts, [x + 170, 410], [x - 170, 410]], { fill: sea(240, 410), close: true }); path(pts, { stroke: '#d5f0ff', w: 4 })
+        const b = 4.5 - ph, by = 280 - 30 * Math.cos(b) - 9 * Math.cos(2 * b), ro = -Math.atan((30 * Math.sin(b) + 18 * Math.sin(2 * b)) * 9 / 340) * -.8
+        at(x, by, () => { path([[-38, -14], [38, -14], [25, 10], [-25, 10]], { fill: ORANGE, close: true }); path([[0, -14], [0, -72]], { stroke: '#7a4a24', w: 4 }); path([[3, -70], [34, -24], [3, -24]], { fill: INK, close: true }) }, ro)
+        c.restore(); box(x - 170, 130, 340, 280, { stroke: '#c9d2de', r: 14, lw: 5 }); text(x, 92, s)
+      })
+      text(590, 452, slow > .5 ? '放慢 4 倍播' : '原速播', { color: slow > .5 ? BLUE : PINK, size: 34, weight: 650 })
+    })
+    fade(S(4, .06, .16) * (1 - S(5, 0, .5)), () => {
+      eq(400, 150, [['Fr', GOLD], '＝', { n: 'V', d: '√gL', c: GREEN }], 72, S(4, .06, .3))
+      fade(S(4, .46, .58), () => { text(220, 300, '大壩'); text(580, 300, '模型'); text(220, 350, '16 m，8 m/s', { color: PINK }); text(580, 350, '1 m，2 m/s', { color: PINK }) }); fade(S(4, .62, .74), () => { text(220, 420, '0.64', { color: GOLD, size: 50, weight: 650 }); text(580, 420, '0.64', { color: GOLD, size: 50, weight: 650 }); text(400, 420, '＝', { size: 50 }) })
+    })
+    // 流量：面積格子
+    fade(S(5, .4, .9) * (1 - S(7, 0, .3)), () => {
+      const n = 16, s = 17, x = 90, y = 140, m = S(6, .04, .45); box(x, y, n * s, n * s, { fill: DEEP })
+      fade(m, () => { for (let k = 0; k <= n; k++) { path([[x + k * s, y], [x + k * s, y + n * s * m]], { stroke: BG, w: 1.5 }); path([[x, y + k * s], [x + n * s * m, y + k * s]], { stroke: BG, w: 1.5 }) } })
+      box(x, y + (n - 1) * s, s, s, { fill: ORANGE }); text(x + 136, y + 306, '大壩過水面積', { size: 28 }); fade(1, () => text(x + 136, 108, '橘色一格＝模型', { color: ORANGE, size: 28 }))
+      fade(S(6, .3, .42), () => text(575, 200, '面積 16 × 16 ＝ 256', { color: BLUE, size: 32 })); fade(S(6, .46, .56), () => text(575, 260, '流速 × 4', { color: GREEN, size: 32 })); fade(S(6, .64, .76), () => text(575, 344, '1024 倍', { color: ORANGE, size: 60, weight: 650 }))
+    })
+    fade(S(7, .3, .9), () => {
+      dam(250, 330, .8, .3); dam(660, 330, .8 / Math.max(2, N) * 1.6, .3 * Math.sqrt(N)); text(400, 60, `縮小 ${N} 倍`, { color: PINK, size: 40, weight: 650 })
+      const q = x => x >= 1e4 ? (x / 1e4).toFixed(x < 1e5 ? 1 : 0) + ' 萬' : x.toFixed(x < 100 ? 1 : 0)
+      ;[['流速、時間', Math.sqrt(N), GREEN], ['流量', N ** 2.5, ORANGE], ['力', N ** 3, GOLD]].forEach(([s, v, col], k) => { text(150 + k * 250, 400, s, { size: 28 }); text(150 + k * 250, 444, '÷ ' + q(v), { color: col, size: 36, weight: 650 }) })
+      path([[160, 525], [640, 525]], { stroke: LINE, w: 6 }); grip(160 + (N - 2) / 48 * 480, 525, Math.PI / 2)
+    })
+  }
+})
+</script>
+</html>

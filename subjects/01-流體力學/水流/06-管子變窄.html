@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管子變窄，水為什麼變快？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const beats = [
+  { dur: 10, say: ['水龍頭開著，用手指捏住水管口。', '水就噴得更遠。|水龍頭又沒開大，水為什麼變快？'], cut: [0, .5] },
+  { dur: 11, say: ['看管子裡的一段水，染成[p 金色]。', '管子變窄，它就被擠得又細又長。|水壓不扁，所以[p 體積沒有變]。'], cut: [0, .35] },
+  { dur: 12, say: ['現在計時 1 秒，看兩頭各流過多少水。', '流過的[p 體積]一定一樣多。|不然中間不是爆開，就是出現空洞。', '細的那頭要塞進一樣多的水，|就得排成[v 兩倍長]，也就是[v 快兩倍]。'], cut: [0, .3, .65] },
+  { dur: 10, say: ['寫成符號：[g 面積]乘[v 流速]，兩頭一樣。', '面積變幾分之一，流速就變幾倍。|這個乘積就是[p 流量 Q]。'], cut: [0, .5] },
+  { dur: 3, say: '圓水管的[h 直徑]縮成一半，|流速變成幾倍？', ask: { options: ['2 倍', '4 倍', '8 倍'], right: 1, yes: '對，4 倍。看圖更清楚。', no: '小心，縮的是直徑，不是面積。' } },
+  { dur: 9, say: '一格大圓的位置，放得下 4 個小圓。|直徑一半，面積只剩[g 四分之一]，所以[v 快 4 倍]。' },
+  { dur: 2, say: '換你試：上下拖動，改變管子有多窄。' },
+]
+let ratio = .5
+const drag = (x, y) => ratio = clamp((250 - y) / 105, .2, 1)
+const X0 = 40, LEN = 720, YC = 250, HB = 105, bump = u => ease((u - .4) / .2)
+film({
+  title: '管子變窄，水為什麼變快？', beats, poster: [1, .75], drag, nudge: (dx, dy) => ratio = clamp(ratio - dy / 180, .2, 1),
+  note: '<p>一句話帶走：進來多少，就出去多少。A₁V₁＝A₂V₂＝Q。</p><p>成立的前提：水不可壓縮、流況穩定、中間沒有漏水或分支。V 是整個斷面的平均流速。圖裡管子的高度代表斷面積。</p>',
+  next: '<p>下一支：<a href="07-水桶戳個洞.html">水桶戳個洞，水會噴多快？</a></p>',
+  draw(S, now, i) {
+    // 捏水管
+    fade(1 - S(1, 0, .08), () => {
+      const p = S(0, .42, .56), v = lerp(210, 420, p), hw = lerp(26, 13, p), y0 = 200
+      floor(480); path([[30, y0], [250, y0]], { stroke: '#3f7d5c', w: 74 }); path([[30, y0], [254, y0]], { stroke: DEEP, w: 54 })
+      const top = [], bot = []
+      for (let k = 0; k <= 40; k++) { const tt = k / 40 * 1.12, x = 250 + v * tt, y = y0 + 210 * tt * tt; if (y < 482 && x < 800) { const w = hw * (1 - .25 * k / 40); top.push([x, y - w]); bot.unshift([x, y + w]) } }
+      path([...top, ...bot], { fill: DEEP, close: true })
+      for (let k = 0; k < 26; k++) { const tt = (now * .9 + k / 26) % 1 * 1.1, x = 250 + v * tt, y = y0 + 210 * tt * tt; if (x < 795 && y < 480) dot(x, y + Math.sin(k * 7) * hw * .6, 3, '#bfe6ff') }
+      for (let k = 0; k < 12; k++) dot(30 + (now * 105 + k * 19) % 220, y0 + Math.sin(k * 5) * 20, 3, '#bfe6ff')
+      fade(p, () => { for (const s of [-1, 1]) at(262, y0 + s * lerp(70, 34, p), () => box(-15, s > 0 ? 0 : -86, 30, 86, { fill: '#fff3dc', r: 15 })) })
+    })
+    // 管道
+    const a = i < 6 ? .5 : lerp(.5, ratio, S(6, 0, .3)), gone = S(4, 0, .4) * (1 - S(6, .2, .7))
+    fade(S(1, .04, .12) * (1 - gone), () => {
+      const A = u => 1 - (1 - a) * bump(u), D = duct(A), P = (u, s) => [X0 + LEN * u, YC + s * HB * A(u)]
+      const edge = (s, f = 0, t = 1) => Array.from({ length: 61 }, (_, k) => P(lerp(f, t, k / 60), s))
+      path([...edge(-1), ...edge(1).reverse()], { fill: sea(YC - HB, YC + HB), close: true })
+      for (let r = -4; r <= 4; r++) for (let v = (now * .1 + (r + 4) * .037) % .1; v < D.total; v += .1) dot(...P(D.pos(v), r / 5), 2.4, '#9fd4f5')
+      const slug = (v0, v1, al = .85) => { const f = clamp(D.pos(clamp(v0, 0, D.total))), t = clamp(D.pos(clamp(v1, 0, D.total))); if (t > f) fade(al, () => path([...edge(-1, f, t), ...edge(1, f, t).reverse()], { fill: GOLD, close: true })) }
+      const Q = .14                                             // 金色水段的體積
+      if (i === 1) { const m = S(1, .12, .9), v = lerp(.05, D.total - Q - .02, m); slug(v, v + Q) }
+      if (i === 2 || i === 3) {
+        const clock = S(2, .08, .32), u1 = .1, u2 = .68
+        const cum = u => { let lo = 0, hi = D.total; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; D.pos(m) < u ? lo = m : hi = m } return lo }
+        for (const u of [u1, u2]) { slug(cum(u), cum(u) + Q * clock); path([[X0 + LEN * u, YC - HB * A(u) - 16], [X0 + LEN * u, YC + HB * A(u) + 16]], { stroke: INK, dash: [6, 7] }) }
+        const l1 = Q * LEN, l2 = Q / a * LEN
+        fade(S(2, .3, .4), () => { for (const [u, l, s] of [[u1, l1, '1 m'], [u2, l2, '2 m']]) { const y = YC + HB + 36, x = X0 + LEN * u; path([[x, y], [x + l, y]], { stroke: GREEN, w: 5 }); for (const q of [x, x + l]) path([[q, y - 9], [q, y + 9]], { stroke: GREEN, w: 5 }); text(x + l / 2, y + 34, s, { color: GREEN, size: 34 }) } })
+        fade(1 - S(3, 0, .1), () => { c.beginPath(); c.arc(400, 74, 32, 0, 7); c.strokeStyle = DIM; c.lineWidth = 4; c.stroke(); c.beginPath(); c.moveTo(400, 74); c.arc(400, 74, 26, -Math.PI / 2, -Math.PI / 2 + clock * 2 * Math.PI); c.fillStyle = GOLD; c.fill(); text(448, 76, '1 秒', { align: 'left' }) })
+        eq(400, 486, [['A₁', BLUE], ['V₁', GREEN], '＝', ['A₂', BLUE], ['V₂', GREEN], '＝', ['Q', GOLD]], 52, S(3, .06, .5))
+      }
+      for (const s of [-1, 1]) path(edge(s), { stroke: '#c9d2de', w: 6 })
+      fade(S(6, .5, 1), () => { grip(X0 + LEN * .8, YC - HB * a); text(170, 420, '流速 1 m/s', { color: GREEN, size: 32 }); text(610, 420, `流速 ${(1 / a).toFixed(1)} m/s`, { color: GREEN, size: 40, weight: 650 }); text(170, 466, '面積 1', { color: BLUE, size: 28 }); text(610, 466, `面積 ${a.toFixed(2)}`, { color: BLUE, size: 28 }) })
+    })
+    // 大圓與小圓
+    fade(S(4, .3, .9) * (1 - S(6, 0, .3)), () => {
+      const R = 130, m = S(5, .1, .5); box(210 - R, 130, 2 * R, 2 * R, { stroke: LINE, dash: [7, 7] }); dot(210, 130 + R, R, DEEP); path([[80, 130 + R], [340, 130 + R]], { stroke: PINK, w: 4 }); text(210, 130 + R - 24, '直徑 1', { color: PINK })
+      box(460, 130, 2 * R, 2 * R, { stroke: LINE, dash: [7, 7] })
+      for (let k = 0; k < 4; k++) fade(k ? S(5, .12 + k * .1, .22 + k * .1) : 1, () => dot(460 + R * (.5 + k % 2), 130 + R * (.5 + (k >> 1)), R / 2, k ? '#24516f' : DEEP))
+      path([[460, 130 + R / 2], [460 + R, 130 + R / 2]], { stroke: PINK, w: 4 }); text(460 + R / 2, 130 + R / 2 - 20, '一半', { color: PINK, size: 28 })
+      fade(S(5, .5, .65), () => { text(210, 440, '面積 1，流速 1', {}); text(590, 440, '面積 1/4，流速 4', { color: GREEN, size: 34 }) })
+    })
+  }
+})
+</script>
+</html>

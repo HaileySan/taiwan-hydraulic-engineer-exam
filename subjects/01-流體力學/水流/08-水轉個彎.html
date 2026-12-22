@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水只是轉個彎，為什麼要出力？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const PI = Math.PI
+const beats = [
+  { dur: 9, say: ['一道水柱打在彎板上，轉了個彎。|速度沒變快，也沒變慢。', '可是不抓緊，板子就會被沖走。|這個[o 力]是哪來的？'], cut: [0, .45] },
+  { dur: 9, say: '把速度畫成箭頭：[g 進來的]，[v 出去的]。|一樣長，但是方向變了。' },
+  { dur: 10, say: ['搬到同一個起點來比。', '兩個箭頭尖端差的這一段，|就是[p 速度的改變]。'], cut: [0, .4] },
+  { dur: 12, say: ['速度會改變，一定有人在推。|是板子，順著[p 這個方向]推水。', '你推我，我就推你。|水用一樣大的[o 力]，反方向推板子。'], cut: [0, .5] },
+  { dur: 10, say: ['力有多大？|看[g 每秒有多少水]要轉彎，乘上[p 速度改變多少]。', '每秒 10 公斤、每秒 10 公尺，轉 90 度：|大約 [o 141 牛頓]，像提著一箱 14 公斤的水。'], cut: [0, .45] },
+  { dur: 3, say: '只看水平方向的力。|如果把水整個折回頭，會是轉 90 度的幾倍？', ask: { options: ['一樣大', '2 倍', '4 倍'], right: 1, yes: '對，2 倍。', no: '想想水平速度：先變成 0，然後呢？' } },
+  { dur: 11, say: ['轉 90 度：把水平速度擋到 0，用掉一份力。', '折回頭：擋到 0 之後，|還要再往回推一次，所以是[o 兩份]。'], cut: [0, .4] },
+  { dur: 2, say: '換你試：左右拖，改變轉彎的角度。|拉到 0 度，力還在嗎？' },
+]
+let ang = 60
+const drag = x => ang = clamp((x - 160) / 480 * 180, 0, 180)
+film({
+  title: '水只是轉個彎，為什麼要出力？', beats, poster: [3, .95], drag, nudge: dx => ang = clamp(ang + dx / 4, 0, 180),
+  note: '<p>一句話帶走：力＝每秒流過的質量 × 速度的改變。速度是箭頭，轉彎也算改變。</p><p>這裡是噴在空氣中的水柱，兩端都是大氣壓，不計摩擦與水重。封閉的彎管還要加上兩端的水壓 pA；板子自己在動時，流速改用相對速度。</p>',
+  next: '<p>下一支：<a href="09-越流越累.html">水怎麼會越流越累？</a></p>',
+  draw(S, now, i) {
+    const th = i < 6 ? PI / 2 : i === 6 ? lerp(PI / 2, PI, S(6, .36, .75)) : lerp(PI, ang * PI / 180, S(7, 0, .4)), R = 95, x0 = 250, y0 = 400, b = 15
+    const pt = (s, o = 0) => { if (s < 0) return [x0 + s, y0 + o]; const q = Math.min(th, s / R), l = Math.max(0, s - R * th); return [x0 + (R + o) * Math.sin(q) + l * Math.cos(q), y0 - R + (R + o) * Math.cos(q) - l * Math.sin(q)] }
+    const s0 = -220, s1 = R * th + 170, line = (o, f = s0, t = s1) => Array.from({ length: 121 }, (_, k) => pt(lerp(f, t, k / 120), o))
+    path([...line(-b), ...line(b).reverse()], { fill: '#2f7fb0', close: true })
+    for (let s = s0 + (now * 190) % 22; s < s1; s += 22) for (const o of [-8, 0, 8]) dot(...pt(s + (o ? 9 : 0), o), 2.6, '#d5f0ff')
+    // 開場：小人撐住板子，一鬆手板子就被沖走
+    const slip = 90 * S(0, .5, .66) * (1 - S(0, .82, .95)), jit = i === 0 ? Math.sin(now * 40) * 1.5 : 0
+    at((slip + jit) * .7, (slip + jit) * .7, () => path(line(b + 7, 0, R * th), { stroke: '#c9d2de', w: 12 }))
+    fade(1 - S(1, 0, .12), () => { const q = pt(R * th / 2, b + 13); at(q[0] + 32 + slip * 1.2, q[1] + 26 + slip * .9, () => diver(0, 36, { strain: slip > 5 ? .3 : .9, lift: slip > 5 ? 1 : 0, now }), slip ? 0 : -.7) })
+    const L = 118, dir = [Math.cos(th), -Math.sin(th)]
+    fade(S(1, .05, .16), () => {
+      arrow(60, y0 - 52, 60 + L, y0 - 52, BLUE, 9)
+      const e = pt(s1 - 140, -46); fade(S(1, .3, .42), () => arrow(e[0], e[1], e[0] + dir[0] * L, e[1] + dir[1] * L, GREEN, 9))
+      text(60 + L / 2, y0 - 88, '進 10 m/s', { color: BLUE, size: 28 })
+      fade(S(1, .3, .42) * (th < 1.7 ? 1 : 0), () => text(e[0] - 14, e[1] + dir[1] * L / 2, '出 10 m/s', { color: GREEN, size: 28, align: 'right' }))
+    })
+    // 右側：箭頭相減
+    const O = i < 6 ? [540, 300] : [lerp(540, 610, S(6, 0, .3)), lerp(300, i === 6 ? 380 : 330, i === 6 ? S(6, 0, .25) : 1)], K = 130, m = S(2, .04, .36), A = [O[0] + K, O[1]], Z = [O[0] + dir[0] * K, O[1] + dir[1] * K]
+    fade(S(2, .02, .08), () => {
+      const from = [60, y0 - 52], e = pt(s1 - 140, -46), q = [lerp(from[0], O[0], m), lerp(from[1], O[1], m)], r = [lerp(e[0], O[0], m), lerp(e[1], O[1], m)]
+      arrow(...q, q[0] + K, q[1], BLUE, 8); arrow(...r, r[0] + dir[0] * K, r[1] + dir[1] * K, GREEN, 8)
+      fade(S(2, .44, .6), () => { const o = 18 * clamp((th - 2) * 1.2); arrow(A[0], A[1] + o, Z[0], Z[1] + o, GOLD, 10) })
+      fade(S(2, .6, .72) * (1 - S(6, 0, .2)), () => text(690, 208, '改變', { color: GOLD, size: 32, align: 'left' }))
+    })
+    // 力
+    const d = [dir[0] - 1, dir[1]], C = pt(R * th / 2, b + 13), f = 62
+    fade(S(3, .06, .2), () => { const q = pt(R * th / 2, -b - 4); arrow(q[0], q[1], q[0] + d[0] * f, q[1] + d[1] * f, GOLD, 9); fade(1 - S(4, 0, .1), () => text(q[0] + d[0] * f - 16, q[1] + d[1] * f - 28, '板推水', { color: GOLD, size: 28 })) })
+    fade(S(3, .5, .62), () => { arrow(C[0], C[1], C[0] - d[0] * f, C[1] - d[1] * f, ORANGE, 12); fade(1 - S(5, .5, 1), () => text(C[0] - d[0] * f + 14, C[1] - d[1] * f + 26, '水推板', { color: ORANGE, size: 30, align: 'left' })) })
+    fade(S(4, .04, .12) * (1 - S(6, 0, .15)), () => { eq(600, 90, [['F', ORANGE], '＝', ['ṁ', BLUE], ['ΔV', GOLD]], 56, S(4, .04, .3)); fade(S(4, .48, .6), () => text(600, 400, '10 × 14.1 ＝ 141 N', { color: ORANGE, size: 34, weight: 650 })) })
+    fade(S(6, .1, .22) * (1 - S(7, 0, .3)), () => { text(600, 90, '水平方向的力', { size: 30 }); const n = 1 - Math.cos(th); box(480, 130, 240, 44, { stroke: LINE, r: 8 }); box(480, 130, 120 * n, 44, { fill: ORANGE, r: 8 }); path([[600, 124], [600, 180]], { stroke: BG, w: 4 }); text(540, 206, '一份', { size: 28, color: DIM }); text(660, 206, '兩份', { size: 28, color: DIM }) })
+    fade(S(7, .4, 1), () => { path([[160, 530], [640, 530]], { stroke: LINE, w: 6 }); grip(160 + ang / 180 * 480, 530, PI / 2); text(600, 70, `轉 ${ang.toFixed(0)}°`, { color: PINK, size: 34 }); text(600, 124, `總力 ${(200 * Math.sin(th / 2)).toFixed(0)} N`, { color: ORANGE, size: 42, weight: 650 }); text(600, 420, `水平 ${(100 * (1 - Math.cos(th))).toFixed(0)} N`, { size: 28 }); text(600, 458, `垂直 ${(100 * Math.sin(th)).toFixed(0)} N`, { size: 28 }) })
+  }
+})
+</script>
+</html>

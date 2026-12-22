@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水怎麼會越流越累？</title>
+<body>
+<script src="../../anim.js"></script>
+<script>
+const beats = [
+  { dur: 10, say: ['一條又長又直的水管，粗細都一樣，|也沒有漏水。', '可是越遠的地方，[p 水壓]越小。|力氣跑去哪了？'], cut: [0, .45] },
+  { dur: 11, say: ['先玩一疊紙牌。|推最上面那張，底下的也會被拖著走。', '一張拖一張，越下面越慢，|最底下貼著桌子，不動。'], cut: [0, .5] },
+  { dur: 11, say: ['水也是一層一層的。|層跟層之間互相拉扯，就是[o 剪應力 τ]。', '兩層[v 速度差]越大，拉得越用力。|[g μ] 是這種液體有多黏。'], cut: [0, .5] },
+  { dur: 11, say: ['水管裡也一樣：|貼著管壁的水不動，越中間越快。', '所以整條管壁，|都在把水[o 往後拉]。'], cut: [0, .6] },
+  { dur: 11, say: ['要讓水繼續走，|後面推的[p 壓力]，就要比前面大。', '每走一段，都要拿一點[p 壓力]去抵銷[o 摩擦]。|這就是越流越累的原因。'], cut: [0, .45] },
+  { dur: 12, say: ['磨掉多少，用這條算：', '管子[h 越長]、[g 越細]，磨掉越多。|[v 流得越快]，也磨掉越多。', '[o f] 是摩擦係數，|看管壁多粗、水流多亂。'], cut: [0, .3, .68] },
+  { dur: 3, say: '假設 f 差不多不變。|[v 流速]變 2 倍，[p 損失]變幾倍？', ask: { options: ['2 倍', '4 倍', '8 倍'], right: 1, yes: '對，4 倍，因為速度有平方。', no: '看公式：速度上面有個平方。' } },
+  { dur: 2, say: '換你試：左右拖，改變流速。|看水壓線掉得多快。' },
+]
+let vel = 1.5
+const drag = x => vel = clamp((x - 160) / 480 * 2.6 + .4, .4, 3)
+film({
+  title: '水怎麼會越流越累？', beats, poster: [4, .95], drag, nudge: dx => vel = clamp(vel + dx / 200, .4, 3),
+  note: '<p>一句話帶走：水被管壁拖住，每走一段就磨掉一點水頭，h<sub>f</sub> ＝ f (L/D) V²/2g。</p><p>「流速 2 倍、損失 4 倍」是水流很亂（紊流）、f 接近不變的情況。水流很慢很整齊（層流）時 f ＝ 64/Re，損失只變 2 倍。例子：L 100 m、D 0.1 m、f 0.02。</p>',
+  next: '<p>下一支：<a href="../相似律/10-小模型.html">小模型怎麼代表大壩？</a></p>',
+  draw(S, now, i) {
+    // 長水管與測壓管
+    const vis = Math.max(1 - S(1, 0, .08), S(3, .0, .1))
+    const prof = S(3, .06, .3) * (1 - S(5, 0, .1)), v = i < 7 ? 1.5 : lerp(1.5, vel, S(7, 0, .3))
+    fade(vis, () => {
+      const y0 = 430, hb = lerp(34, 74, prof), top = y0 - hb, x0 = 40, x1 = 760, drop = i < 7 ? 130 : 20 * v * v / 19.62 * 24, P = x => lerp(110, 110 + drop, (x - x0) / (x1 - x0))
+      box(x0, top, x1 - x0, 2 * hb, { fill: sea(top, top + 2 * hb) })
+      for (let r = -3; r <= 3; r++) { const f = lerp(.8, 1 - (r / 4) ** 2 + .02, prof); for (let k = 0; k < 13; k++) dot(x0 + (now * 62 * v * f + k * 56 + r * 21 + 700) % 720, y0 + r / 4 * hb, 2.8, '#bfe6ff') }
+      for (const s of [-1, 1]) path([[x0, y0 + s * hb], [x1, y0 + s * hb]], { stroke: '#c9d2de', w: 6 })
+      const tubes = 1 - prof
+      fade(Math.max(tubes, S(4, .4, .55)), () => {
+        for (const x of [110, 300, 490, 680]) { for (const s of [-1, 1]) path([[x + s * 11, top], [x + s * 11, 96]], { stroke: DIM, w: 3 }); path([[x, top + 2], [x, P(x)]], { stroke: GOLD, w: 17 }) }
+        fade(i === 0 ? S(0, .45, .6) : 1, () => path([[x0, P(x0)], [x1, P(x1)]], { stroke: PINK, dash: [9, 8] }))
+      })
+      // 速度剖面
+      fade(prof * S(3, .16, .34) * (1 - S(4, .36, .5)), () => { const X = 330, pts = []; for (let k = -10; k <= 10; k++) pts.push([X + 130 * (1 - (k / 10) ** 2), y0 + k / 10 * hb]); path(pts, { stroke: GREEN, w: 4 }); path([[X, top], [X, top + 2 * hb]], { stroke: GREEN, w: 2 }); for (let k = -3; k <= 3; k++) arrow(X, y0 + k / 4 * hb, X + 130 * (1 - (k / 4) ** 2), y0 + k / 4 * hb, GREEN, 4) })
+      fade(prof * S(3, .6, .74), () => { for (const x of [150, 330, 510, 690]) for (const s of [-1, 1]) arrow(x + 40, y0 + s * (hb + 17), x - 40, y0 + s * (hb + 17), ORANGE, 6); fade(1 - S(4, .36, .5), () => text(400, top - 50, '管壁往後拉', { color: ORANGE })) })
+      fade(prof * S(4, .06, .2), () => { for (const q of [-.5, 0, .5]) { arrow(x0 - 30, y0 + q * hb, x0 + 86, y0 + q * hb, GOLD, 9); arrow(x1 + 30, y0 + q * hb, x1 - 34, y0 + q * hb, GOLD, 6) } fade(1 - S(4, .36, .5), () => { text(60, top - 50, '推力大', { color: GOLD, size: 28, align: 'left' }); text(740, top - 50, '推力小', { color: GOLD, size: 28, align: 'right' }) }) })
+      fade(S(5, .02, .1) * (1 - S(7, 0, .2)), () => { box(170, 196, 460, 124, { fill: BG, r: 16, stroke: LINE }); eq(400, 258, [['h_f', GOLD], '＝', ['f', ORANGE], { n: 'L', d: 'D', c: PINK }, { n: 'V²', d: '2g', c: GREEN }], 58, S(5, .04, .3)) })
+      fade(S(7, .3, .9), () => { path([[x0, 110], [x1, 110]], { stroke: DIM, w: 2, dash: [5, 8] }); path([[x1 - 14, 110], [x1 - 14, P(x1)]], { stroke: PINK, w: 5 }); text(400, 50, `流速 ${v.toFixed(1)} m/s，100 m 磨掉 ${(20 * v * v / 19.62).toFixed(1)} m`, { size: 34, color: GOLD, weight: 650 }); path([[160, 525], [640, 525]], { stroke: LINE, w: 6 }); grip(160 + (vel - .4) / 2.6 * 480, 525, Math.PI / 2) })
+    })
+    // 紙牌 → 水層
+    fade(S(1, .06, .14) * (1 - S(3, 0, .07)), () => {
+      const n = 9, h = 26, yb = 440, w = 300, x = 170, push = S(1, .16, .5) * 170 + S(2, 0, .25) * 0, wat = S(2, .02, .2)
+      floor(yb)
+      for (let k = 0; k < n; k++) { const dx = push * k / (n - 1), y = yb - (k + 1) * h; fade(1 - wat, () => box(x + dx, y + 2, w, h - 4, { fill: k % 2 ? '#e9dcc3' : '#fff3dc', r: 5 })); fade(wat, () => box(x + dx, y + 1, w, h - 2, { fill: k % 2 ? '#2b729f' : '#2f7fb0', r: 3 })) }
+      const ty = yb - n * h
+      const hx = x + push - 14
+      fade(S(1, .1, .16) * (1 - wat), () => { box(hx - 96, ty - 4, 96, 24, { fill: '#fff3dc', r: 12 }) })
+      fade(S(1, .55, .68), () => { for (let k = 1; k < n; k += 1) arrow(x + w + push * k / (n - 1) + 8, yb - (k + .5) * h, x + w + push * k / (n - 1) + 8 + 11 * k, yb - (k + .5) * h, GREEN, 4) })
+      fade(S(2, .1, .24) * (1 - S(2, .5, .6)), () => { const k = 5, y = yb - k * h; arrow(x + 150, y - 12, x + 250, y - 12, ORANGE, 7); arrow(x + 250, y + 14, x + 150, y + 14, ORANGE, 7); text(790, y - 16, '上層往前拖', { size: 28, align: 'right' }); text(790, y + 22, '下層往後拉', { size: 28, align: 'right' }) })
+      eq(300, 110, [['τ', ORANGE], '＝', ['μ', BLUE], { n: 'du', d: 'dy', c: GREEN }], 60, S(2, .46, .66))
+      fade(S(2, .7, .8), () => text(440, 112, '每往上一點，快多少', { size: 28, color: GREEN, align: 'left' }))
+    })
+  }
+})
+</script>
+</html>

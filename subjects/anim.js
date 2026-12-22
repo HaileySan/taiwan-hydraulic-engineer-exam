@@ -1,7 +1,7 @@
 // 觀念短片的共用引擎。用法：film({title, beats, draw, drag, note})
 // 畫布座標固定 800 × 560；draw(S, now) 只看時間軸位置，所以任何一刻都能跳過去重畫。
 // 字幕：[p 字] 金、[g 字] 藍、[h 字] 粉、[v 字] 綠、[o 字] 橘；| 換行。
-// S(i, a, b)：第 i 段從 a 到 b（0～1）的平滑進度；還沒播到是 0，播完是 1。
+// S(i, a, b)：第 i 段從 a 到 b（0～1）的平滑進度；還沒播到是 0，播完是 1。S.t：這一段已經播了幾秒。
 const W = 800, H = 560
 const INK = '#f3efe6', DIM = '#8b97a8', BLUE = '#5bb8f5', GOLD = '#ffd166', PINK = '#ff8fa3', BG = '#10151f', GREEN = '#7ee0a0', ORANGE = '#f2a65a', DEEP = '#2d6f9e', LINE = '#48566b'
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -33,12 +33,13 @@ function text(x, y, s, { color = INK, size = 30, align = 'center', math, weight 
   c.font = math ? `italic ${size}px "STIX Two Text","Times New Roman",serif` : `${weight} ${size}px system-ui,"PingFang TC","Noto Sans TC",sans-serif`
   c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y)
 }
-// 一行算式，置中。項目可以是 '＝'、['p', GOLD]、['F_H', PINK]（底線後面是下標）、{ n: 'V²', d: '2g', c: GREEN }（分數）
+// 一行算式，置中。項目可以是 '＝'、['p', GOLD]、['F_H', PINK]（底線後面是下標）、{ n: 'V²', d: '2g', c: GREEN }（分數）、{ r: '2gh', c: GREEN }（根號）
 function eq(x, y, toks, size = 44, show = 1) {
   if (show <= 0) return
   const isMath = s => /^[A-Za-zα-ωΔΣ²³⁄√½¼]{1,3}$/.test(s) && !/^(kN|kPa|sin|cos|tan|log|ln)$/.test(s)
   const seg = toks.map(t => {
     if (t.n) { const w = Math.max(...[t.n, t.d].map(s => { text(0, -999, s, { size: size * .72, math: isMath(s) }); return c.measureText(s).width })); return { ...t, w: w + 8 } }
+    if (t.r) { t.m = !/[一-龥]/.test(t.r); text(0, -999, t.r, { size: size * 1.05, math: t.m }); return { ...t, w: c.measureText(t.r).width + size * .5 } }
     const [s, col = INK] = [].concat(t), [b, sub] = s.split('_'), m = isMath(b), z = m ? size * 1.15 : size
     text(0, -999, b, { size: z, math: m }); const wb = c.measureText(b).width
     let ws = 0; if (sub) { text(0, -999, sub, { size: size * .6 }); ws = c.measureText(sub).width + 2 }
@@ -48,6 +49,7 @@ function eq(x, y, toks, size = 44, show = 1) {
   c.save(); if (show < 1) { c.beginPath(); c.rect(X - 10, y - size * 2, (all + 20) * show, size * 4); c.clip() }
   for (const s of seg) {
     if (s.n) { const q = { color: s.c || INK, size: size * .72 }, cx = X + s.w / 2; text(cx, y - size * .46, s.n, { ...q, math: isMath(s.n) }); text(cx, y + size * .5, s.d, { ...q, math: isMath(s.d) }); path([[X, y], [X + s.w, y]], { stroke: q.color, w: 2.5 }) }
+    else if (s.r) { const q = s.c || INK; path([[X, y + 2], [X + size * .1, y - 2], [X + size * .22, y + size * .42], [X + size * .4, y - size * .55], [X + s.w, y - size * .55]], { stroke: q, w: 3 }); text(X + size * .45, y, s.r, { color: q, size: size * 1.05, math: s.m, align: 'left' }) }
     else { text(X, y, s.b, { color: s.col, size: s.z, math: s.m, align: 'left' }); if (s.sub) text(X + s.wb + 2, y + size * .34, s.sub, { color: s.col, size: size * .6, align: 'left' }) }
     X += s.w + gap
   }
@@ -59,6 +61,10 @@ function sea(top, bottom) { const g = c.createLinearGradient(0, top, 0, Math.max
 function duct(area, N = 240) { const V = [0]; for (let k = 1; k <= N; k++) V.push(V[k - 1] + area((k - .5) / N) / N); return { total: V[N], pos(v) { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; V[m] < v ? a = m : b = m } return (a + (v - V[a]) / (V[b] - V[a])) / N } } }
 // 可拖動的把手
 function grip(x, y, rot = 0) { at(x, y, () => { box(-26, -20, 52, 40, { fill: PINK, r: 20 }); for (const s of [-1, 1]) path([[-9, s * 4], [0, s * 12], [9, s * 4]], { stroke: BG }) }, rot) }
+// 底部滑桿：f 是 0～1；slide(x) 把拖動位置換回 0～1
+function slider(f, y = 525) { path([[160, y], [640, y]], { stroke: LINE, w: 6 }); grip(160 + f * 480, y, Math.PI / 2) }
+const slide = x => clamp((x - 160) / 480)
+const curve = (fn, a, b, n = 80) => Array.from({ length: n + 1 }, (_, k) => fn(lerp(a, b, k / n)))
 const wave = (x, now) => Math.sin(x / 38 + now * 1.6) * 2.5
 function water(x0, x1, top, bottom, now, a = 1) {
   const pts = []; for (let x = x0; x < x1; x += 10) pts.push([x, top + wave(x, now)]); pts.push([x1, top + wave(x1, now)])
@@ -151,7 +157,7 @@ footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}a{color
     bars.forEach((b, k) => b.style.width = (k < i ? 100 : k > i ? 0 : f * 100) + '%')
     const done = i === last && f >= 1
     $('#play').textContent = done ? '↺ 重看' : playing ? '❚❚ 暫停' : '▶ 播放'
-    const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, W, H); at(W / 2, H / 2, () => { const bg = c.createRadialGradient(0, 0, 30, 0, 0, 280); bg.addColorStop(0, '#1a2336'); bg.addColorStop(1, '#10151f00'); c.fillStyle = bg; c.fillRect(-280, -280, 560, 560) }, 0, W / H, 1); draw(S, now, i)
+    const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0); c.fillStyle = BG; c.fillRect(0, 0, W, H); at(W / 2, H / 2, () => { const bg = c.createRadialGradient(0, 0, 30, 0, 0, 280); bg.addColorStop(0, '#1a2336'); bg.addColorStop(1, '#10151f00'); c.fillStyle = bg; c.fillRect(-280, -280, 560, 560) }, 0, W / H, 1); S.t = t; draw(S, now, i)
     $('footer').hidden = idle || i < last      // 結論留到最後才給
   }
   function tick(ms) {
