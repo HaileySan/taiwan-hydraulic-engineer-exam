@@ -152,10 +152,11 @@ const LIST = [
 ]
 
 // ── 播放器 ──
-function film({ title, beats, draw, drag, nudge, poster = [0, .9], note = '' }) {
+// beats[k].drag：這一段也能拖。ask.yes／no 可以是函式。next：[路徑, 標題] 指定下一支，null 就不接
+function film({ title, beats, draw, drag, nudge, poster = [0, .9], note = '', next }) {
   document.title = title
   // 自己在清單的哪裡、下一支是誰
-  const here = decodeURI(location.pathname).normalize('NFC'), all = LIST.flatMap(([, v]) => v), at0 = all.findIndex(([p]) => here.endsWith(p + '.html')), root = '../'.repeat(all[at0] ? all[at0][0].split('/').length - 1 : 2), nx = all[at0 + 1]
+  const here = decodeURI(location.pathname).normalize('NFC'), all = LIST.flatMap(([, v]) => v), at0 = all.findIndex(([p]) => here.endsWith(p + '.html')), root = '../'.repeat(here.split('/subjects/').pop().split('/').length - 1), nx = next === undefined ? all[at0 + 1] : next, can = () => !!drag && (i === last || !!beats[i].drag)
   const mem = { get: k => { try { return localStorage[k] } catch { } }, set: (k, v) => { try { localStorage[k] = v } catch { } } }
   // 每句字幕至少留「字數 ÷ 4.6 ＋ 0.6」秒，留不夠就只把那一句放慢。pace(段, 比例) 是此刻的快慢
   const pace = (b, f) => {
@@ -198,17 +199,17 @@ footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}a{color
   function go(k, f = 0, run = playing) {
     if (idle) { idle = false; document.body.className = ''; $('#start').remove() }
     clearTimeout(timer); i = clamp(k, 0, last); t = beats[i].dur * (calm && !f ? 1 : f); playing = run; answered = false
-    cv.classList.toggle('drag', i === last && !!drag); buttons(); paint()
+    cv.classList.toggle('drag', can()); buttons(); paint()
   }
   function buttons() {
     const ask = beats[i].ask; $('#ask').innerHTML = ''
-    if (i === last) { mem.set('seen:' + (all[at0] || [title])[0], 1); if (nx) $('#ask').innerHTML = `<a href="${root}${nx[0]}.html">下一支：${nx[1]}</a>` }
+    if (i === last) { mem.set('seen:' + here.split('/subjects/').pop().replace(/\.html$/, ''), 1); if (nx) $('#ask').innerHTML = `<a href="${root}${nx[0]}.html">下一支：${nx[1]}</a>` }
     if (ask) ask.options.forEach((o, k) => {
       const b = document.createElement('button'); b.textContent = o; $('#ask').append(b)
       b.onclick = () => {
         if (answered) return
         answered = true; b.className = k === ask.right ? 'yes' : 'no'; $('#ask').children[ask.right].className = 'yes'
-        caption(k === ask.right ? ask.yes : ask.no); timer = setTimeout(() => go(i + 1, 0, !calm), k === ask.right ? 2800 : 4500)
+        const re = k === ask.right ? ask.yes : ask.no; caption(typeof re === 'function' ? re() : re); timer = setTimeout(() => go(i + 1, 0, !calm), k === ask.right ? 2800 : 4500)
       }
     })
   }
@@ -238,20 +239,20 @@ footer{color:${DIM};font-size:15px;margin-top:14px}footer p{margin:4px 0}a{color
   }
   function tick(ms) {
     const dt = Math.min(.05, (ms - prev) / 1000); prev = ms; if (!calm) now += dt
-    if (playing) { const stop = talking ? Math.min(...cuts().filter(x => x > t + 1e-6), beats[i].dur) - .001 : beats[i].dur; t = Math.max(t, Math.min(stop, t + dt * rate * pace(beats[i], t / beats[i].dur))); if (t >= beats[i].dur && i < last && !beats[i].ask) { i++; t = 0; cv.classList.toggle('drag', i === last && !!drag); buttons() } }
+    if (playing) { const stop = talking ? Math.min(...cuts().filter(x => x > t + 1e-6), beats[i].dur) - .001 : beats[i].dur; t = Math.max(t, Math.min(stop, t + dt * rate * pace(beats[i], t / beats[i].dur))); if (t >= beats[i].dur && i < last && !beats[i].ask) { i++; t = 0; cv.classList.toggle('drag', can()); buttons() } }
     paint(); requestAnimationFrame(tick)
   }
   const toggle = () => { if (i === last && t >= beats[i].dur) go(0, 0, true); else if (calm || (beats[i].ask && t >= beats[i].dur)) go(i + 1); else playing = !playing }
   $('#play').onclick = toggle; $('#prev').onclick = () => go(i - 1); $('#fwd').onclick = () => go(i + 1)
   document.querySelectorAll('#seg button').forEach((b, k) => b.onclick = () => go(k))
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height] }
-  cv.onpointerdown = e => { if (i === last && drag) { cv.setPointerCapture(e.pointerId); drag(...pt(e)) } else toggle() }
-  cv.onpointermove = e => { if (i === last && drag && cv.hasPointerCapture(e.pointerId)) drag(...pt(e)) }
+  cv.onpointerdown = e => { if (can()) { cv.setPointerCapture(e.pointerId); drag(...pt(e)) } else toggle() }
+  cv.onpointermove = e => { if (can() && cv.hasPointerCapture(e.pointerId)) drag(...pt(e)) }
   onkeydown = e => {
     if (idle) return
     const onCanvas = document.activeElement === cv
     if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); toggle() }
-    else if (nudge && onCanvas && i === last && e.key.startsWith('Arrow')) { e.preventDefault(); nudge(...{ ArrowUp: [0, -9], ArrowDown: [0, 9], ArrowLeft: [-20, 0], ArrowRight: [20, 0] }[e.key]) }
+    else if (nudge && onCanvas && can() && e.key.startsWith('Arrow')) { e.preventDefault(); nudge(...{ ArrowUp: [0, -9], ArrowDown: [0, 9], ArrowLeft: [-20, 0], ArrowRight: [20, 0] }[e.key]) }
     else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1)
   }
   const size = () => { TK = cv.clientWidth < 520 ? 1.14 : 1; cv.width = Math.round(cv.clientWidth * Math.min(3, devicePixelRatio)); cv.height = Math.round(cv.width * H / W); paint() }

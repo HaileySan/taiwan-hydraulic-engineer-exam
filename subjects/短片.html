@@ -16,7 +16,9 @@ li b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-conte
 <script src="anim.js"></script>
 <script>
 const seen = p => { try { return localStorage['seen:' + p] } catch { } }
+const FIRST = { 流體力學: ['01-流體力學/流體力學的本質', '先看整科：一張圖，看完整科流體力學'] }, SOLVE = { 流體力學: [['01-流體力學/靜水壓/解題-106一', '解題：106 年第一題，頂住閘門']] }
+const row = (p, t, n) => `<li class="${seen(p) ? 'seen' : ''}"><a href="${p}.html"><b>${seen(p) ? '✓' : n}</b>${t}</a></li>`
 const todo = LIST.flatMap(([, v]) => v).find(([p]) => !seen(p)) || LIST[0][1][0]
 go.href = todo[0] + '.html'; go.textContent = '▶ 接著看：' + todo[1]
-list.innerHTML = LIST.map(([s, v]) => `<h2>${s}<small>看過 ${v.filter(([p]) => seen(p)).length}／${v.length}</small></h2><ol>${v.map(([p, t], k) => `<li class="${seen(p) ? 'seen' : ''}"><a href="${p}.html"><b>${seen(p) ? '✓' : k + 1}</b>${t}</a></li>`).join('')}</ol>`).join('')
+list.innerHTML = LIST.map(([s, v]) => `<h2>${s}<small>看過 ${v.filter(([p]) => seen(p)).length}／${v.length}</small></h2><ol>${FIRST[s] ? row(...FIRST[s], '★') : ''}${v.map(([p, t], k) => row(p, t, k + 1)).join('')}${(SOLVE[s] || []).map(([p, t]) => row(p, t, '題')).join('')}</ol>`).join('')
 </script>

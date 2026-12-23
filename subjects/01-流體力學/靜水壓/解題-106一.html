@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解題｜106 年第一題：頂住閘門</title>
+<body>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script>
+// 閘門在 x＝0、z＝0，鉸鏈 y＝0、上緣 A y＝0.9 m。z 往水箱裡是負的，轉 90° 後水就在左邊
+const BT = .6, HT = .9, YT = 1.2, G = 9.81, S1 = 330, KP = 16                  // 1 m＝330；1 kPa 畫成 16
+let p0 = 3.15, guess = .62, FA = 1.2, swing = 0, before = 0
+const need = p => (p * HT * BT * .45 + G * HT / 2 * HT * BT * .3) / HT           // A 要出的力，kN
+const field = Field(`vec4 F(vec2 p){ // U0 氣壓
+ float d=min(-p.x,min(p.x+.95,min(p.y+.2,1.2-p.y)));
+ float v=(U[0]+9.81*max(.9-p.y,0.))/13.;return vec4(p.y>.9?v*.8:v,0,0,d);}`)
+// 正面 → 側面：真的把箱子轉過去（正投影），轉的途中稍微俯視才看得出立體
+let turn = 0, ox = 400
+function T(x, y, z) { const a = turn * Math.PI / 2, f = .32 * Math.sin(2 * a), X = x * Math.cos(a) + z * Math.sin(a), D = z * Math.cos(a) - x * Math.sin(a); const k = S1 * (1 - .3 * Math.sin(2 * a)); return [ox + 60 * Math.sin(2 * a) + X * k, 440 - 40 * Math.sin(2 * a) - (y * Math.cos(f) + D * Math.sin(f)) * k] }
+const quad = (a, o) => path(a.map(p => T(...p)), { close: true, ...o })
+function tank3() {
+  const x0 = -.72, x1 = .72, z = -.95, y0 = -.2, ink = col('ink')
+  quad([[x0, y0, z], [x1, y0, z], [x1, YT, z], [x0, YT, z]], { stroke: GREY, w: 1.5 })
+  for (const x of [x0, x1]) quad([[x, y0, 0], [x, y0, z], [x, HT, z], [x, HT, 0]], { fill: '#a9cbd666' })
+  quad([[x0, y0, 0], [x1, y0, 0], [x1, HT, 0], [x0, HT, 0]], { fill: '#c5dce388' })
+  quad([[x0, HT, 0], [x1, HT, 0], [x1, HT, z], [x0, HT, z]], { fill: '#9cc6d599', stroke: '#3c7fa3', w: 2 })
+  for (const x of [x0, x1]) for (const y of [y0, YT]) path([T(x, y, 0), T(x, y, z)], { stroke: ink, w: 2 })
+  quad([[x0, y0, 0], [x1, y0, 0], [x1, YT, 0], [x0, YT, 0]], { stroke: ink, w: 4 })
+  quad([[-.3, 0, 0], [.3, 0, 0], [.3, HT, 0], [-.3, HT, 0]], { fill: '#e9dcbf', stroke: ink, w: 4 })
+  path([T(-.33, 0, 0), T(.33, 0, 0)], { stroke: '#7d6244', w: 9 })
+}
+// 側面圖。紙上和鏡子裡共用。a＝門打開的角度
+function side(a = 0) {
+  const ink = col('ink'), wall = glow ? '#c6d3e2' : INKP
+  if (!glow) { path(PP([[-.95, -.2], [0, -.2], [0, HT], [-.95, HT]]), { fill: WASH, close: true }) }
+  path(PP([[-.95, HT], [0, HT]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 3 })
+  path(PP([[0, 0], [0, -.2], [-.95, -.2], [-.95, YT], [0, YT], [0, HT]]), { stroke: wall, w: 5 })
+  level(-.72, HT)
+  const [hx, hy] = P(0, 0); at(hx, hy, () => { box(-5, -HT * S1, 11, HT * S1, { fill: glow ? '#e8d9b0' : '#b99a5c', stroke: ink, lw: 2 }) }, a)
+  dot(hx, hy, 10, '#7d6244'); dot(hx, hy, 4, SHEET)
+}
+const shine = (x, y, r, now, more) => lens(x, y, r, () => { field(x, y, r, now, [p0], { lines: 6 }); side(swing); more && more() })
+// 一排向右推的壓力箭頭，尾端連線就是壓力圖
+function push(show, p = p0, k = KP) {
+  const [gx] = P(0, 0), L = y => (p + G * (HT - y)) * k
+  fade(.28 * show, () => path([[gx, P(0, HT)[1]], [gx - L(HT) * show, P(0, HT)[1]], [gx - L(0) * show, P(0, 0)[1]], [gx, P(0, 0)[1]]], { fill: GOLD, close: true }))
+  for (let n = 0; n <= 9; n++) { const y = n / 10 * HT + .03; if (L(y) * show > 6) arrow(gx - L(y) * show, P(0, y)[1], gx - 7, P(0, y)[1], GOLD, 4) }
+}
+function force(y, L, k, w = 11) { const [gx, gy] = P(0, y); arrow(gx - L, gy, gx - 7, gy, k, w) }
+const beats = [
+  { dur: 15, say: ['這是 106 年第一題，20 分。|圖是從正面看水箱上的一片閘門。', '門寬 0.6、高 0.9 公尺，鉸鏈在下緣，|水面剛好到上緣 A。', '水面上的空氣也有壓力，3.15 kPa。|A 最少要出多少力，門才不會開？'], cut: [0, .3, .62] },
+  { dur: 10, say: ['卡住的原因是：正面圖看不到力。', '把水箱轉 90 度，改從側面看。', '水在左邊，把門往右推；|A 要往左頂，門才關得住。'], cut: [0, .24, .56] },
+  { dur: 2, drag: true, say: '先猜：水和空氣的總推力，落在門的哪裡？|[p 上下拖動箭頭]，放好再按。', ask: { options: ['我放好了'], right: 0, yes: () => { beats[7].say = `兩支合起來，落在離鉸鏈 [p 0.36 公尺]。|你剛剛猜 ${guess.toFixed(2)}，${Math.abs(guess - .3625) < .05 ? '很準。' : guess > .3625 ? '下面推得比你想的更用力。' : '上面也有出力，沒那麼低。'}`; return '記住你的位置。|現在拿鏡子照照看。' } } },
+  { dur: 15, say: ['最上緣沒有水深，但是空氣在推。|所以起點不是 0，是 [p 3.15]。', '往下每深一點，水壓就多一點。', '到鉸鏈，水深 0.9 公尺：|3.15 ＋ 9.81 × 0.9 ＝ [p 11.98 kPa]。'], cut: [0, .4, .62] },
+  { dur: 13, say: ['這個斜斜的形狀不好算。|切一刀，就變成兩塊好算的。', '[v 空氣]：上下都是 3.15，是長方形。', '[g 水]：從 0 長到 8.83，是三角形。'], cut: [0, .42, .7] },
+  { dur: 15, say: ['力，就是壓力圖的面積，乘上門寬 0.6。', '[v 空氣]是長方形：|3.15 × 0.9 × 0.6 ＝ [v 1.701 kN]。', '[g 水]是三角形，多乘一個 ½：|½ × 8.829 × 0.9 × 0.6 ＝ [g 2.384 kN]。'], cut: [0, .26, .62] },
+  { dur: 13, say: ['兩支力，各自落在圖形的平衡點。', '[v 長方形]在正中間，|離鉸鏈 0.45 公尺。', '[g 三角形]胖的那頭在下面，|離鉸鏈三分之一高，0.30 公尺。'], cut: [0, .26, .6] },
+  { dur: 8, say: '兩支合起來，落在離鉸鏈 [p 0.36 公尺]。|上面有出力，下面推得更用力。' },
+  { dur: 2, say: '鉸鏈也有出力，可是不知道多大。|要對哪一點取力矩？', ask: { options: ['對 A', '對鉸鏈', '對門中央'], right: 1, yes: '對。鉸鏈的力通過鉸鏈，力臂是 0，|整個消失，剩一個未知數。', no: '選鉸鏈。鉸鏈的力在那裡力臂是 0，|未知數就少一個。' } },
+  { dur: 17, say: ['想成一根槓桿，支點在鉸鏈。|往右翻的，要等於往左頂的。', '往右翻：[v 1.701 × 0.45] ＋ [g 2.384 × 0.30]|＝ 1.481 kN·m。', 'A 的力臂是整個門高 0.9：|1.481 ÷ 0.9 ＝ [p 1.645 kN]。'], cut: [0, .28, .64] },
+  { dur: 11, say: ['寫完檢查一下。總推力是 4.085，|如果落在正中間，A 要出一半，2.04。', '實際上落點偏向鉸鏈，|鉸鏈多扛一些，A 比 2.04 小。1.645 合理。'], cut: [0, .5] },
+  { dur: 2, say: '收走鏡子，換你。|水箱改成跟大氣相通，A 要出多少力？', ask: { options: ['0.79 kN', '1.19 kN', '1.65 kN'], right: 0, yes: '對。只剩三角形：|[g 2.384] × 0.30 ÷ 0.9 ＝ 0.79。', no: '空氣那塊不見了，只剩三角形：|[g 2.384] × 0.30 ÷ 0.9 ＝ 0.79。' } },
+  { dur: 3, say: '換你頂：左右拖 A 的箭頭，|剛好頂住要多少？滑桿改空氣壓力。' },
+]
+let hold, S_i = 0
+film({
+  title: '解題｜106 年第一題：頂住閘門', beats, poster: [0, .28], next: null,
+  drag: (x, y) => { if (y > 485 && S_i > 2) p0 = +(6 * clamp((x - 440) / 270)).toFixed(2); else if (S_i === 2) guess = clamp((P(0, 0)[1] - y) / S1, .05, .85); else FA = +clamp((x - 348) / 110, 0, 3.6).toFixed(2) },
+  nudge: (dx, dy) => { if (S_i === 2) guess = clamp(guess - dy / S1, .05, .85); else FA = +clamp(FA + dx / 400, 0, 3.6).toFixed(2) },
+  note: `<p>帶走三步：<b>畫壓力圖 → 切成長方形和三角形 → 對鉸鏈取力矩。</b>閘門題幾乎都這樣開始。</p><p>題目沒給水的單位重，這裡用 9.81 kN/m³。水箱的深度和鉸鏈以下的高度原題沒標，是示意。答案經兩個模型各自求解一致，文字版在 <code>solutions/流體力學/106-一.md</code>。</p>`,
+  draw(S, now, i) {
+    S_i = i; const last = beats.length - 1, full = 900; if (i < last) p0 = 3.15
+    turn = S(1, .22, .52); ox = lerp(400, 340, turn); cam = { x: 60 / S1, y: 160 / S1, z: S1 }          // P(0,0)＝(340, 440)
+    paper()
+    const flat = S(1, .5, .56), sweep = S(3, .02, .5), open = S(3, .56, .7), split = S(4, .12, .36), off = S(11, 0, .8)
+    // 正面圖
+    fade(1 - flat, () => {
+      tank3()
+      fade(1 - S(1, .16, .24), () => {
+        const g = T(0, HT, 0); dot(g[0], g[1], 8, INKP); say(g[0], g[1] - 26, 'A', 'ink', { size: 32 }); say(400, 250, '閘門', 'ink', { size: 30 }); say(400, 80, 'p ＝ 3.15 kPa', 'v', { size: 30 }); say(570, 300, '水', 'g', { size: 30 }); say(552, 442, '鉸鏈', 'ink', { size: 26 })
+        fade(.35 + .65 * S(0, .3, .42), () => { path([[272, 143], [272, 440]], { stroke: col('h'), w: 3 }); for (const y of [143, 440]) path([[262, y], [282, y]], { stroke: col('h'), w: 3 }); say(222, 292, '0.9 m', 'h', { size: 30 }); path([[301, 474], [499, 474]], { stroke: col('h'), w: 3 }); for (const x of [301, 499]) path([[x, 464], [x, 484]], { stroke: col('h'), w: 3 }); tag(400, 474, '0.6 m', 'h', { size: 28 }) })
+      })
+    })
+    // 側面圖
+    if (i < last) swing = 0
+    fade(flat, () => {
+      side(swing)
+      fade(S(1, .56, .66) * (1 - S(3, 0, .06) + off) * (i < last), () => { say(150, 92, off ? '通大氣，0 kPa' : '空氣', 'v'); say(120, 330, '水', 'g', { size: 32 }); say(560, 330, '外面是大氣', 'dim'); say(378, 470, '鉸鏈', 'dim', { align: 'left' }) })
+      const [ax, ay] = P(0, HT)
+      fade(S(1, .72, .86), () => { if (i < 3 || i === 11) { arrow(ax + 150, ay, ax + 9, ay, col('o'), 10); say(ax + 186, ay - 2, i === 11 ? 'F ＝？' : 'F ？', 'o', { size: 34, align: 'left' }) } })
+      say(ax + 20, ay - 28, 'A', 'ink', { size: 30, align: 'left' })
+      if (i === 1) fade(S(1, .6, .72), () => { for (let n = 1; n < 5; n++) arrow(ax - 90, ay + n * 60, ax - 9, ay + n * 60, col('p'), 7) })
+      if (i === 2) { const [gx, gy] = P(0, guess); arrow(gx - 190, gy, gx - 9, gy, col('p'), 13); grip(gx - 190, gy); tag(gx + 24, gy, `離鉸鏈 ${guess.toFixed(2)} m`, 'p', { align: 'left', size: 28 }) }
+      if (i === 11) fade(off, () => { say(190, 230, '水深 0.9 m', 'h', { size: 28 }); say(560, 240, '門寬 0.6 m', 'h', { size: 28 }) })
+    })
+    // 鏡子裡
+    const r = i < 3 ? 0 : lerp(lerp(0, 122, S(3, 0, .06)), full, open) * (1 - off)
+    if (i >= 3 && i < last && r > 3) {
+      const ly = lerp(150, 400, sweep), gx = P(0, 0)[0], ya = P(0, HT)[1], yh = P(0, 0)[1]
+      shine(lerp(300, 400, open), lerp(ly, 280, open), r, now, () => {
+        const w1 = 3.15 * KP, w2 = G * HT * KP, X1 = lerp(gx, 520, split), X2 = lerp(gx - w1, 732, split), both = 1 - S(4, .06, .14), back = S(7, .05, .3)
+        if (i === 3) push(1)
+        fade(S(3, .7, .78) * both, () => { tag(gx + 24, ya + 2, '上緣 3.15 kPa', 'p', { align: 'left', size: 28 }); tag(gx + 24, yh - 6, '鉸鏈 11.98 kPa', 'p', { align: 'left', size: 28 }); tag(gx + 24, (ya + yh) / 2, '每深 1 m，多 9.81', 'dim', { align: 'left' }) })
+        // 切成兩塊，搬到右邊各自算
+        if (i >= 4 && i < 9) fade(1 - S(8, 0, .6), () => {
+          path([[X1, ya], [X1 - w1, ya], [X1 - w1, yh], [X1, yh]], { fill: '#7ee0a055', stroke: GREEN, close: true }); path([[X2, ya], [X2 - w2, yh], [X2, yh]], { fill: '#5bb8f555', stroke: BLUE, close: true })
+          fade(1 - S(6, 0, .1), () => {
+            fade(S(4, .42, .52), () => { tag(X1 - w1 / 2, 52, '空氣', 'v', { size: 30 }); tag(X1 - w1 / 2, yh + 30, '3.15', 'v', { size: 26 }) })
+            fade(S(4, .7, .8), () => { tag(X2 - w2 / 2, 52, '水', 'g', { size: 30 }); tag(X2 - w2 / 2, yh + 30, '8.83', 'g', { size: 26 }) })
+          })
+          fade(S(5, .4, .52), () => tag(X1 - w1 / 2, 508, '1.701 kN', 'v', { size: 32 })); fade(S(5, .78, .9), () => tag(X2 - w2 / 2, 508, '2.384 kN', 'g', { size: 32 }))
+          // 各自的平衡點
+          const lever = (x, w, y, t, k, a, c0) => fade(a, () => { const Y = P(0, y)[1]; arrow(x - w, Y, x - 2, Y, c0, 11); path([[x + 14, Y], [x + 14, yh]], { stroke: c0, w: 3 }); tag(x + 8, (Y + yh) / 2, t, k, { size: 26 }) })
+          lever(X1, w1 + 44, .45, '0.45', 'v', S(6, .28, .4), GREEN); lever(X2, w2 * .82, .3, '0.30', 'g', S(6, .62, .74), BLUE)
+        })
+        // 合力、你猜的
+        if (i === 7 || i === 8) fade(back * (1 - S(8, 0, .6)), () => { force(.3625, 235, GOLD, 14); tag(gx - 200, P(0, .3625)[1] + 38, '合力 4.085 kN', 'p', { size: 28 }); fade(S(7, .3, .5), () => { const y = P(0, guess)[1]; path([[gx - 170, y], [gx - 10, y]], { stroke: INK, w: 3, dash: [8, 7] }); tag(gx - 214, y - (Math.abs(guess - .3625) < .12 ? 44 : 0), '你猜的', 'ink', { size: 24 }) }) })
+        if (i === 8) fade(S(8, .3, 1), () => { const [x, y] = P(0, 0); arrow(x + 120, y + 30, x + 12, y + 4, '#c6d3e2', 7); tag(x + 128, y + 34, '鉸鏈的力？', 'dim', { align: 'left' }) })
+        // 槓桿
+        if (i >= 8 && i <= 10) {
+          const arm = (x, y, t, k, a, m = y / 2) => fade(a, () => { path([[x, P(0, y)[1]], [x, yh]], { stroke: ON[k][1], w: 3 }); for (const q of [P(0, y)[1], yh]) path([[x - 8, q], [x + 8, q]], { stroke: ON[k][1], w: 3 }); tag(x, P(0, m)[1], t, k, { size: 26 }) })
+          const a = S(8, .4, 1), b = S(9, .62, .74)
+          fade(a, () => { force(.45, 110, GREEN); force(.3, 150, BLUE); tag(gx - 116, P(0, .45)[1] - 30, '1.701', 'v', { align: 'right', size: 28 }); tag(gx - 160, P(0, .3)[1], '2.384', 'g', { align: 'right', size: 28 }) })
+          arm(382, .3, '0.30', 'g', S(9, .28, .38)); arm(444, .45, '0.45', 'v', S(9, .28, .38)); arm(484, .9, '0.90', 'o', b, .64)
+          fade(a, () => { arrow(gx + 150, ya, gx + 9, ya, ORANGE, 13); tag(gx + 164, ya, b > .5 ? '1.645 kN' : 'F ？', b > .5 ? 'p' : 'o', { align: 'left', size: b > .5 ? 38 : 32 }) })
+          fade(S(9, .4, .5) * (1 - S(10, 0, .1)), () => { say(662, 226, '往右翻', 'dim', { size: 24 }); say(662, 264, '1.481', 'ink', { size: 38 }); say(662, 300, 'kN·m', 'dim', { size: 24 }) })
+          fade(S(10, .1, .2), () => { say(655, 226, '落在正中間', 'dim', { size: 24 }); say(655, 262, '2.04', 'ink', { size: 36 }); fade(S(10, .5, .6), () => { say(655, 322, '實際偏向鉸鏈', 'dim', { size: 24 }); say(655, 358, '1.645', 'p', { size: 36 }) }) })
+        }
+      })
+    }
+    // 自己頂
+    if (i === last) fade(S(last, .1, .8), () => {
+      const n = need(p0), dt = Math.min(.05, Math.max(0, now - before)), goal = FA < n - .012 ? Math.min(.5, .12 + (n - FA) * .35) : 0; swing += (goal - swing) * Math.min(1, dt * 5)
+      shine(248, 300, 172, now, () => push(1, p0, 11))
+      const [hx, hy] = P(0, 0), ax = hx + Math.sin(swing) * HT * S1, ay = hy - Math.cos(swing) * HT * S1, L = 40 + FA * 95
+      if (swing > .03) for (let k = 0; k < 26; k++) { const f = (now * 1.3 + k * .137) % 1, y = .1 + (k * .618 % 1) * .75; dot(hx + 12 + f * 150 * (swing + .4), P(0, y)[1] + f * f * 130, 4 * (1 - f * .5), '#4b9cc4') }
+      arrow(ax + 12 + L, ay, ax + 12, ay, col('o'), 12); grip(ax + 12 + L, ay, Math.PI / 2)
+      const ok = FA >= n - .012; tag(592, 226, `你出 ${FA.toFixed(2)} kN`, 'o', { size: 32 }); tag(592, 280, ok ? (FA < n + .05 ? '剛好頂住！' : '頂住了，還可以再小') : '頂不住，門開了', ok ? 'v' : 'h', { size: 28 }); say(592, 326, `至少要 ${ok ? n.toFixed(2) : '？'}`, 'dim', { size: 24 })
+      path([[440, 520], [710, 520]], { stroke: '#b9ad95', w: 7 }); grip(440 + p0 / 6 * 270, 520, Math.PI / 2); say(575, 472, `空氣 ${p0.toFixed(2)} kPa`, 'v')
+    })
+    before = now
+    hold && hold(S, i)
+  }
+})
+hold = answerSheet(`<details><summary>看原題文字</summary>矩形閘門設置於一個密閉式水箱，其寬度為 0.6 m，高度為 0.9 m，沿閘門下端設有旋轉鉸鏈（hinge），可供水箱開啟之用，如圖所示。今注水達閘門上緣端 A 處，並知水面上之水箱壓力為 3.15 kPa（gage），試計算確保閘門封閉時，在閘門 A 處最少需要施作之力。（20 分）<small>106 年水利工程技師，流體力學第一題。圖依原卷重畫。</small></details><h2>作答紙：照這樣寫</h2>`, [
+  [1, .6, '取錶壓，門外為 0。深度 <i>h</i> 從水面 A 往下量，<i>γ</i> ＝ 9.81 kN/m³。'],
+  [3, .66, '<i>p</i>(<i>h</i>) ＝ 3.15 ＋ 9.81<i>h</i><br>A 處 3.15 kPa；鉸鏈處 3.15 ＋ 9.81 × 0.9 ＝ 11.98 kPa'],
+  [5, .5, '<i>F</i>₁ ＝ 3.15 × 0.9 × 0.6 ＝ 1.701 kN<small>均勻的空氣壓力，離鉸鏈 0.45 m</small>'],
+  [5, .88, '<i>F</i>₂ ＝ ½ × (9.81 × 0.9) × 0.9 × 0.6 ＝ 2.384 kN<small>三角形的水壓，離鉸鏈 0.9 ÷ 3 ＝ 0.30 m</small>'],
+  [9, .5, 'Σ<i>M</i><sub>鉸</sub> ＝ 0：<i>F</i> × 0.9 ＝ 1.701 × 0.45 ＋ 2.384 × 0.30 ＝ 1.481'],
+  [9, .8, '<span class="ans"><i>F</i> ＝ 1.65 kN，作用在 A，垂直閘門、往水箱內推。</span>'],
+])
+</script>
+</html>

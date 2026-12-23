@@ -2,218 +2,171 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>流體力學的本質｜跟著一團水</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
-b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
-nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
-h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
-.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
-input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
-details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
-@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
-</style>
-<main>
-<header><b>流體力學　／　跟著一團水</b><small>互動實驗 · 01 – 05</small></header>
-<h1>水往哪裡走？誰在推它？</h1>
-<nav aria-label="選擇實驗"></nav>
-<section>
-<h2 id="question"></h2>
-<canvas role="img" aria-describedby="idea"></canvas>
-<div class="row">
-<label><span id="variable"></span><output></output><input type="range"></label>
-<button id="demo">自動調整</button><button id="play">暫停</button>
-</div>
-</section>
-<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
-<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
-<footer><small id="ref"></small><button id="next"></button></footer>
-</main>
+<title>一張圖，看完整科流體力學</title>
+<body>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
 <script>
-const $=s=>document.querySelector(s), canvas=$('canvas'),c=canvas.getContext('2d')
-const scenes=[
-['水量','管子變窄，同一團水會怎樣？','出口面積占入口',25,100,50,'%',
-'看金色水段。它變薄，也變長，體積仍然一樣。虛線框固定在管上，每秒進、出的水量相等。',
-'把出口縮到一半。每秒要通過同樣多的水，出口平均流速就得加倍。',
-'Q = A₁V₁ = A₂V₂','固定流量 1 m³/s，入口面積 1 m²。每個設定都是一個穩定流況。水不可壓縮，矩形管寬度固定，金色水段代表 0.5 m³。自動調整時只比較各個穩定流況。','F09 · 控制體積與連續方程'],
-['能量','水加速的能量從哪裡來？','出口面積占入口',25,100,50,'%',
-'同一根水平管，前後的壓力差推動水加速。看兩支測壓管，出口越窄，下游水柱越低。',
-'先把出口開到 100%，再縮到 25%。看測壓管上方金色的速度水頭如何補上水柱的落差。',
-'p₁/ρg + V₁²/2g = p₂/ρg + V₂²/2g','沿水平中心流線，穩定、忽略損失、無泵。測壓管通大氣，藍色為壓力水頭，金色為額外標出的速度水頭，合計 1 m。若有摩擦，下游總水頭會降低。','F10–12 · 白努利方程'],
-['推力','速率沒變，為什麼還有力？','轉角',0,90,75,'°',
-'水向上轉彎，動量的變化指向左上方，導板就受到水往右下方的反作用力。兩支箭頭等長、反向。',
-'把轉角拉回 0°。水仍在流，卻不再需要導板幫它轉彎。',
-'F = ṁ |V₂ − V₁| = 2ṁV sin(θ/2)','俯視自由水柱沿光滑導板轉向。兩端均為大氣壓，忽略摩擦，速率 2 m/s，質量流率 10 kg/s。V₂ − V₁ 是向量差。','F14–17 · 動量方程'],
-['靜水壓','水沒動，為什麼還能推牆？','水深',1,4,3,' m',
-'底層的水要托住上方的水重。壓力向各方向作用，在直牆上就形成水平推力，越深越大。',
-'把水深從 2 m 加到 4 m。底部錶壓加倍，受壓面積也加倍，整面牆的合力變成四倍。',
-'p = ρgh　　 F = ½ρgbH²','開口水槽，牆外為大氣。h 是距水面的深度，H 是總水深，牆寬 b = 1 m。金色箭頭長度代表當地錶壓。自動調整比較不同靜止水位。','F01–08 · 靜水壓與合力'],
-['縮尺','河道縮小，水也要跑慢多少？','長度縮為 1 / ',1,16,4,'',
-'看兩列金點跑完各自的河段。模型的水速較慢，路程卻縮得更多，所以反而先到。',
-'把長度縮到 1/4。水速要縮到 1/2，通過時間也縮到 1/2，重力和慣性的相對影響才相同。',
-'Fr = V/√(gL)　　 Vₘ/Vₚ = tₘ/tₚ = √(Lₘ/Lₚ)','同一重力場、幾何相似、重力主導的明渠，特徵水深也按比例縮小。若黏性主導，改看雷諾數。圖中為側視示意。','F22–24 · 福祿相似律']]
-let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
-let w,h,fs,phase,area=50
-const range=$('input'),gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6'
-function select(i){
- index=i; t=elapsed=0
- const [name,q,key,min,max,value,unit,idea,tip,math,note,ref]=scenes[i]
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('#question').textContent=q; $('#variable').textContent=key
- Object.assign(range,{min,max,step:i===3 ? .1 : 1,value:i<2?area:value})
- $('#idea').textContent=idea;$('#try').textContent=tip;$('#math').textContent=math
- $('#note').textContent=note+'　取水密度 1,000 kg/m³，g = 9.81 m/s²。'
- $('#ref').textContent=ref;$('#next').textContent=i===4?'回到水量 ↺':'下一幕 · '+scenes[i+1][0]+' →'
- auto=i===3&&playing; phase=Math.acos(1-2*(range.value-min)/(max-min))
- update()
-}
-scenes.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
-$('#next').onclick=()=>select((index+1)%5)
-range.oninput=()=>{auto=false;update()}
-$('#demo').onclick=()=>{
- const a=+range.min,b=+range.max
- phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0
- auto=!auto;if(auto)playing=true; update()
-}
-$('#play').onclick=()=>{playing=!playing;if(playing&&index===3)auto=true;update()}
-function update(){
- if(index<2)area=+range.value
- $('output').textContent=range.value+scenes[index][6]
- $('#demo').textContent=auto?'固定數值':'自動調整'
- $('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
- $('#play').hidden=index===3&&!auto
- draw()
-}
-function line(points,color,width=1,dash=[]){
- c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])
-}
-function fill(points,color){
- c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()
-}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function label(x,y,str,color=ink,size=fs){
- c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y)
-}
-function arrow(x,y,X,Y,color){
- const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45)
- line([[x,y],[X,Y]],color,2.4)
- fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)
-}
-function water(top,bottom){
- let g=c.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#168fa7');g.addColorStop(1,'#104675');return g
-}
-function pipe(r,energy){
- const y=h*(energy ? .655 : .46),d=h*(energy ? .117 : .22),L=w*.92,x0=w*.04
- // Cumulative volume in an 8 m duct. Invert it so tracers sweep equal volumes per second.
- const A=u=>1-(1-r)*(.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(u-.34)/.32))))
- const P=(u,v)=>[x0+L*u,y+v*d*A(u)]
- const V=[0],N=320
- for(let j=1;j<=N;j++)V.push(V[j-1]+8*A((j-.5)/N)/N)
- function pos(s){
-  let lo=0,hi=N
-  while(hi-lo>1){let m=(lo+hi)>>1;if(V[m]<s)lo=m;else hi=m}
-  return (lo+(s-V[lo])/(V[hi]-V[lo]))/N
- }
- const edge=v=>Array.from({length:101},(_,j)=>P(j/100,v))
- fill([...edge(-1),...edge(1).reverse()],water(y-d,y+d))
- for(let v=-.75;v<1;v+=.25)line(edge(v),'#bdefff30')
- for(let j=0;j<7;j++)for(let s=(t+j*.127)%.37;s<V[N];s+=.37)dot(...P(pos(s),(j-3)*.25),1.8,'#cafbffac')
- const end=(t+1.9)%(V[N]+.5)
- const band=v=>Array.from({length:41},(_,j)=>P(pos(Math.min(V[N],Math.max(0,end-.5+j/80))),v))
- fill([...band(-1),...band(1).reverse()],'#ffcb60c9')
- for(let v of [-1,1])line(edge(v),ink,2)
- if(!energy){
-  const a=P(.2,0)[0],b=P(.8,0)[0],z=d+14
-  line([[a,y-z],[b,y-z],[b,y+z],[a,y+z],[a,y-z]],blue,1.7,[5,5])
-  label(w/2,y-z-18,'固定的控制體積',blue)
-  label(w/2,h-22,'流入 1 m³/s   →   流出 1 m³/s',blue)
- }else{
-  const H=h*.45
-  line([[w*.11,y-H],[w*.89,y-H]],gold,1,[5,4])
-  label(w*.5,y-H-19,'總水頭 1 m',gold)
-  for(let u of [.2,.8]){
-   const x=P(u,0)[0],k=1/(2*9.81*A(u)**2),top=y-H*(1-k)
-   c.fillStyle=blue;c.fillRect(x-5,top,10,y-top)
-   c.fillStyle=gold;c.fillRect(x-5,y-H,10,H*k)
-   for(let side of [-7,7])line([[x+side,y-H],[x+side,P(u,-1)[1]]],dim,1.5)
-   label(x,h-19,'壓力頭 '+(1-k).toFixed(2)+' m',blue)
-   label(x,h*.095,'速度頭 '+k.toFixed(2)+' m',gold)
+// 水庫水深 HR，圓管中心高 2 m：直徑 2 m 縮到 1.414 m（面積剛好一半），彎頭朝上，出口高 4 m。loss＝磨掉的水頭
+const G = 9.81, A2 = Math.PI / 2, XC = [6, 8.5], XE = 12, XO = 14, ZO = 4, Q = Math.PI / 2
+let HR = 12, loss = 0, eye = [330, 300]
+const V2 = () => Math.sqrt(2 * G * Math.max(.01, HR - ZO - loss)), top_ = () => HR - loss
+const half = x => 1 - .29289 * ease((x - XC[0]) / (XC[1] - XC[0]))              // 管子半徑
+const field = Field(`
+float rad(float x){float t=clamp((x-6.)/2.5,0.,1.);return 1.-.29289*t*t*t*(t*(6.*t-15.)+10.);}
+vec4 F(vec2 p){ // U0 水深 U1 出口流速 U2 摩擦損失
+ float H=U[0],V=U[1],hl=U[2],top=H-hl;
+ vec2 t=vec2(0,2)-p;float q=length(t);
+ vec4 o=vec4((H-p.y)/12.,t/q*V*.5*min(1.,1.2/(q*q)),min(-p.x,min(p.y,H-p.y)));
+ if(p.x>0.&&p.x<=12.){float r=rad(p.x),v=V*.5/(r*r);o=vec4((H-hl*p.x/15.-p.y-v*v/19.62)/12.,v,0,r-abs(p.y-2.));}
+ vec2 c=p-vec2(12,4);
+ if(p.x>12.&&p.y<4.){float l=length(c);o=vec4((H-hl*.9-p.y-V*V/19.62)/12.,V*vec2(-c.y,c.x)/l,.7071-abs(l-2.));}
+ if(p.y>=4.&&p.x>10.){float v=sqrt(max(19.62*(top-p.y),0.)),w=min(1.5,.7071*sqrt(V/max(v,.01)));float dj=min(w-abs(p.x-14.),top-p.y);if(dj>o.w)o=vec4(0,0,v,dj);}
+ return o;}`)
+const U = () => [HR, V2(), loss]
+const R = x => [x, 2 + half(x)], pipeTop = () => curve(R, 0, XE, 60), pipeBot = () => curve(x => [x, 2 - half(x)], XE, 0, 60)
+const arc = (r, a, b) => curve(q => [XE + r * Math.sin(q), ZO - r * Math.cos(q)], a, b, 24), RI = 2 - .7071, RO = 2.7071
+function jet() { const t = top_(), w = y => Math.min(1.5, .7071 * Math.sqrt(V2() / Math.sqrt(2 * G * Math.max(.02, t - y)))); return [...curve(y => [XO - w(y), y], ZO, t - .15, 40), ...curve(y => [XO + w(y), y], t - .15, ZO, 40)] }
+// 噴上去再掉下來的水滴，照真的重力加速度跑
+function drops(now, r) {
+  const v = V2(), T = (v + Math.sqrt(v * v + 2 * G * ZO)) / G
+  for (let k = 0; k < 90; k++) {
+    const s = Math.sin(k * 127.1) * 43758.5, f = s - Math.floor(s), t = (now + f * T) % T, side = (k % 2 ? 1 : -1) * (.35 + .9 * ((k * .618) % 1))
+    const x = XO + side * t * .8 + (k % 7 - 3) * .1, y = ZO + v * t - G * t * t / 2
+    if (t > v / G * .55 && (y > ZO || x > 14.85)) dot(...P(x, y), r, glow ? '#cfeeff' : '#5d9dc0')
   }
- }
- for(let u of [.2,.8])label(P(u,0)[0],energy?h-45:h-52,(1/A(u)).toFixed(2)+' m/s')
 }
-function bend(deg){
- const a=deg*Math.PI/180,R=Math.min(w*.22,h*.35),x=w*.41,y=h*.6,b=12
- const point=(s,v=0)=>{
-  if(s<0)return [x+s,y+v]
-  const q=Math.min(a,s/R),l=Math.max(0,s-R*a)
-  return [x+(R+v)*Math.sin(q)+l*Math.cos(q),y-R+(R+v)*Math.cos(q)-l*Math.sin(q)]
- }
- const start=-x+w*.05,end=R*a+Math.min(w*.27,h*.19)
- const path=v=>Array.from({length:181},(_,j)=>point(start+j*(end-start)/180,v))
- fill([...path(-b),...path(b).reverse()],water(y-55,y+10))
- line(path(-b),blue,2);line(path(b),dim,5)
- for(let j=-1;j<=1;j++)for(let s=start+((t*95+30+j*8)%26);s<end;s+=26)dot(...point(s,j*6),2,ink)
- arrow(w*.07,y-27,x-14,y-27,blue)
- arrow(...point(end-28),...point(end+6),blue)
- const [X,Y]=point(R*a/2,b),k=Math.min(w*.15,h*.18)
- const dx=k*(1-Math.cos(a)),dy=k*Math.sin(a)
- for(let sign of [-1,1])arrow(X,Y,X+sign*dx,Y+sign*dy,sign===1?gold:blue)
- label(w*.23,h*.14,'板推水 ↖',blue)
- label(w*.76,h*.83,'水推板 ↘',gold)
- label(w*.23,h*.85,'反力 '+(40*Math.sin(a/2)).toFixed(1)+' N',gold)
+// 整張剖面圖，紙上和鏡子裡共用
+function scene(now, small) {
+  if (!glow) {
+    path(PP([[-40, HR], [0, HR], [0, 0], [-40, 0]]), { fill: WASH, close: true })
+    path([...PP(pipeTop()), ...PP(pipeBot())], { fill: WASH, close: true }); path([...PP(arc(RI, 0, Q)), ...PP(arc(RO, Q, 0))], { fill: WASH, close: true })
+    path(PP(jet()), { fill: '#d3e2e6cc', close: true })
+  }
+  const w = small ? 1.6 : 3.2, ink = col('ink'), stone = glow ? '#33415588' : '#d9d1bf'
+  for (const d of [[[0, 3], [0, 14], [1.8, 14], [3.84, 3]], [[0, 0], [0, 1], [4.21, 1], [4.4, 0]]]) path(PP(d), { fill: stone, stroke: ink, w, close: true })
+  path(PP([...pipeTop(), ...arc(RI, 0, Q)]), { stroke: ink, w }); path(PP([...pipeBot().reverse(), ...arc(RO, 0, Q)]), { stroke: ink, w })
+  path(PP([[-40, HR], [0, HR]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: small ? 1.2 : 2.5 })
+  if (!small) { earth(-40, 0, 0); earth(4.4, 60, 0); level(-6, HR) } else path(PP([[-14, 0], [20, 0]]), { stroke: ink, w })
+  drops(now, small ? 1.3 : 2.3)
 }
-function tank(H){
- const x=w*.54,y=h*.8,d=h*.155*H
- c.fillStyle=water(y-d,y);c.fillRect(.1*w,y-d,x-.1*w,d)
- line([[.1*w,h*.12],[.1*w,y],[x,y],[x,h*.12]],dim,5)
- line([[.1*w,y-d],[x,y-d]],blue,2)
- label(w*.32,y-d-17,'水面  ·  0 kPa',blue)
- for(let j=1;j<=8;j++)arrow(x+4,y-d+d*j/8,x+4+w*.36*j/8*H/4,y-d+d*j/8,gold)
- line([[x+4,y-d],[x+4+w*.36*H/4,y]],gold,1,[4,4])
- label(w*.75,h*.10,'牆寬 1 m',dim)
- label(w*.26,h*.92,'底壓 '+(9.81*H).toFixed(1)+' kPa',blue)
- label(w*.75,h*.92,'合力 '+(4.905*H*H).toFixed(1)+' kN',gold)
+const shine = (x, y, r, now, more, o) => lens(x, y, r, () => { field(x, y, r, now, U(), o); scene(now); more && more() })
+// 一根能量柱：高度（綠）＋壓力（金）＋速度（粉）＋磨掉（灰），長度就照圖上的公尺
+const BAR = { v: '#4fae78', p: GOLD, h: PINK, dim: '#55606e' }
+function bar(x, z, p, v, a, lost = 0, w = 1.15) {
+  let y = 0
+  for (const [h, k] of [[z, 'v'], [p, 'p'], [v, 'h'], [lost, 'dim']]) {
+    const h1 = h * a, [l, t] = P(x - w / 2, y + h1)
+    if (h1 > .02) box(l, t, w * cam.z, h1 * cam.z, { fill: BAR[k], stroke: NIGHT, lw: 2 })
+    if (h1 * cam.z > 21 && a > .95) text(...P(x, y + h1 / 2), String(+h.toFixed(1)), { color: k === 'dim' ? INK : '#1b2028', size: 21, weight: 700 })
+    y += h1
+  }
 }
-function model(n){
- for(let i=0;i<2;i++){
-  const scale=i?1/n:1,L=w*.86*scale,y=h*(i ? .9 : .43),x=w*.07,d=46*scale,T=4*Math.sqrt(scale)
-  c.fillStyle=water(y-d,y);c.fillRect(x,y-d,L,d)
-  line([[x,y],[x+L,y]],dim,3);line([[x,y-d],[x+L,y-d]],blue,2)
-  for(let j=0;j<10;j++)dot(x+L*((t/T+j/10)%1),y-d*.5,1.5,ink)
-  dot(x+L*(t%T)/T,y-d*.5,5,gold)
-  label(w/2,y-76,(i?'模型':'原型')+'   '+(8*scale).toFixed(2)+' m   ·   '+(2*Math.sqrt(scale)).toFixed(2)+' m/s   ·   '+T.toFixed(2)+' 秒')
- }
-}
-function draw(){
- c.clearRect(0,0,w,h)
- for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
- const v=+range.value
- if(index<2)pipe(v/100,index===1)
- else if(index===2)bend(v)
- else if(index===3)tank(v)
- else model(v)
-}
-function size(){
- w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(17,w/27))
- const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.scale(s,s)
-}
-let last=0
-function frame(now){
- const dt=Math.min(.06,(now-last)/1000);last=now
- if(playing){
-  t+=dt;elapsed+=dt
-  if(auto){
-   const a=+range.min,b=+range.max
-   range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.72))/2
-   update()
-  }else draw()
- }
- requestAnimationFrame(frame)
-}
-size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+const beats = [
+  { dur: 12, say: ['一座水庫，一根管子，一道噴泉。', '整科流體力學，就在問這張圖裡的四件事。', '紙上是考卷會給你的線條。|鏡子裡，是線條沒畫出來的東西。'], cut: [0, .28, .58] },
+  { dur: 13, say: ['第一件：水沒在動，也一直在推牆。', '[p 越深越亮]，亮就是壓力大。|最底下扛著整整 12 公尺的水。'], cut: [0, .36] },
+  { dur: 2, say: '把整面牆的推力合成一支箭頭，|會落在哪個高度？', ask: { options: ['正中間', '離底三分之一', '最底下'], right: 1, yes: '對。下面推得比較用力，把合力拉低了。', no: '下面推得比較用力，會把合力拉低，|但上面也有出力，不會低到底。' } },
+  { dur: 10, say: ['壓力排成三角形，|合力就落在離底三分之一的地方。', '每 1 公尺寬的牆，要扛 [p 706 kN]，|大約 72 公噸重。'], cut: [0, .5] },
+  { dur: 2, say: '第二件：水開始跑了。|管子截面剩一半，水要跑多快？', ask: { options: ['一樣快', '快 2 倍', '快 4 倍'], right: 1, yes: '對，剛好 2 倍。', no: '是 2 倍。看同一團水怎麼過去。' } },
+  { dur: 13, say: ['看[p 金色那團水]：|變細，就一定會變長，水沒有少。', '同樣時間要通過同樣多的水，|[g 截面]小一半，[h 速度]就要快一倍。'], cut: [0, .45] },
+  { dur: 17, say: ['第三件：快了一倍，力氣是哪來的？', '每一處都有三種力氣：|[v 位置高]、[p 壓力大]、[h 跑得快]。', '管子一縮，[h 速度]長高，[p 壓力]就變矮。|加起來還是 12，跟水庫水面一樣高。'], cut: [0, .24, .56] },
+  { dur: 2, say: '不算摩擦，噴泉會噴到多高？', ask: { options: ['比水庫低', '跟水面齊平', '比水庫高'], right: 1, yes: '對，力氣沒有少，就回到原來的高度。', no: '力氣沒有多也沒有少，|所以剛好回到水庫水面的高度。' } },
+  { dur: 13, say: ['沒有摩擦，水會噴回 12 公尺。', '真的水會跟管壁磨。假設磨掉 3 公尺，|就只噴得到 9 公尺。'], cut: [0, .36] },
+  { dur: 2, say: '第四件：水在彎頭轉了個彎。|水會把彎頭往哪裡推？', ask: { options: ['左上 ↖', '右上 ↗', '右下 ↘'], right: 2, yes: '對，往外側推。看看為什麼。', no: '是右下。先看彎頭怎麼推水。' } },
+  { dur: 14, say: ['水原本往右衝，出來變成往上。|是彎頭[g 往左上推]，水才轉得過來。', '你推它，它就推你。|水也把彎頭[p 往右下推]，一樣大力。'], cut: [0, .5] },
+  { dur: 15, say: ['真的大壩不能拿來試，|就蓋一個四分之一的小模型。', '高度縮成 1/4，速度只縮成 1/2。|同一滴水上去再下來，時間也只要一半。', '照這個比例，量完小的，|就能推回大的。'], cut: [0, .32, .74] },
+  { dur: 3, say: '拖著鏡子到處看，下面的滑桿改水位。|水位變了，每個數字都會跟著變。' },
+]
+const VIEW = { all: { x: 3.4, y: 6.4, z: 25 }, wall: { x: -1.5, y: 6.6, z: 36 }, pipe: { x: 7, y: 2.2, z: 62 }, energy: { x: 6.6, y: 6.6, z: 34 }, bend: { x: 13.2, y: 3.6, z: 72 }, model: { x: 9, y: 6.1, z: 21 } }
+film({
+  title: '一張圖，看完整科流體力學', beats, poster: [0, .5],
+  drag: (x, y) => { if (y > 495) HR = +lerp(6, 12, slide(x)).toFixed(1); else eye = [clamp(x, 60, 740), clamp(y, 60, 430)] },
+  nudge: (dx, dy) => eye = [clamp(eye[0] + dx, 60, 740), clamp(eye[1] + dy, 60, 430)],
+  note: `<p>四件事，四條式子：靜水壓 p＝γh；水量 A₁V₁＝A₂V₂；能量 z＋p/γ＋V²/2g＝固定（扣掉損失）；推力 ΣF＝ρQ(V出－V進)，V 是有方向的。</p>
+<p>圖裡的數字：管徑 2 m 縮到 1.41 m，流速 6.26 變 12.53 m/s。彎頭受力往右 277 kN、往下 247 kN，已含入口水壓，沒算彎頭裡的水重和摩擦。牆的 706 kN 取沒有開管子的牆面。模型用福祿相似，速度和時間都縮成 √(1/4)。水柱頂端畫成有限寬度，是示意。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, all = 900
+    if (i < last) HR = 12
+    loss = 3 * S(8, .42, .62) * (1 - S(9, 0, .5))
+    let v = mix(VIEW.all, VIEW.wall, S(1, 0, .16)); v = mix(v, VIEW.pipe, S(4, 0, .8)); v = mix(v, VIEW.energy, S(6, 0, .13)); v = mix(v, VIEW.bend, S(9, 0, .8)); v = mix(v, VIEW.model, S(11, 0, .16)); cam = mix(v, VIEW.all, S(12, 0, .5))
+    paper()
+    // 開場：圖由左往右畫出來，再拿鏡子掃過去
+    c.save(); c.beginPath(); c.rect(0, 0, i ? 800 : 800 * S(0, 0, .5), 560); c.clip(); scene(now); c.restore()
+    if (i === 0) { const k = S(0, .54, .97); shine(lerp(-120, 690, k), 300 - 60 * Math.sin(k * 3.1), 112, now, null, { lines: 6 }) }
+
+    // 1 靜水壓
+    if (i >= 1 && i <= 4) {
+      const grow = S(1, .4, .75), sum = S(3, .02, .25)
+      shine(...P(0, 5), all * S(1, .1, .3) * (1 - S(4, 0, .5)), now, () => {
+        for (let k = 1; k < 12; k++) fade(1 - sum * .72, () => arrow(...P(-k / 12 * 4.6 * grow, 12 - k), ...P(-.05, 12 - k), GOLD, 4))
+        fade(grow * .8, () => path(PP([[0, 12], [-4.6 * grow, 0]]), { stroke: GOLD, w: 2, dash: [8, 7] }))
+        fade(S(1, .3, .4), () => tag(...P(2.6, 12), '水面：0', 'dim', { align: 'left' }))
+        fade(S(1, .62, .74), () => { tag(...P(3.6, 6), '6 m：58.9 kPa', 'p', { align: 'left' }); tag(...P(.4, -.75), '12 m 深：117.7 kPa', 'p', { align: 'left' }) })
+        if (i === 2) text(...P(-6.5, 6), '？', { size: 100, color: GOLD })
+        fade(sum, () => { arrow(...P(-9, 4), ...P(-.05, 4), GOLD, 13); tag(...P(-6.6, 5.2), '合力 706 kN', 'p', { size: 30 }); path(PP([[-9.6, 0], [-9.6, 4]]), { stroke: PINK, w: 3 }); tag(...P(-9.6, 2), '4 m', 'h', { size: 28 }) })
+      }, { lines: 6 })
+    }
+
+    // 2 水量
+    if (i === 4) fade(S(4, .5, 1), () => { say(...P(4.4, 3.7), 'A', 'g', { size: 34 }); say(...P(9.8, 3.4), '½ A', 'g', { size: 34 }); say(...P(9.8, .5), '？', 'h', { size: 60 }) })
+    if (i === 5 || i === 6) shine(400, 290, all * S(5, 0, .12) * (1 - S(6, 0, .07)), now, () => {
+      if (i === 5) {
+        const X = u => 3 + u * 8, d = duct(u => half(X(u)) ** 2), k = clamp(S.t % 6.2 / 5.6), n = d.total * .15, a = X(d.pos(k * (d.total - n))), b = X(d.pos(k * (d.total - n) + n))
+        fade(Math.min(1, k * 8, (1 - k) * 8), () => path([...PP(curve(R, a, b, 20)), ...PP(curve(x => [x, 2 - half(x)], b, a, 20))], { fill: '#ffd166c8', stroke: '#fff3c4', w: 2.5, close: true }))
+      }
+      fade(S(5, .14, .22), () => { for (const [x, t, k] of [[4.7, 'A', 1], [9.8, '½ A', .7071]]) { path(PP([[x, 2 - k], [x, 2 + k]]), { stroke: INK, w: 4, dash: [8, 6] }); tag(...P(x, 3.6), t, 'g', { size: 34 }) } })
+      fade(S(5, .45, .56), () => { arrow(...P(3.8, .45), ...P(5.1, .45), PINK, 9); arrow(...P(8.3, .45), ...P(10.9, .45), PINK, 9); tag(...P(4.5, -.8), '6.26 m/s', 'h', { size: 32 }); tag(...P(9.6, -.8), '12.53 m/s', 'h', { size: 32 }) })
+    })
+
+    // 3 能量
+    if (i >= 6 && i <= 9) {
+      const ks = [S(6, .24, .36), S(6, .32, .44), S(6, .62, .74), S(6, .74, .84)], hv = V2() ** 2 / 2 / G, y0 = P(0, 12)[1]
+      shine(...P(6, 6), all * S(6, .06, .2) * (1 - S(9, 0, .5)), now, () => {
+        fade(S(6, .2, .3), () => { path([[0, y0], [800, y0]], { stroke: '#e8f6ff', w: 2, dash: [10, 8] }); tag(792, y0 - 56, '水庫水面 12 m', 'ink', { align: 'right', size: 22 }) })
+        bar(-1.6, 12, 0, 0, ks[0]); bar(4.4, 2, 10 - loss * .3 - hv / 4, hv / 4, ks[1], loss * .3); bar(9.9, 2, 10 - loss * .62 - hv, hv, ks[2], loss * .62)
+        fade(ks[3], () => bar(16.6, ZO, 0, hv, ks[3], loss))
+        ;[[-1.6, '水面'], [4.4, '粗管'], [9.9, '細管'], [16.6, '出口']].forEach(([x, t], n) => fade(ks[n], () => tag(...P(x, 12.75), t, 'dim', { size: 21 })))
+        fade(S(6, .3, .4), () => { [['v', '高度'], ['p', '壓力'], ['h', '速度']].forEach(([k, t], n) => tag(60 + n * 84, 536, t, k, { size: 24 })); fade(loss / 3, () => tag(312, 536, '磨掉', 'dim', { size: 24 })) })
+        if (i === 8) fade(S(8, .62, .72), () => { path(PP([[12, 9], [15.7, 9]]), { stroke: PINK, w: 3 }); tag(...P(12.6, 9.9), '9 m', 'h', { size: 30 }) })
+      })
+    }
+
+    // 4 推力
+    if (i === 9) fade(S(9, .6, 1), () => say(...P(15.4, 2.4), '？', 'p', { size: 90 }))
+    if (i === 10 || i === 11) shine(400, 280, all * S(10, 0, .1) * (1 - S(11, 0, .1)), now, () => {
+      const [x, y] = P(13.41, 2.59), a = S(10, .22, .36), b = S(10, .52, .66)
+      fade(S(10, .08, .16), () => { arrow(...P(10.2, 2), ...P(11.9, 2), INK, 7); arrow(...P(14, 4.4), ...P(14, 6.1), INK, 7); tag(...P(10.9, 3.15), '進：往右', 'ink'); tag(...P(12.4, 5.6), '出：往上', 'ink') })
+      fade(a, () => { arrow(x, y, x - 104 * a, y - 92 * a, BLUE, 12); tag(x - 150, y - 112, '彎頭推水', 'g', { size: 28 }) })
+      fade(b, () => { arrow(x, y, x + 104 * b, y + 92 * b, GOLD, 12); tag(x + 180, y + 66, '水推彎頭', 'p', { size: 28 }); tag(x + 20, y + 150, '往右 277 kN，往下 247 kN', 'p', { size: 25 }) })
+    })
+
+    // 5 縮小模型：同一張圖縮成四分之一，時間走快一倍
+    const m = S(11, .1, .26) * (1 - S(12, 0, .3))
+    if (m > 0) {
+      const big = { ...cam }, sm = { x: 4 * (big.x - 21), y: 4 * big.y, z: big.z / 4 }
+      const small = () => {
+        c.save(); c.beginPath(); c.rect(P(17.4, 0)[0], P(0, 5.2)[1], 200, 5.2 * big.z + 2); c.clip(); c.fillStyle = glow ? NIGHT : SHEET; c.fillRect(0, 0, W, H)
+        cam = sm; if (glow) field(...P(4, 6), 300, now * 2, U()); scene(now * 2, true); cam = big; c.restore()
+      }
+      fade(m, () => {
+        small(); shine(...P(9, 6), all * S(11, .26, .38) * (1 - S(12, 0, .2)), now, () => {
+          small()
+          fade(S(11, .34, .42), () => { tag(...P(14, 13.2), '真的：12 m 高', 'v'); tag(...P(22.5, 7.9), '模型：3 m 高', 'v') })
+          fade(S(11, .46, .56), () => { tag(...P(9.2, 7.2), '12.5 m/s', 'h', { size: 28 }); tag(...P(22.5, 6.2), '6.3 m/s', 'h', { size: 28 }) })
+        })
+      })
+    }
+
+    // 6 自己看
+    if (i === last) fade(S(12, .4, 1), () => {
+      const v2 = V2(), y0 = P(0, HR)[1]
+      path([[0, y0], [800, y0]], { stroke: '#3c7fa3', w: 1.5, dash: [6, 8] })
+      shine(...eye, 118 * S(12, .4, 1), now, null, { lines: 6 })
+      tag(16, 34, `牆底 ${(G * HR).toFixed(0)} kPa`, 'p', { align: 'left', size: 22 }); tag(202, 34, `細管 ${v2.toFixed(1)} m/s`, 'h', { align: 'left', size: 22 }); tag(402, 34, `噴到 ${HR.toFixed(1)} m`, 'v', { align: 'left', size: 22 })
+      tag(784, 34, `推彎頭 ${(A2 * v2 * v2 + G * (HR - 2 - v2 * v2 / 2 / G) * A2).toFixed(0)} kN`, 'o', { align: 'right', size: 22 })
+      path([[160, 527], [640, 527]], { stroke: '#b9ad95', w: 7 }); grip(160 + (HR - 6) / 6 * 480, 527, Q); say(82, 527, '水位'); say(712, 527, HR.toFixed(1) + ' m')
+    })
+  }
+})
 </script>
 </html>
