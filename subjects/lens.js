@@ -28,15 +28,15 @@ function earth(x0, x1, y) { const [a, b] = P(x0, y), [d] = P(x1, y); path([[a, b
 // 水面記號 ▽
 function level(x, y, s = 1) { const [a, b] = P(x, y); path([[a, b - 2], [a - 9 * s, b - 17 * s], [a + 9 * s, b - 17 * s]], { stroke: col('ink'), w: 2, close: true }); for (const k of [1, 2]) path([[a - 9 * s + k * 3, b + k * 5], [a + 9 * s - k * 3, b + k * 5]], { stroke: col('ink'), w: 2 }) }
 
-// ── 物理場 ──  glsl 要提供 vec4 F(vec2 p)：x＝亮度 0～1（壓力）、yz＝流速、w＝離邊界多遠（正的在裡面）。U[] 是每支自己的參數
-function Field(glsl) {
+// ── 物理場 ──  glsl 要提供 vec4 F(vec2 p)：x＝亮度 0～1（壓力）、yz＝流速、w＝離邊界多遠（正的在裡面）。U[] 是每支自己的參數，共 n 個（水面線可以整條取樣傳進去）
+function Field(glsl, n = 8) {
   const g = document.createElement('canvas'), gl = g.getContext('webgl2', { alpha: false, antialias: false })
   let loc
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o }, pr = gl.createProgram()
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(vec2(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1),0,1);}'))
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `#version 300 es
-precision highp float;out vec4 o;uniform float R,T,U[8];uniform vec3 C,L;uniform vec2 K;
+precision highp float;out vec4 o;uniform float R,T,U[${n}];uniform vec3 C,L;uniform vec2 K;
 ${glsl}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 heat(float v){vec3 a=vec3(.045,.16,.30),b=vec3(.09,.42,.62),d=vec3(.98,.70,.25),e=vec3(1.,.93,.72);
@@ -61,7 +61,7 @@ void main(){
     float g=pow(.5+.5*cos(6.2832*(h+T*1.1)),2.)*(1.-u*u*.8);a+=g*hash(floor(r*C.z/1.9));b+=g;}
    vec2 g1=F(A).yz,g2=F(B).yz;A+=g1/max(length(g1),1e-3)*st;B-=g2/max(length(g2),1e-3)*st;}
   float z=clamp((a/b-.5)*3.6+.42,0.,1.);
-  w=mix(w,w*.62+vec3(.62,.93,1.)*z*.72,clamp(v/7.,.0,1.)*.85+.1*step(.3,v));
+  w=mix(w,w*.62+vec3(.62,.93,1.)*z*.72,clamp(v/7.,.0,1.)*.85+.1*smoothstep(.02,.8,v));
  }
  w+=vec3(.35,.75,.95)*exp(-max(f.w,0.)*C.z/3.)*.5;
  vec3 r=mix(bg,w,smoothstep(-.6*px,.6*px,f.w));
@@ -77,7 +77,7 @@ void main(){
     const s = w / W, a = Math.max(0, Math.floor((x - r) * s)), b = Math.max(0, Math.floor((H - y - r) * s))
     gl.viewport(0, 0, w, g.height); gl.enable(gl.SCISSOR_TEST); gl.scissor(a, b, Math.ceil(2 * r * s) + 2, Math.ceil(2 * r * s) + 2)
     gl.uniform1f(u('R'), s); gl.uniform1f(u('T'), now); gl.uniform3f(u('C'), cam.x, cam.y, cam.z); gl.uniform3f(u('L'), x, y, r); gl.uniform2f(u('K'), lines, vmax)
-    gl.uniform1fv(u('U'), Float32Array.from({ length: 8 }, (_, k) => U[k] || 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); c.drawImage(g, 0, 0, W, H)
+    gl.uniform1fv(u('U'), Float32Array.from({ length: n }, (_, k) => U[k] || 0)); gl.drawArrays(gl.TRIANGLES, 0, 3); c.drawImage(g, 0, 0, W, H)
   }
 }
 // 鏡子：inside() 畫鏡子裡的東西（這時 col() 自動換成亮色）。r 拉到 520 以上就是整張照亮
@@ -92,6 +92,15 @@ function lens(x, y, r, inside) {
   c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = g; c.lineWidth = 9; c.stroke(); c.beginPath(); c.arc(x, y, r - 5, 0, 7); c.strokeStyle = '#0006'; c.lineWidth = 2; c.stroke()
   c.beginPath(); c.arc(x, y, r - 13, 3.5, 4.5); c.strokeStyle = '#ffffff55'; c.lineWidth = 5; c.lineCap = 'round'; c.stroke()
 }
+
+// 疊起來的柱子：x 中心、y 底部（畫布座標），parts：[[長度, 顏色代號, 字], …]
+const TONE = { v: '#4fae78', p: GOLD, h: PINK, g: BLUE, o: ORANGE, dim: '#55606e' }
+function stack(x, y, w, parts, a = 1, size = 22) {
+  for (const [len, k, t] of parts) { const L = len * a; if (L < .5) continue; y -= L; box(x - w / 2, y, w, L, { fill: TONE[k], stroke: NIGHT, lw: 2 }); if (t && L > size * .95 && a > .9) text(x, y + L / 2, t, { color: k === 'dim' ? INK : '#1b2028', size, weight: 700 }) }
+  return y
+}
+// 鏡子裡的圖表底板
+const board = (x, y, w, h) => box(x, y, w, h, { fill: '#0a1422e8', stroke: '#33455c', r: 12, lw: 1.5 })
 
 // ── 作答紙 ── 動畫講到哪，下面就寫到哪。rows：[[第幾段, 段內進度, html], …]
 function answerSheet(head, rows) {

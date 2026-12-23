@@ -2,216 +2,131 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>水資源工程與規劃的本質｜跟著一筆水與一筆錢</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
-b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
-nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
-h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
-.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
-input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
-details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
-@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
-</style>
-<main>
-<header><b>水資源工程與規劃　／　跟著一筆水與一筆錢</b><small>互動實驗 · 01 – 05</small></header>
-<h1>水和錢都有限，怎麼存、怎麼分、值不值得？</h1>
-<nav aria-label="選擇實驗"></nav>
-<section>
-<h2 id="question"></h2>
-<canvas role="img" aria-describedby="idea"></canvas>
-<div class="row">
-<label><span id="variable"></span><output></output><input type="range"></label>
-<button id="demo">自動調整</button><button id="play">暫停</button>
-</div>
-</section>
-<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
-<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
-<footer><small id="ref"></small><button id="next"></button></footer>
-</main>
+<title>一座水庫，看完整科水資源</title>
+<body>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
-const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a'
-let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+// 山谷剖面是示意；來水、庫容、利率、分配的數字都是真的算出來的
+const INF = [8, 9, 7, 5, 2, 1, 1, 2, 3, 6, 9, 10], X0 = 13
+let need = 5, lv = 7, silt = 0, spin = 0, lift = 0, month = 0, eye = [330, 300], cap = 16
+const capacity = d => { let k = 0, m = 0; for (let t = 0; t < 36; t++) { k = Math.max(0, k + d - INF[t % 12]); m = Math.max(m, k) } return m }
+const crf = i => i * (1 + i) ** 50 / ((1 + i) ** 50 - 1)
+const bed = x => x < 8 ? 9 * (1 - ease((x - 2) / 6.4)) : 0
+const field = Field(`
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+vec4 F(vec2 p){ // U0 水位 U1 淤沙 U2 發電 U3 抽蓄方向
+ float t=clamp((p.x-2.)/6.4,0.,1.),b=9.*(1.-t*t*t*(t*(6.*t-15.)+10.)),s=max(b,U[1]*(.35+.65*smoothstep(12.,5.,p.x)));
+ vec2 g=vec2(12.6,1.6)-p;float q=length(g);
+ vec4 o=vec4((U[0]-p.y)/8.5,U[2]*g/q*4.*min(1.,1./(q*q)),min(min(U[0]-p.y,p.y-s),13.-p.x));
+ vec2 a=vec2(12.4,1.6),c=vec2(17.,.35);float d=.36-seg(p,a,c);
+ if(d>o.w&&p.x>12.9)o=vec4(.55,U[2]*6.*normalize(c-a),d);
+ float up=min(min(p.x+3.,1.2-p.x),min(p.y-11.2,12.1+U[4]*.7-p.y));if(up>o.w)o=vec4((12.8-p.y)/8.,0,0,up);
+ vec2 e=vec2(.4,11.4),f=vec2(6.6,2.7);float r=.32-seg(p,e,f);if(r>o.w&&p.y<11.3)o=vec4(.5,U[3]*6.*normalize(f-e),r);
+ float k=min(p.y+.55,.05-p.y);if(p.x>17.&&k>o.w)o=vec4(.15,U[2]*3.+.25,0,k);
+ return o;}`)
+let pool = .5
+const U = () => [lv, silt, spin, lift, pool]
+function scene(now) {
+  const ink = col('ink'), rock = glow ? '#26344a' : '#d9d1bf', L = PP(curve(x => [x, bed(x)], 2, 13, 60)), s = Math.max(1, cam.z / 30)
+  if (!glow) { path(PP([[2, 9.4], [2, lv], [X0, lv], [X0, 0], ...curve(x => [x, bed(x)], 13, 2, 60)]), { fill: WASH, close: true }); path(PP([[-3, 11.2], [1.2, 11.2], [1.2, 12.1 + pool * .7], [-3, 12.1 + pool * .7]]), { fill: WASH, close: true }) }
+  // 山
+  const hill = [[-9, 12.8], [-3, 12.8], [-3, 11.2], [1.2, 11.2], [1.2, 12.6], [1.7, 12.4]]
+  path([...PP(hill), ...L, ...PP([[13, -8], [-9, -8]])], { fill: rock, close: true }); if (silt > .02) path(PP([...curve(x => [x, Math.max(bed(x), silt * (.35 + .65 * (1 - ease((x - 5) / 7))))], 3, 13, 60), ...curve(x => [x, bed(x)], 13, 3, 60)]), { fill: glow ? '#8a6238' : '#b8935f', close: true })
+  path([...PP(hill), ...L], { stroke: ink, w: 3 })
+  // 抽蓄豎管、壓力鋼管
+  const tube = (a, b, w) => { path([P(...a), P(...b)], { stroke: ink, w: w * cam.z + 6 }); path([P(...a), P(...b)], { stroke: glow ? '#134063' : '#bcd6de', w: w * cam.z }) }
+  path(PP([[X0, -8], [X0, 8.6], [14.2, 8.6], [16.6, 0], [35, 0], [35, -8]]), { fill: rock, close: true }); tube([.4, 11.4], [6.6, 2.7], .62); tube([12.6, 1.6], [17, .35], .7)
+  path(PP([[X0, 0], [X0, 1.2]]), { stroke: ink, w: 3 }); path(PP([[X0, 2], [X0, 8.6], [14.2, 8.6], [16.6, 0]]), { stroke: ink, w: 3 })
+  path(PP([[17, 0], [35, 0], [35, -.55], [17, -.55]]), { fill: glow ? '#134063' : '#bcd6de', stroke: ink, w: 2, close: true })
+  const lvl = [bed(3) > lv ? 3 : 2, lv]; path(PP([[curve(x => [x, bed(x)], 2, 8.4, 60).find(q => q[1] <= lv)[0], lv], [X0, lv]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 2.5 }); level(10.6, lv)
+  // 電廠、田、城市
+  at(...P(17.6, 0), () => { box(-24, -46, 60, 46, { fill: glow ? '#3a4658' : '#eadfc6', stroke: ink, lw: 2.5 }); at(6, -22, () => { for (let k = 0; k < 3; k++) at(0, 0, () => box(-3, -15, 6, 15, { fill: glow ? GOLD : '#a86400', r: 3 }), k * 2.094) }, now * spin * 6) }, 0, s)
+  for (let k = 0; k < 6; k++) { const [x, y] = P(20 + k * .55, 0); at(x, y, () => { path([[0, 0], [0, -20]], { stroke: glow ? '#7ee0a0' : '#4f8a4a', w: 3 }); path([[-6, -14], [0, -8], [6, -14]], { stroke: glow ? '#7ee0a0' : '#4f8a4a', w: 3 }) }, Math.sin(now * 1.5 + k) * .06, s) }
+  ;[[23.8, 2.1], [24.7, 3.3], [25.6, 2.5]].forEach(([x, h]) => { const [a, b] = P(x, h); box(a, b, .8 * cam.z, h * cam.z, { fill: glow ? '#3a4658' : '#d6cdb8', stroke: ink, lw: 2 }); for (let r = 0; r < h * 1.6 - .5; r++) box(a + .22 * cam.z, b + (.25 + r * .55) * cam.z, .36 * cam.z, .24 * cam.z, { fill: glow ? '#ffd98a' : '#fff6d8' }) })
+}
+const shine = (x, y, r, now, more, o) => lens(x, y, r, () => { field(x, y, r, now, U(), { vmax: 6, ...o }); scene(now); more && more() })
+// 一年的來水和用水，t 是播到第幾個月
+function year(x0, y0, w, k, t, hot) {
+  INF.forEach((q, n) => { const X = x0 + n * w, lack = q < need; box(X, y0 - q * k, w - 5, q * k, { fill: glow ? BLUE : '#7fb3cc', stroke: n === Math.floor(t) ? col('ink') : undefined, lw: 3 }); if (lack && hot > 0) fade(hot, () => { box(X, y0 - need * k, w - 5, (need - q) * k, { fill: PINK }); if (need - q >= 1.8) text(X + (w - 5) / 2, y0 - (need + q) / 2 * k, String(+(need - q).toFixed(1)), { color: '#1b2028', size: 24, weight: 700 }) }); text(X + (w - 5) / 2, y0 + 18, String(n + 1), { color: col('dim'), size: 19 }) })
+  path([[x0 - 8, y0], [x0 + 12 * w, y0]], { stroke: col('dim'), w: 2 }); path([[x0 - 8, y0 - need * k], [x0 + 12 * w, y0 - need * k]], { stroke: col('o'), w: 3.5, dash: [9, 6] })
+}
+const beats = [
+  { dur: 13, say: ['一座水庫，下面有電廠、田和城市。', '整科水資源就在問：|水和錢都有限，怎麼[g 存]、怎麼[v 分]、[p 值不值得]？'], cut: [0, .32] },
+  { dur: 2, say: '第一件：每月要用 5，來水有多有少。|水庫至少要多大，才不會斷水？', ask: { options: ['4，最缺那月', '16，缺的加總', '60，整年用量'], right: 1, yes: '對，把連續缺水的那幾個月加起來。', no: '是 16。要撐過連續缺水的那幾個月。' } },
+  { dur: 15, say: ['水庫就是存錢筒：|雨多時存，雨少時領。', '最長一段缺水，每月缺 [h 3、4、4、3、2]，|加起來 [g 16]，就是至少要的大小。'], cut: [0, .42] },
+  { dur: 10, say: ['水一停下來，泥沙也跟著沉。|存錢筒每年都被[o 填掉]一點。', '所以蓋的時候，|還要多留一塊給泥沙。'], cut: [0, .55] },
+  { dur: 2, say: '第二件：蓋壩花 10 億，能用 50 年。|每年維護 0.1、效益 0.7 億，利率 5%，划算嗎？', ask: { options: ['大賺', '勉強划算', '賠錢'], right: 1, yes: '對，只多一點點。看看為什麼。', no: '其實是勉強划算。利息吃掉很多。' } },
+  { dur: 17, say: ['50 年後的錢，不等於今天的錢。|要先換成同一種算法。', '把 10 億攤成每年還的錢，是 [o 0.55]。|加上維護 0.1，每年成本 [o 0.65]。', '效益 [v 0.70]，只多一點。|利率要是漲到 6%，成本 [h 0.73]，就賠了。'], cut: [0, .28, .62] },
+  { dur: 2, say: '第三件：半夜用電把水抽上山，白天放下來。|抽水用掉 10 度電，能發回幾度？', ask: { options: ['12 度', '10 度', '7 度'], right: 2, yes: '對，一定會少。', no: '大約 7 度。來回都會磨掉一些。' } },
+  { dur: 14, say: ['抽上去，水管會磨；|放下來，再磨一次，機器也會發熱。', '10 度進去，大約 [p 7 度]出來。', '可是半夜電便宜、白天電貴，|這顆大電池還是划算。'], cut: [0, .42, .64] },
+  { dur: 2, say: '第四件：水有 10 份，錢有 18 份，|要分給田和城市。最賺的分法會在哪？', ask: { options: ['正中間', '某一個角', '全部給城市'], right: 1, yes: '對，最好的一定在角上。', no: '在角上。來看為什麼。' } },
+  { dur: 16, say: ['水不能超過，錢也不能超過。|能選的分法，就在這塊[g 形狀]裡。', '把「賺一樣多」的線往外推，|離開之前，最後碰到的是[h 角]。', '田 [v 6] 份、城市 [p 4] 份。'], cut: [0, .4, .78] },
+  { dur: 3, say: '換你調用水量：每個月多用一點，|水庫要大多少？鏡子也可以拖。' },
+]
+const VIEW = { all: { x: 12.9, y: 4.9, z: 29 }, res: { x: 8.6, y: 2.4, z: 46 }, pump: { x: 5, y: 7.2, z: 42 } }
+film({
+  title: '一座水庫，看完整科水資源', beats, poster: [0, .3], next: ['05-水資源工程與規劃/短片/01-未來的錢', '今天花十億，每年省五千萬，划算嗎？'],
+  drag: (x, y) => { if (y > 490) need = +lerp(3, 5.25, slide(x)).toFixed(2); else eye = [clamp(x, 60, 740), clamp(y, 60, 430)] },
+  nudge: (dx, dy) => eye = [clamp(eye[0] + dx, 60, 740), clamp(eye[1] + dy, 60, 430)],
+  note: `<p>四件事，四條式子：庫容＝最長連續缺水的加總；年成本＝建造費×CRF＋維護費；電力 P＝γQHη；分配問題的最佳解在可行區域的角。</p>
+<p>圖裡的數字：來水每月 8、9、7、5、2、1、1、2、3、6、9、10，蒸發先不算。CRF（5%，50 年）＝0.0548，6% 是 0.0634。抽蓄取發電效率 0.90、抽水 0.88、管路損失為落差的 5%：0.90×0.88×0.95/1.05＝0.72。分配：田＋城市≤10（水），田＋3 城市≤18（錢），每份賺 3 和 5，最多賺 38。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, all = 900; if (i < last) need = 5
+    let v = mix(VIEW.all, VIEW.res, S(3, 0, .18)); v = mix(v, VIEW.all, S(4, 0, .8)); v = mix(v, VIEW.pump, S(6, 0, .8)); cam = mix(v, VIEW.all, S(8, 0, .8))
+    // 水位：照月份存進、領出
+    cap = capacity(need); const play = i === 2 ? S(2, .12, .9) * 12 : i === last ? now * 1.1 % 12 : 0; month = play
+    const st = t => { let s = cap; const f = Math.floor(t); for (let k = 0; k < f; k++) s = clamp(s + INF[k] - need, 0, cap); return clamp(s + (INF[f % 12] - need) * (t - f), 0, cap) }
+    lv = 2.6 + (i === 2 || i === last ? st(play) : 13.5) / 17.5 * 5.6
+    silt = 1.9 * S(3, .2, .7) * (1 - S(4, 0, .8)); spin = i === 6 || i === 7 ? 0 : 1
+    lift = i === 7 ? (S.t < 6 ? -1 : 1) : 0; pool = i === 7 ? (S.t < 6 ? S(7, .04, .42) : 1 - S(7, .46, .95)) : .5
+    paper()
+    c.save(); c.beginPath(); c.rect(0, 0, i ? 800 : 800 * S(0, 0, .38), 560); c.clip(); scene(now); c.restore()
+    if (i === 0) { const k = S(0, .38, .97); shine(lerp(-120, 620, k), 330, 112, now) }
 
-const S=[
-{name:'益本比',q:'同一座壩，利率一變就不划算？',key:'年利率 i',min:1,max:10,value:5,step:.1,unit:' %',
-idea:'建造費是今天一次付清，效益是未來每年慢慢回來。先用資本回收因子把建造費攤成「每年多少」，才能和每年的效益放在一起比。',
-tip:'把利率從 5% 拉到 6%。每年的攤還變重，益本比掉到 1 以下，同一個計畫就不值得做了。',
-math:'CRF = i(1+i)ⁿ / ((1+i)ⁿ − 1)　　 B/C = 年效益 / (建造費 × CRF + 年運轉費)',
-note:'建造費 10 億元，年運轉維護費 0.1 億元，年效益 0.7 億元，經濟年限 n = 50 年，年底付款。',
-ref:'W01～W03 · 複利因子、資本回收與益本比',draw:bc},
-{name:'存錢筒',q:'水庫至少要多大，才撐得過枯水期？',key:'每月需水量',min:10,max:28,value:22,step:.5,unit:' 百萬 m³',
-idea:'豐水期多出來的水存起來，枯水期拿出來用。容量就是「需水減入流」連續累積起來的最大缺口。',
-tip:'把需水量往上加。缺口越拉越深，所需容量增加得比需水量快得多。',
-math:'K_t = max(0, K_(t−1) + D_t − I_t)　　 容量 = max K_t',
-note:'月入流（百萬 m³）：20, 15, 10, 8, 6, 30, 60, 80, 50, 30, 20, 15，平均 28.7。同一年重複兩次，讓跨年的缺口也算進去。忽略蒸發與滲漏。',
-ref:'W09～W10 · 累積差量法與逐期水量平衡',draw:peak},
-{name:'抽蓄',q:'抽水蓄能，為什麼一定賠電？',key:'管路損失水頭 h_L',min:0,max:30,value:10,step:.5,unit:' m',
-idea:'半夜用電把水抽上去，白天放下來發電。抽水時要多爬損失水頭，發電時又被損失吃掉一段，所以來回一定拿不回全部。',
-tip:'把損失水頭拉到 0。就算管子完全不損失，抽水機和發電機的效率還是讓你只拿回約八成。',
-math:'η_總 = η_g η_p (H − h_L)/(H + h_L)　　 P = γ Q H η',
-note:'靜落差 H = 300 m，抽水機效率 η_p = 0.88，水輪發電機效率 η_g = 0.90，抽水與發電的損失水頭相同。',
-ref:'W13～W14 · 出力、抽蓄效率',draw:pumped},
-{name:'線性規劃',q:'錢和水都有上限，最好的分法在哪？',key:'目標方向 θ',min:0,max:90,value:30,step:1,unit:'°',
-idea:'限制式圍出可行區域，目標函數是一組平行線。把線往外推，最後碰到的那個角，就是最佳解。',
-tip:'慢慢轉動目標方向。最佳解從一個頂點跳到下一個；轉到 45° 時，一整條邊都一樣好。',
-math:'max Z = c₁x₁ + c₂x₂　　 c₁ = cos θ，c₂ = sin θ',
-note:'限制：x₁ + x₂ ≤ 8（水量），2x₁ + x₂ ≤ 12（經費），x₂ ≤ 6（用地），x₁, x₂ ≥ 0。可行域頂點 (0,0)、(6,0)、(4,4)、(2,6)、(0,6)。',
-ref:'W15 · 線性規劃圖解',draw:lp},
-{name:'豐枯',q:'今年是豐水年，十年後呢？',key:'經過年數 n',min:0,max:12,value:3,step:1,unit:' 年',
-idea:'今年豐、明年還豐的機率是 0.7。一年一年乘上轉移矩陣，不論起點是豐是枯，最後都收斂到同一組比例。',
-tip:'把年數拉到 10 年以上。豐水年的機率停在 4/7 ≈ 0.571，已經和今年是豐是枯無關。',
-math:'π⁽ⁿ⁾ = π⁽⁰⁾ Pⁿ　　 穩態 π = π P',
-note:'轉移矩陣：豐→豐 0.7、豐→枯 0.3、枯→豐 0.4、枯→枯 0.6。起始年為豐水年。',
-ref:'W17 · 馬可夫鏈',draw:markov}]
+    // 1 存
+    if (i === 1) fade(S(1, 0, .8), () => { box(300, 20, 486, 262, { fill: '#fbf8f0f4', stroke: '#cbbf9f', r: 12, lw: 1.5 }); year(330, 244, 36, 18.5, -1, 0); say(552, 42, '每個月的來水', 'dim', { size: 22 }); tag(640, 244 - 5 * 18.5 - 24, '要用 5', 'o', { size: 22 }) })
+    if (i === 2 || i === 3) shine(400, 280, all * S(2, 0, .08) * (1 - S(4, 0, .5)), now, () => fade(1 - S(3, 0, .1), () => {
+      board(300, 16, 486, 270); year(330, 246, 36, 18.5, play, S(2, .44, .54)); tag(360, 44, '用 5', 'o', { size: 22 }); fade(S(2, .6, .7), () => tag(560, 48, '3＋4＋4＋3＋2 ＝ 16', 'h', { size: 27 }))
+    }))
+    if (i === 3) fade(S(3, .3, .45), () => { glow = true; tag(...P(6.6, 1), '泥沙', 'o', { size: 30 }); glow = false })
 
-function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
-function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
-function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
-function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
-function axes(x0,y0,W,H,xr,yr,xl,yl){
- line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
- label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
- return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
-}
+    // 2 錢
+    if (i === 5 || i === 6) shine(400, 280, all * S(5, 0, .1) * (1 - S(6, 0, .5)), now, () => {
+      board(110, 30, 580, 494); const k = 500, y = 446, a = S(5, .28, .42), b = S(5, .62, .7), d = S(5, .76, .86), yr = S(5, .06, .24)
+      fade(1 - a, () => { text(400, 90, '10 億，換成每年還一筆，還 50 年', { color: INK, size: 28 }); box(170, 250, 70, 150, { fill: ORANGE }); text(205, 326, '10', { color: '#1b2028', size: 34, weight: 700 }); for (let n = 0; n < 25; n++) if (n / 25 < yr) box(270 + n * 15, 372, 11, 28, { fill: ORANGE }) })
+      fade(a, () => {
+        stack(220, y, 128, [[.548 * k, 'o', '還款 0.55'], [.1 * k, 'dim', '維護 0.1']], a, 21); text(220, 482, '成本（5%）', { color: ORANGE, size: 25 }); stack(400, y, 128, [[.7 * k, 'v', '效益 0.70']], b, 21); fade(b, () => { text(400, 482, '每年賺', { color: GREEN, size: 25 }); path([[150, y - .7 * k], [660, y - .7 * k]], { stroke: GREEN, w: 3, dash: [9, 7] }) })
+        stack(580, y, 128, [[.634 * k, 'h', '還款 0.63'], [.1 * k, 'dim', '維護 0.1']], d, 21); fade(d, () => text(580, 482, '成本（6%）', { color: PINK, size: 25 }))
+      })
+    })
 
-// ---------- 01 益本比 ----------
-const CRF=(i,n)=>i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1)
-function bc(ip){
- const n=50,P=10,OM=.1,Bn=.7,ratio=i=>Bn/(P*CRF(i/100,n)+OM),cap=P*CRF(ip/100,n),r=ratio(ip)
- let lo=1,hi=10;for(let k=0;k<60;k++){const m=(lo+hi)/2;if(ratio(m)>1)lo=m;else hi=m}
- const bx=w*.08,bh=h*.66,by=h*.14,sc=bh/1.2,bw=w*.08
- label(bx,by-fs*.4,'每年（億元）',dim,fs*.85,'left')
- c.fillStyle=dim;c.fillRect(bx,by+bh-OM*sc,bw,OM*sc);c.fillStyle=gold;c.fillRect(bx,by+bh-(OM+cap)*sc,bw,cap*sc-2)
- c.fillStyle='#2b9fc0';c.fillRect(bx+bw*1.6,by+bh-Bn*sc,bw,Bn*sc)
- line([[bx-6,by+bh],[bx+bw*2.9,by+bh]],dim,1.2)
- label(bx+bw/2,by+bh-(OM+cap)*sc-fs*.8,(OM+cap).toFixed(3),gold,fs*.9);label(bx+bw*2.1,by+bh-Bn*sc-fs*.8,Bn.toFixed(2),blue,fs*.9)
- label(bx+bw/2,by+bh+fs*1,'成本',ink,fs*.9);label(bx+bw*2.1,by+bh+fs*1,'效益',ink,fs*.9)
- label(bx+bw*3.2,by+bh-OM*sc/2,'運轉 0.1',dim,fs*.8,'left');label(bx+bw*3.2,by+bh-(OM+cap/2)*sc,'攤還 '+cap.toFixed(3),gold,fs*.8,'left')
- const [X,Y]=axes(w*.5,h*.12,w*.44,h*.68,[1,10],[.5,2],'年利率 (%)','益本比 B/C')
- line([[X(1),Y(1)],[X(10),Y(1)]],red,1.2,[5,4]);label(X(1)+6,Y(1)+fs*.8,'B/C = 1',red,fs*.85,'left')
- const is=Array.from({length:91},(_,j)=>1+j*.1);line(is.map(i=>[X(i),Y(Math.max(.5,ratio(i)))]),blue,2.2)
- line([[X((lo+hi)/2),Y(1)],[X((lo+hi)/2),Y(.5)]],dim,1,[3,4]);label(X((lo+hi)/2)+6,Y(.62),'損益兩平 '+((lo+hi)/2).toFixed(2)+'%',dim,fs*.85,'left')
- dot(X(ip),Y(Math.max(.5,r)),7,r>=1?gold:red)
- label(X(ip)+12,Y(Math.max(.5,r))-fs*1,'B/C = '+r.toFixed(2)+'　CRF = '+CRF(ip/100,n).toFixed(4),r>=1?gold:red,fs,'left')
-}
-// ---------- 02 存錢筒 ----------
-function peak(D){
- const In=[20,15,10,8,6,30,60,80,50,30,20,15],I=[...In,...In];let K=0;const Ks=[0]
- for(const v of I){K=Math.max(0,K+D-v);Ks.push(K)}
- const cap=Math.max(...Ks),at=Ks.indexOf(cap)
- const [X,Y]=axes(w*.08,h*.1,w*.86,h*.36,[0,24],[0,90],'','月入流')
- const bw=(X(1)-X(0))*.7
- I.forEach((v,j)=>{c.fillStyle=v>=D?'#2b9fc0':'#1c5f7a';c.fillRect(X(j+.5)-bw/2,Y(v),bw,Y(0)-Y(v))})
- line([[X(0),Y(D)],[X(24),Y(D)]],gold,2);label(X(24),Y(D)-fs*.8,'需水 '+D,gold,fs*.9,'right')
- line([[X(12),Y(0)],[X(12),Y(90)]],'#ffffff30',1,[3,4]);label(X(12)+4,Y(85),'第二年',dim,fs*.8,'left')
- const top2=h*.56,H2=h*.32,km=Math.max(80,cap*1.15),Y2=v=>top2+H2*v/km
- line([[X(0),top2],[X(24),top2]],dim,1.2);label(X(0)+6,top2-fs*.7,'累積缺口 K_t（向下）',dim,fs*.85,'left')
- fill([...Ks.map((k,j)=>[X(j),Y2(k)]),[X(24),top2],[X(0),top2]],'#ff9b8a40')
- line(Ks.map((k,j)=>[X(j),Y2(k)]),red,2)
- dot(X(at),Y2(cap),6,gold);label(X(at)+10,Y2(cap)+fs*.4,'所需容量 '+cap.toFixed(1)+' 百萬 m³',gold,fs,'left')
- const cur=Math.floor(t*2)%25;dot(X(cur),Y2(Ks[cur]),4,ink)
-}
-// ---------- 03 抽蓄 ----------
-function pumped(hL){
- const H=300,ep=.88,eg=.9,eta=eg*ep*(H-hL)/(H+hL)
- const ux=w*.08,uy=h*.16,lx=w*.4,ly=h*.78,rw=w*.13,rh=h*.1
- c.fillStyle=water(uy,uy+rh);c.fillRect(ux,uy,rw,rh);c.fillStyle=water(ly,ly+rh);c.fillRect(lx,ly,rw,rh)
- line([[ux,uy],[ux,uy+rh],[ux+rw,uy+rh],[ux+rw,uy]],dim,2);line([[lx,ly],[lx,ly+rh],[lx+rw,ly+rh],[lx+rw,ly]],dim,2)
- label(ux+rw/2,uy-fs*.8,'上池',ink);label(lx+rw/2,ly+rh+fs*1,'下池',ink)
- const p1=[ux+rw,uy+rh*.8],p2=[lx,ly+rh*.5];line([p1,p2],dim,6);line([p1,p2],'#0d3048',3)
- const night=Math.floor(t/4)%2===0
- for(let j=0;j<6;j++){let u=(t*.35+j/6)%1;if(night)u=1-u;dot(p1[0]+(p2[0]-p1[0])*u,p1[1]+(p2[1]-p1[1])*u,3,night?blue:gold)}
- label((p1[0]+p2[0])/2+14,(p1[1]+p2[1])/2-fs*.6,night?'夜間抽水 ↑':'白天發電 ↓',night?blue:gold,fs,'left')
- label(ux+rw+12,(uy+ly)/2+fs*3,'H = 300 m',dim,fs*.9,'left')
- const bx=w*.66,bh=h*.62,by=h*.16,bw=w*.08
- c.fillStyle='#2b9fc0';c.fillRect(bx,by,bw,bh);c.fillStyle=gold;c.fillRect(bx+bw*1.6,by+bh*(1-eta),bw,bh*eta)
- line([[bx-6,by+bh],[bx+bw*2.9,by+bh]],dim,1.2)
- label(bx+bw/2,by-fs*.8,'100',blue,fs*.95);label(bx+bw*2.1,by+bh*(1-eta)-fs*.8,(eta*100).toFixed(1),gold,fs*.95)
- label(bx+bw/2,by+bh+fs*1,'用電',ink,fs*.9);label(bx+bw*2.1,by+bh+fs*1,'發電',ink,fs*.9)
- label(bx+bw*1.3,by+bh+fs*2.5,'總效率 '+(eta*100).toFixed(1)+'%（MWh）',gold,fs,'center')
-}
-// ---------- 04 線性規劃 ----------
-function lp(th){
- const a=th*Math.PI/180,c1=Math.cos(a),c2=Math.sin(a),V=[[0,0],[6,0],[4,4],[2,6],[0,6]]
- const z=V.map(([x,y])=>c1*x+c2*y),zm=Math.max(...z),best=V.filter((_,j)=>Math.abs(z[j]-zm)<1e-6)
- const s=Math.min(w*.5/9,h*.74/9),x0=w*.08,y0=h*.88,X=x=>x0+x*s,Y=y=>y0-y*s
- line([[X(0),Y(0)],[X(9),Y(0)]],dim,1.2);line([[X(0),Y(0)],[X(0),Y(9)]],dim,1.2)
- label(X(9),Y(0)+fs*1,'x₁',dim,fs*.9,'right');label(X(0)+8,Y(9),'x₂',dim,fs*.9,'left')
- fill(V.map(([x,y])=>[X(x),Y(y)]),'#2b9fc055')
- line([[X(0),Y(8)],[X(8),Y(0)]],'#ffffff40',1,[4,4]);line([[X(3),Y(6)],[X(6),Y(0)]],'#ffffff40',1,[4,4]);line([[X(0),Y(6)],[X(9),Y(6)]],'#ffffff40',1,[4,4])
- label(X(7.2),Y(1.6),'水量',dim,fs*.8,'left');label(X(6.1),Y(.9),'經費',dim,fs*.8,'left');label(X(7),Y(6)-fs*.7,'用地',dim,fs*.8,'left')
- V.forEach(([x,y])=>dot(X(x),Y(y),4,ink))
- // 等值線穿過最佳點
- const pts=[];for(let u=-12;u<=12;u+=.1){const px=best[0][0]-c2*u,py=best[0][1]+c1*u;if(px>=-.3&&px<=9&&py>=-.3&&py<=9)pts.push([X(px),Y(py)])}
- line(pts,gold,2);for(const k of [.35,.7]){const q=[];for(let u=-12;u<=12;u+=.1){const px=best[0][0]*k-c2*u,py=best[0][1]*k+c1*u;if(px>=0&&px<=9&&py>=0&&py<=9)q.push([X(px),Y(py)])}line(q,'#ffd07750',1,[4,4])}
- const [bxp,byp]=[X(best[0][0]),Y(best[0][1])];arrow(bxp,byp,bxp+c1*36,byp-c2*36,gold)
- best.forEach(([x,y])=>dot(X(x),Y(y),8,gold))
- const tx=w*.66
- label(tx,h*.2,'Z = '+c1.toFixed(2)+' x₁ + '+c2.toFixed(2)+' x₂',ink,fs,'left')
- label(tx,h*.38,best.length>1?'整條邊都最佳：':'最佳頂點',gold,fs,'left')
- label(tx,h*.38+fs*1.5,best.map(([x,y])=>'('+x+', '+y+')').join(' 到 '),gold,fs*1.1,'left')
- label(tx,h*.62,'Z 最大 = '+zm.toFixed(2),ink,fs,'left')
-}
-// ---------- 05 豐枯 ----------
-function markov(n){
- const P=[[.7,.3],[.4,.6]];let p=[1,0];const seq=[p]
- for(let k=0;k<12;k++){p=[p[0]*P[0][0]+p[1]*P[1][0],p[0]*P[0][1]+p[1]*P[1][1]];seq.push(p)}
- const [X,Y]=axes(w*.08,h*.12,w*.56,h*.68,[-.6,12.6],[0,1],'','')
- const bw=(X(1)-X(0))*.66
- for(let k=0;k<=12;k++){const [a,b]=seq[k],on=k<=n
-  c.fillStyle=on?'#2b9fc0':'#ffffff14';c.fillRect(X(k)-bw/2,Y(a),bw,Y(0)-Y(a))
-  c.fillStyle=on?gold:'#ffffff0c';c.fillRect(X(k)-bw/2,Y(1),bw,Y(a)-Y(1)-2)
-  label(X(k),Y(0)+fs*.95,String(k),dim,fs*.8)}
- line([[X(-.6),Y(4/7)],[X(12.6),Y(4/7)]],ink,1.2,[5,4]);label(X(12.6),Y(4/7)-fs*.7,'穩態 4/7',ink,fs*.85,'right')
- const cx=w*.8,cy=h*.42,r=Math.min(w,h*2)*.045
- dot(cx-r*1.9,cy,r,'#2b9fc0');dot(cx+r*1.9,cy,r,gold)
- label(cx-r*1.9,cy,'豐',ink);label(cx+r*1.9,cy,'枯','#0b0b0b')
- arrow(cx-r*.8,cy-r*.6,cx+r*.8,cy-r*.6,dim);arrow(cx+r*.8,cy+r*.6,cx-r*.8,cy+r*.6,dim)
- label(cx,cy-r*1.3,'0.3',dim,fs*.85);label(cx,cy+r*1.3,'0.4',dim,fs*.85)
- label(cx-r*1.9,cy-r*1.6,'留 0.7',dim,fs*.85);label(cx+r*1.9,cy-r*1.6,'留 0.6',dim,fs*.85)
- const [a,b]=seq[n];label(cx,cy+r*3.2,'第 '+n+' 年',dim,fs*.9);label(cx,cy+r*3.2+fs*1.5,'豐 '+a.toFixed(3)+'　枯 '+b.toFixed(3),ink,fs)
-}
+    // 3 抽蓄
+    if (i === 7 || i === 8) shine(400, 280, all * S(7, 0, .08) * (1 - S(8, 0, .5)), now, () => {
+      const up = i === 7 && S.t < 6; if (i === 7) { const [x, y] = P(3.5, 7.05), q = Math.atan2(8.7, 6.2); at(x + 62, y - 44, () => arrow(up ? 60 : -60, 0, up ? -60 : 60, 0, up ? PINK : GOLD, 11), q); tag(x + 134, y - 122, up ? '半夜：往上抽' : '白天：往下放', up ? 'h' : 'p', { size: 28 }) }
+      board(610, 60, 170, 440); const g = S(7, .42, .56); stack(655, 440, 52, [[300, 'h', '10']], S(7, .06, .36), 28); stack(735, 440, 52, [[300 * .717, 'p', '7'], [300 * .283, 'dim', '3']], g, 28); text(655, 466, '用掉', { color: PINK, size: 23 }); fade(g, () => { text(735, 466, '拿回', { color: GOLD, size: 23 }); text(735, 118, '磨掉', { color: '#9fb0c4', size: 20 }) })
+    })
 
-const dec=s=>(String(s).split('.')[1]||'').length
-function select(i){
- index=i;t=elapsed=0;auto=false;const s=S[i]
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('#question').textContent=s.q;$('#variable').textContent=s.key
- Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
- $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
- $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
- update()
-}
-S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
-$('#next').onclick=()=>select((index+1)%S.length)
-range.oninput=()=>{auto=false;update()}
-$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
-$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
-function update(){
- const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
- $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
- draw()
-}
-function draw(){
- c.clearRect(0,0,w,h)
- for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
- S[index].draw(+range.value)
-}
-function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
-let last=0
-function frame(now){
- const dt=Math.min(.06,(now-last)/1000);last=now
- if(playing){t+=dt;elapsed+=dt
-  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
- requestAnimationFrame(frame)
-}
-size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+    // 4 分
+    if (i === 9) shine(400, 280, all * S(9, 0, .1), now, () => {
+      const X = a => 170 + a * 41, Y = b => 460 - b * 41, a = S(9, .1, .2), b = S(9, .22, .32), m = S(9, .42, .72), z = lerp(8, 38, m)
+      board(100, 22, 600, 502); axes(170, 460, 480, 400, '田', '城市')
+      c.save(); c.beginPath(); c.rect(172, 40, 500, 418); c.clip()
+      fade(b, () => path([[X(0), Y(0)], [X(0), Y(6)], [X(6), Y(4)], [X(10), Y(0)]], { fill: '#5bb8f544', close: true }))
+      fade(a, () => path([[X(0), Y(10)], [X(10), Y(0)]], { stroke: BLUE, w: 4 })); fade(b, () => path([[X(0), Y(6)], [X(18), Y(0)]], { stroke: ORANGE, w: 4 }))
+      fade(S(9, .38, .44), () => path([[X(-3), Y((z + 9) / 5)], [X(16), Y((z - 48) / 5)]], { stroke: PINK, w: 5, dash: [14, 8] })); c.restore()
+      fade(a, () => tag(X(2.6), Y(8.4), '水 10 份', 'g', { size: 24 })); fade(b, () => tag(X(10.2), Y(3.3), '錢 18 份', 'o', { size: 24 }))
+      fade(S(9, .42, .5), () => tag(X(8.6), Y(7.6), `賺 ${z.toFixed(0)}`, 'h', { size: 36 })); fade(S(9, .72, .8), () => { dot(X(6), Y(4), 12, PINK); tag(X(6.4), Y(5.1), '田 6、城市 4', 'ink', { size: 28, align: 'left' }) })
+    })
+
+    // 自己調
+    if (i === last) fade(S(last, .1, .8), () => {
+      shine(...eye, 112 * S(last, .4, 1), now)
+      box(440, 60, 346, 196, { fill: '#fbf8f0f2', stroke: '#cbbf9f', r: 12, lw: 1.5 }); year(462, 226, 25.5, 14, play, 0)
+      tag(16, 34, `每月用 ${need.toFixed(2)}`, 'o', { align: 'left', size: 27 }); tag(240, 34, `至少要存 ${cap.toFixed(1)}`, 'g', { align: 'left', size: 27 }); tag(784, 34, need > 5.2 ? '全年來水剛好用光' : '全年平均來水 5.25', 'dim', { align: 'right', size: 22 })
+      path([[160, 527], [640, 527]], { stroke: '#8f8468', w: 7 }); grip(160 + (need - 3) / 2.25 * 480, 527, Math.PI / 2); tag(82, 527, '少用'); tag(718, 527, '多用')
+    })
+  }
+})
 </script>
 </html>

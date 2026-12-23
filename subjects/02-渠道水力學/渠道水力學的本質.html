@@ -2,221 +2,123 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>渠道水力學的本質｜跟著水面</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
-b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
-nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
-h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
-.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
-input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
-details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
-@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
-</style>
-<main>
-<header><b>渠道水力學　／　跟著水面</b><small>互動實驗 · 01 – 05</small></header>
-<h1>沒有蓋子的水，會選多深、跑多快？</h1>
-<nav aria-label="選擇實驗"></nav>
-<section>
-<h2 id="question"></h2>
-<canvas role="img" aria-describedby="idea"></canvas>
-<div class="row">
-<label><span id="variable"></span><output></output><input type="range"></label>
-<button id="demo">自動調整</button><button id="play">暫停</button>
-</div>
-</section>
-<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
-<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
-<footer><small id="ref"></small><button id="next"></button></footer>
-</main>
+<title>一道水面，看完整科渠道水力學</title>
+<body>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
-const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a',g=9.81
-let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+// 矩形渠道，單寬流量取 q²＝g，臨界水深剛好 1 m，比能就是 y＋1/(2y²)。橫向是示意，水深畫成 VY 倍
+const G = 9.81, q = Math.sqrt(G), VY = 2.6, GX = 6, J0 = 11, J1 = 14.6, END = 23
+let y1 = .5, eye = [400, 330]
+const E = y => y + .5 / y / y, deep = () => { let y = 3; for (let k = 0; k < 20; k++) y -= (E(y) - E(y1)) / (1 - 1 / y ** 3); return y }
+const seq = () => y1 / 2 * (Math.sqrt(1 + 8 / y1 ** 3) - 1), V = y => q / y
+function hx(x) {
+  if (x <= GX) return deep()
+  if (x < J0) return y1 * (1 + .25 * Math.exp(-(x - GX) * 3))
+  const y2 = seq(); if (x < J1) { const t = (x - J0) / (J1 - J0); return lerp(y1, y2, Math.sin(t * Math.PI / 2) ** .8) }
+  if (x < END) return 1 + (y2 - 1) * Math.sqrt(1 - Math.exp(-(END - x) / 1.3))
+  return .72 + .28 * Math.exp(-(x - END) * 3)
+}
+const bx = x => x > END ? -.42 * (x - END) ** 2 : 0, top_ = x => bx(x) + hx(x) * VY
+const field = Field(`
+float h(float x){float t=clamp(x*4.,0.,103.9);int i=int(t);return mix(U[i],U[i+1],fract(t))*2.6;}
+vec4 F(vec2 p){
+ float H=h(p.x),b=p.x>23.?-.42*(p.x-23.)*(p.x-23.):0.,v=3.132*2.6/H,s=(h(p.x+.2)-h(p.x-.2))/.4;
+ vec2 u=vec2(v,v*(p.y-b)/H*s+v*(p.x>23.?-.84*(p.x-23.):0.));
+ if(p.x<6.){vec2 t=vec2(6.,.7)-p;float q=length(t);u=vec2(v,0)+t/q*5.*min(1.,1.1/(q*q));}
+ float e=smoothstep(10.8,11.6,p.x)*(1.-smoothstep(13.6,16.,p.x));
+ u+=e*3.4*vec2(sin(p.y*2.7+T*2.6+p.x*.8),cos(p.x*2.4-T*3.4+p.y));
+ return vec4((b+H-p.y)/8.2*step(p.x,23.),u,min(p.y-b,b+H-p.y));}`, 105)
+const U = () => Array.from({ length: 105 }, (_, k) => hx(k / 4))
+function scene(now) {
+  const ink = col('ink'), stone = glow ? '#33415588' : '#d9d1bf', surf = curve(x => [x, top_(x)], GX + .05, 26, 150)
+  if (!glow) { path(PP([[-9, 0], [-9, top_(0)], [GX, top_(0)], [GX, 0]]), { fill: WASH, close: true }); path([...PP(surf), ...PP(curve(x => [x, bx(x)], 26, GX, 60))], { fill: WASH, close: true }) }
+  path(PP([[-9, 0], [END, 0], [END, -6], [-9, -6]]), { fill: stone, close: true }); path(PP([[-9, 0], [END, 0], [END, -6]]), { stroke: ink, w: 3.2 })
+  const s = glow ? '#bfe9ff' : '#3c7fa3'; path(PP([[-9, top_(0)], [GX, top_(0)]]), { stroke: s, w: 2.5 }); path(PP(surf), { stroke: s, w: 2.5 })
+  const [gx, gy] = P(GX, y1 * 1.25 * VY), gt = P(GX, 9.6)[1]; box(gx - 7, gt, 14, gy - gt, { fill: glow ? '#8b97a8' : '#8d8674', stroke: ink, lw: 2 })
+  level(2.4, top_(0))
+  for (let k = 0; k < 34; k++) { const f = (k * .618 + now * .5) % 1, x = J0 + .2 + f * 3.4; dot(...P(x, top_(x) - Math.abs(Math.sin(k * 7 + now * 3)) * .6 * (1 - f) - .05), 3.2 * (1 - f * .5), glow ? '#e6f6ff' : '#7fb0c8') }
+}
+const shine = (x, y, r, now, more, o) => lens(x, y, r, () => { field(x, y, r, now, U(), { vmax: 6.3, ...o }); scene(now); more && more() })
+// 比能柱：深（藍）＋快（粉），跟水深同一個比例尺
+const energy = (x, y, a, lost = 0) => stack(...P(x, 0), 62, [[y * VY * cam.z, 'g', y.toFixed(2)], [.5 / y / y * VY * cam.z, 'h', (.5 / y / y).toFixed(2)], [lost * VY * cam.z, 'dim', '磨掉 ' + lost.toFixed(2)]], a, 20)
+// 丟石頭的漣漪：中心跟著水走，圈圈用波速長大
+function ripple(x0, y, t, a) { const u = V(y), w = Math.sqrt(G * y), Y = y * VY; fade(a, () => { const [l, h] = P(x0 + (u - w) * t, Y), [r] = P(x0 + (u + w) * t, Y); for (const x of [l, r]) { path([[x, h - 26], [x, h + 8]], { stroke: GOLD, w: 5 }) } path([[l, h - 10], [r, h - 10]], { stroke: GOLD, w: 2, dash: [6, 6] }); const [m] = P(x0, Y); path([[m, h - 46], [m, h + 4]], { stroke: INK, w: 2, dash: [4, 5] }) }) }
+const beats = [
+  { dur: 13, say: ['一條沒有蓋子的水路：|閘門、急流、水躍、慢流、跌落。', '從頭到尾，每秒流過的水都一樣多。', '整科就在問：這裡的水，|會選[g 多深]，跑[h 多快]？'], cut: [0, .36, .62] },
+  { dur: 2, say: '閘門前水深 2.41，過了閘門只剩 0.50 公尺。|水的力氣是不是少了很多？', ask: { options: ['少很多', '一樣多', '變多'], right: 1, yes: '對，只是換一種方式存。', no: '其實一樣多，只是換一種方式存。' } },
+  { dur: 14, say: ['第一件：力氣可以存成[g 深]，也可以存成[h 快]。', '閘門前，又深又慢：[g 2.41] ＋ [h 0.09]。', '閘門後，又淺又快：[g 0.50] ＋ [h 2.00]。|加起來都是 2.50。'], cut: [0, .32, .58] },
+  { dur: 15, say: ['把每一種水深要用的力氣畫出來，|就是這條彎彎的線。', '同樣 2.50 的力氣，碰到兩個點：|一個深，一個淺。', '最左邊的尖點最省力，叫[p 臨界]。|再少一點，水就過不去。'], cut: [0, .34, .66] },
+  { dur: 2, say: '第二件：在急流裡丟一顆石頭，|漣漪能往上游走嗎？', ask: { options: ['可以', '不行'], right: 1, yes: '對，它會被整圈沖走。', no: '不行。水跑得比漣漪快。' } },
+  { dur: 15, say: ['急流每秒跑 6.3 公尺，漣漪只跑 2.2。|整圈都被沖往下游。', '慢流每秒跑 1.8 公尺，漣漪跑 4.2，|就能一路傳到上游。', '水速除以波速，就是 [p Fr]。|大於 1 看上游，小於 1 看下游。'], cut: [0, .34, .68] },
+  { dur: 2, say: '第三件：急流撞上慢流，水面突然跳高。|哪一本帳，前後還是一樣？', ask: { options: ['能量', '推力', '兩本都是'], right: 1, yes: '對。能量被翻滾磨掉了，只剩推力可以用。', no: '是推力。能量在翻滾時被磨掉了。' } },
+  { dur: 14, say: ['翻滾把力氣磨掉：2.50 剩 1.93。|磨掉多少，事先不會知道。', '但是左右兩邊互推，一樣大力。|靠這本帳，就算得出跳完深 [g 1.77 公尺]。'], cut: [0, .48] },
+  { dur: 15, say: ['第四件：跳完之後，水深就不變了。|重力往前拉，渠底往後拖，剛好打平。', '這個深度叫[g 正常水深]。', '到了盡頭沒東西擋，水面往下彎，|穿過[p 臨界水深 1 公尺]，跌下去。'], cut: [0, .42, .6] },
+  { dur: 3, say: '換你開閘門：開小一點，水躍會怎樣？|鏡子也可以拖。' },
+]
+const VIEW = { all: { x: 12.6, y: 3.2, z: 31 }, gate: { x: 7, y: 3.6, z: 50 }, rip: { x: 14, y: 3.2, z: 42 }, jump: { x: 12.8, y: 3.4, z: 62 }, tail: { x: 18, y: 2.6, z: 46 } }
+film({
+  title: '一道水面，看完整科渠道水力學', beats, poster: [0, .5], next: ['02-渠道水力學/短片/01-深或快', '同樣的能量，為什麼有兩種水深？'],
+  drag: (x, y) => { if (y > 490) y1 = +lerp(.42, .8, slide(x)).toFixed(2); else eye = [clamp(x, 60, 740), clamp(y, 60, 430)] },
+  nudge: (dx, dy) => eye = [clamp(eye[0] + dx, 60, 740), clamp(eye[1] + dy, 60, 430)],
+  note: `<p>四件事，四條式子：比能 E＝y＋V²/2g；福祿數 Fr＝V/√(gy)；水躍 y₂/y₁＝½(√(1＋8Fr₁²)－1)；均勻流用曼寧 V＝(1/n)R^(2/3)S^(1/2)。</p>
+<p>圖裡的數字：矩形渠道，每公尺寬流量 3.13 m³/s，所以臨界水深剛好 1 m、最小比能 1.5 m。推力也是每公尺寬，含水壓和動量。閘門損失不計，渠底當成水平，正常水深設成剛好等於跳完的深度。水深方向有放大，跌落處的臨界點位置是示意。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, all = 900; if (i < last) y1 = .5
+    let v = mix(VIEW.all, VIEW.gate, S(1, 0, .8)); v = mix(v, VIEW.rip, S(4, 0, .8)); v = mix(v, VIEW.jump, S(6, 0, .8)); v = mix(v, VIEW.tail, S(8, 0, .16)); cam = mix(v, VIEW.all, S(last, 0, .5))
+    paper()
+    c.save(); c.beginPath(); c.rect(0, 0, i ? 800 : 800 * S(0, 0, .42), 560); c.clip(); scene(now); c.restore()
+    if (i === 0) { const k = S(0, .4, .97); shine(lerp(-120, 700, k), 330, 112, now) }
+    if (i === 1) fade(S(1, .4, 1), () => { tag(...P(2.4, 3), '深 2.41 m', 'g', { size: 30 }); tag(...P(8.8, 2.4), '深 0.50 m', 'g', { size: 30 }) })
 
-// ---------- 計算 ----------
-const E=(y,q)=>y+q*q/(2*g*y*y)
-const ycOf=q=>Math.cbrt(q*q/g)
-// 給比能求水深；sub=true 取亞臨界（深）根，false 取超臨界（淺）根
-function depth(Et,q,sub){
- const yc=ycOf(q);if(Et<=1.5*yc)return yc
- let lo=sub?yc:1e-4,hi=sub?Et:yc
- for(let k=0;k<70;k++){const m=(lo+hi)/2,f=E(m,q)-Et;if(sub===(f>0))hi=m;else lo=m}
- return (lo+hi)/2
-}
-// 矩形渠道曼寧：b=4 m，n=0.015，Q=10 m³/s
-const B=4,N=.015,Q5=10,q5=Q5/B,yc5=ycOf(q5)
-const manQ=(y,S)=>B*y*Math.pow(B*y/(B+2*y),2/3)*Math.sqrt(S)/N
-function yn(S){let lo=.01,hi=20;for(let k=0;k<70;k++){const m=(lo+hi)/2;if(manQ(m,S)>Q5)hi=m;else lo=m}return (lo+hi)/2}
-const Sc=(()=>{const A=B*yc5,R=A/(B+2*yc5);return Math.pow(N*Q5/(A*Math.pow(R,2/3)),2)})()
+    // 1 比能：柱子，再畫成曲線
+    if (i >= 2 && i <= 4) shine(400, 280, all * S(2, 0, .12) * (1 - S(4, 0, .5)), now, () => {
+      const g = S(3, 0, .14), b1 = S(2, .32, .46), b2 = S(2, .58, .72), h = E(.5) * VY
+      fade(b1, () => energy(3.2, 2.4142, b1)); fade(b2 * (1 - g), () => energy(8.6, .5, b2))
+      fade(S(2, .7, .8) * (1 - g), () => { path(PP([[1, h], [11, h]]), { stroke: INK, w: 2, dash: [9, 7] }); tag(...P(11.1, h + .55), '都是 2.50 m', 'ink', { size: 24 }) })
+      fade(S(2, .2, .3) * (1 - g), () => { tag(500, 508, '深＝水深', 'g'); tag(670, 508, '快＝V²/2g', 'h') })
+      fade(g, () => {
+        const X = e => 500 + (e - 0) * 78, Y = y => P(0, y * VY)[1], a = S(3, .08, .3)
+        board(478, 40, 306, 440); axes(500, Y(0), 268, 385, '力氣', '水深'); c.save(); c.beginPath(); c.rect(490, 40, 290, 440); c.clip()
+        path(curve(y => [X(E(y)), Y(y)], lerp(2.75, .42, a), 2.75, 90), { stroke: INK, w: 4 }); c.restore()
+        fade(S(3, .36, .46), () => { path([[X(2.5), Y(0)], [X(2.5), Y(2.75)]], { stroke: INK, w: 2, dash: [7, 6] }); for (const y of [2.4142, .5]) dot(X(2.5), Y(y), 9, y > 1 ? BLUE : PINK); tag(X(2.5) - 16, Y(2.41) - 4, '深而慢', 'g', { align: 'right', size: 24 }); tag(X(2.5) - 20, Y(.5) + 2, '淺而快', 'h', { align: 'right', size: 24 }) })
+        fade(S(3, .68, .78), () => { dot(X(1.5), Y(1), 11, GOLD); tag(X(1.5) + 20, Y(1), '臨界 1 m', 'p', { align: 'left', size: 26 }) })
+      })
+    })
 
-// ---------- 場景 ----------
-const S=[
-{name:'比能',q:'同一筆能量，可以存成「深」或「快」',key:'水深 y',min:.35,max:2.5,value:1.6,step:.01,unit:' m',
-idea:'單寬流量固定時，水深越淺跑越快，速度水頭（金色）就越高。右圖每個比能都有兩個水深：深而慢、淺而快。',
-tip:'把水深慢慢拉到 0.74 m 附近。比能在那裡最小，Fr 剛好等於 1，這就是臨界水深。',
-math:'E = y + q²/(2g y²)　　 y_c = (q²/g)^(1/3)　　 E_c = 1.5 y_c',
-note:'矩形渠道，單寬流量 q = 2 m²/s，渠底水平，流速均勻（α = 1）。右圖藍點是同一比能下的另一個水深（交替水深）。g = 9.81 m/s²。',
-ref:'C07～C10 · 比能曲線、交替水深與臨界水深',draw:specific},
-{name:'隆起',q:'底床隆起太高，水怎麼過去？',key:'隆起高度 Δz',min:0,max:.8,value:.3,step:.01,unit:' m',
-idea:'水流過隆起處，可用的比能少了 Δz。亞臨界流的水面因此下降。只要剩下的比能還大於 E_c，上游完全不受影響。',
-tip:'把隆起拉過 0.48 m。剩下的比能不夠 E_c，水過不去，上游只好把水位抬高，這就是 choking。',
-math:'E₁ = E₂ + Δz　　 不 choking 的條件：E₁ − Δz ≥ E_c',
-note:'矩形渠道，q = 2 m²/s，上游原水深 1.5 m（亞臨界），忽略損失。choking 時隆起頂點為臨界水深，下游接超臨界流，之後通常以水躍回到原水深（圖中未畫）。',
-ref:'C11～C16 · 底床隆起、束縮與 choking',draw:hump},
-{name:'波傳',q:'丟一顆石頭，漣漪能往上游走嗎？',key:'福祿數 Fr',min:0,max:2,value:.5,step:.05,unit:'',
-idea:'漣漪以波速 c 向四周擴散，同時被水流以速度 V 帶走。往上游那一端的速度是 c − V。',
-tip:'把 Fr 拉過 1。往上游的那一端停住，接著被沖向下游：超臨界流的消息傳不到上游。',
-math:'c = √(g D)　　 Fr = V / c　　 往上游的波前速度 = c − V = c (1 − Fr)',
-note:'俯視示意，水流由左往右。D = A/T 為水力深度，矩形渠道 D = y。Fr < 1 由下游控制，Fr > 1 由上游控制。',
-ref:'C02、C23 · 淺水波速、控制斷面',draw:ripple},
-{name:'水躍',q:'急流撞上慢水，會跳多高？',key:'上游福祿數 Fr₁',min:1.5,max:9,value:4,step:.1,unit:'',
-idea:'急流在這裡突然變深變慢。翻滾的水把能量磨掉，所以改用「推力帳」：前後比力相等。',
-tip:'把 Fr₁ 從 2 拉到 9。共軛水深比變大，能量損失的比例也一路升高。',
-math:'y₂/y₁ = ½(√(1+8Fr₁²) − 1)　　 ΔE = (y₂ − y₁)³ / (4 y₁ y₂)',
-note:'矩形水平渠道，上游水深 y₁ = 0.3 m，忽略渠底摩擦。比力 M = Q²/(gA) + z̄A 前後相等。',
-ref:'C17～C21 · 比力、共軛水深與水躍',draw:jump},
-{name:'均勻流',q:'坡度決定水深比臨界深還是淺',key:'渠底坡度 S₀',min:.5,max:10,value:1,step:.1,unit:' ‰',
-idea:'長渠道裡重力沿坡分量和摩擦打平，水深固定在正常水深 y_n。坡越陡，y_n 越淺、跑越快。',
-tip:'把坡度拉過 3.7‰。y_n 跑到臨界水深 y_c 下方，緩坡變成陡坡，剖線分類也從 M 換成 S。',
-math:'Q = (1/n) A R^(2/3) S₀^(1/2)　　 y_n > y_c 緩坡　　 y_n < y_c 陡坡',
-note:'矩形渠道寬 4 m，曼寧 n = 0.015，Q = 10 m³/s，y_c = 0.86 m。y_n 以二分法解曼寧式。側視圖的坡度有放大。',
-ref:'C03～C05、C22～C23 · 曼寧公式、正常水深與剖線分類',draw:uniform}]
+    // 2 漣漪
+    if (i === 4) fade(S(4, .5, 1), () => { const [x, y] = P(8.4, 3.2); dot(x, y + Math.sin(now * 3) * 6, 9, '#6d665a'); say(x, y - 40, '？', 'p', { size: 50 }) })
+    if (i === 5 || i === 6) shine(400, 280, all * S(5, 0, .1) * (1 - S(6, 0, .5)), now, () => {
+      const t = Math.min(S.t, 5.1) * .13; if (i === 5) ripple(7.4, .5, t, S(5, .06, .12) * (1 - S(5, .34, .4)))
+      const k = i === 5 ? Math.max(0, S.t - 5.4) * .24 : 0; ripple(18.6, seq(), Math.min(k, 1.35), S(5, .36, .42) * (1 - S(5, .7, .76)))
+      fade(S(5, .1, .18), () => { tag(...P(9.6, 4.9), '水 6.3　波 2.2', 'h', { size: 26 }); fade(S(5, .7, .78), () => tag(...P(9.6, 6.3), 'Fr ＝ 2.8', 'p', { size: 32 })) })
+      fade(S(5, .42, .5), () => { tag(...P(18.8, 6.8), '水 1.8　波 4.2', 'g', { size: 26 }); fade(S(5, .7, .78), () => tag(...P(18.8, 8.2), 'Fr ＝ 0.43', 'p', { size: 32 })) })
+    })
 
-// ---------- 繪圖工具 ----------
-function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
-function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
-function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
-function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
-function axes(x0,y0,W,H,xr,yr,xl,yl){
- line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
- label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
- return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
-}
+    // 3 水躍
+    if (i >= 7 && i <= 8) shine(400, 280, all * S(7, 0, .1) * (1 - S(8, 0, .05)), now, () => {
+      const a = S(7, .12, .24), b = S(7, .24, .38), m = S(7, .5, .6), y2 = seq()
+      fade(a * (1 - m), () => energy(9.4, .5, a)); fade(b * (1 - m), () => energy(16.4, y2, b, E(.5) - E(y2)))
+      fade(m, () => { const Y = P(0, 1.1)[1]; arrow(P(7.4, 0)[0], Y, P(10.4, 0)[0], Y, GOLD, 14); arrow(P(18.6, 0)[0], Y, P(15.6, 0)[0], Y, GOLD, 14); tag(...P(8.9, -.75), '往右推 20.8 kN', 'p', { size: 27 }); tag(...P(16.7, -.75), '往左推 20.8 kN', 'p', { size: 27 }) })
+      fade(S(7, .74, .84), () => { const [x, t] = P(14.9, y2 * VY), [, y] = P(0, 0); path([[x, t], [x, y]], { stroke: BLUE, w: 4 }); tag(x, t - 28, '1.77 m', 'g', { size: 34 }) })
+    })
 
-// ---------- 01 比能 ----------
-function specific(y){
- const q=2,yc=ycOf(q),Ev=E(y,q),V=q/y,Fr=V/Math.sqrt(g*y),hv=Ev-y
- const x0=w*.05,x1=w*.47,bed=h*.86,k=h*.66/3
- c.fillStyle=water(bed-y*k,bed);c.fillRect(x0,bed-y*k,x1-x0,y*k)
- line([[x0,bed],[x1,bed]],dim,3);line([[x0,bed-y*k],[x1,bed-y*k]],blue,2)
- for(let j=0;j<12;j++)for(let r=0;r<3;r++)dot(x0+((t*V*w*.05+j*(x1-x0)/12+r*9)%(x1-x0)),bed-y*k*(.25+.25*r),1.6,'#cafbffb0')
- const bx=x1-w*.035;c.fillStyle=gold;c.fillRect(bx-5,bed-Ev*k,10,hv*k)
- line([[x0,bed-Ev*k],[x1,bed-Ev*k]],gold,1.3,[5,4])
- label(x0+(x1-x0)*.42,bed-Ev*k-fs*.9,'能量線　E = '+Ev.toFixed(2)+' m',gold)
- label(x0+(x1-x0)*.42,bed+fs*.95,'V = '+V.toFixed(2)+' m/s　Fr = '+Fr.toFixed(2),ink)
- const [X,Y]=axes(w*.58,h*.12,w*.37,h*.68,[0,3],[0,2.6],'比能 E (m)','水深 y (m)')
- line(Array.from({length:200},(_,j)=>.3+j*2.3/199).map(v=>[X(Math.min(3,E(v,q))),Y(v)]).filter((p,j,a)=>E(.3+j*2.3/199,q)<=3),ink,2)
- line([[X(0),Y(0)],[X(2.6),Y(2.6)]],dim,1,[4,4])
- line([[X(0),Y(yc)],[X(3),Y(yc)]],dim,1,[3,5]);label(X(3),Y(yc)-fs*.8,'y_c = '+yc.toFixed(2)+' m',dim,fs*.85,'right')
- const other=depth(Ev,q,y<yc)
- if(Ev<=3&&Math.abs(other-y)>.02)dot(X(Ev),Y(other),6,blue)
- dot(X(Math.min(Ev,3)),Y(y),7,gold)
- label(X(Ev>2.2?2.2:Ev)+12,Y(y)-fs*.1,Fr<.98?'亞臨界':Fr>1.02?'超臨界':'臨界',gold,fs,'left')
-}
-// ---------- 02 隆起 ----------
-function hump(dz){
- const q=2,y1=1.5,E1=E(y1,q),yc=ycOf(q),Ec=1.5*yc,dzc=E1-Ec,choke=dz>dzc,Eup=choke?Ec+dz:E1,yup=depth(Eup,q,true)
- const x0=w*.04,L=w*.92,base=h*.84,k=h*.58/2.2
- const z=u=>u>.38&&u<.62?dz*(.5-.5*Math.cos(2*Math.PI*(u-.38)/.24)):0
- const yAt=u=>(u<.5||!choke)?depth(Eup-z(u),q,true):depth(Eup-z(u),q,false)
- const us=Array.from({length:161},(_,j)=>j/160)
- const surf=us.map(u=>[x0+L*u,base-(z(u)+yAt(u))*k]),bed=us.map(u=>[x0+L*u,base-z(u)*k])
- fill([...surf,...bed.slice().reverse()],water(base-2*k,base))
- fill([...bed,[x0+L,h],[x0,h]],'#24485a')
- line(bed,dim,3);line(surf,blue,2)
- for(let j=0;j<40;j++){const u=((t*.06+j/40)%1),yy=yAt(u);dot(x0+L*u,base-(z(u)+yy*.5)*k,1.7,'#cafbffb0')}
- line([[x0,base-Eup*k],[x0+L,base-Eup*k]],gold,1.2,[5,4]);label(x0+L*.9,base-Eup*k-fs*.85,'能量線',gold)
- if(choke){line([[x0,base-y1*k],[x0+L*.3,base-y1*k]],dim,1.2,[3,4]);label(x0+L*.15,base-y1*k+fs*.9,'原水位',dim,fs*.85)}
- label(x0+L*.16,base-yup*k*.45,'上游 '+yup.toFixed(2)+' m',ink)
- label(x0+L*.5,base-(dz+yAt(.5)*.5)*k,'頂點 '+yAt(.5).toFixed(2)+' m',ink)
- label(x0+L*.5,h-fs*.9,choke?'choking：比能不夠，上游水位抬高 '+(yup-y1).toFixed(2)+' m':'臨界隆起高度 '+dzc.toFixed(2)+' m　還差 '+(dzc-dz).toFixed(2)+' m',choke?red:gold)
-}
-// ---------- 03 波傳 ----------
-function ripple(Fr){
- const top=h*.16,bot=h*.84,x0=w*.5,ym=(top+bot)/2,cw=Math.min(w,h*2.4)*.09,V=Fr*cw
- c.fillStyle=water(top,bot);c.fillRect(0,top,w,bot-top);line([[0,top],[w,top]],dim,3);line([[0,bot],[w,bot]],dim,3)
- for(let j=0;j<14;j++)for(let r=0;r<4;r++)dot((t*V+j*w/14+r*17)%w,top+(bot-top)*(.15+.23*r),1.4,'#cafbff60')
- c.save();c.beginPath();c.rect(0,top,w,bot-top);c.clip()
- const P=.9
- for(let k=0;k<8;k++){const born=Math.floor(t/P)*P-k*P,a=t-born;if(a<0)continue
-  c.beginPath();c.arc(x0+V*a,ym,cw*a,0,Math.PI*2);c.strokeStyle='rgba(255,208,119,'+Math.max(0,1-a/(8*P))+')';c.lineWidth=2;c.stroke()}
- c.restore()
- dot(x0,ym,4,ink)
- arrow(w*.06,top-h*.07,w*.2,top-h*.07,blue);label(w*.21,top-h*.07,' 水流 V',blue,fs,'left')
- const up=1-Fr
- label(w*.5,bot+h*.08,Fr<.97?'往上游的波前：'+up.toFixed(2)+' c，消息傳得上去（亞臨界）':Fr>1.03?'波前全被沖向下游，消息傳不上去（超臨界）':'往上游的波前停在原地（臨界）',Fr<.97?gold:Fr>1.03?red:ink)
-}
-// ---------- 04 水躍 ----------
-function jump(Fr){
- const y1=.3,V1=Fr*Math.sqrt(g*y1),q=V1*y1,y2=y1/2*(Math.sqrt(1+8*Fr*Fr)-1),V2=q/y2
- const E1=y1+V1*V1/(2*g),E2=y2+V2*V2/(2*g),dE=Math.pow(y2-y1,3)/(4*y1*y2)
- const x0=w*.04,L=w*.92,base=h*.8,k=h*.6/4,xa=x0+L*.42,xb=x0+L*.6
- const surf=Array.from({length:121},(_,j)=>{const x=x0+L*j/120,u=(x-xa)/(xb-xa);let y=u<=0?y1:u>=1?y2:y1+(y2-y1)*(.5-.5*Math.cos(Math.PI*u));if(u>0&&u<1)y+=Math.sin(u*14-t*9)*.04*(y2-y1)*Math.sin(Math.PI*u);return [x,base-y*k]})
- fill([...surf,[x0+L,base],[x0,base]],water(base-y2*k,base))
- line([[x0,base],[x0+L,base]],dim,3);line(surf,blue,2)
- for(let j=0;j<8;j++){const a=(t*1.7+j/8)%1,x=xa+(xb-xa)*(.15+.7*j/8),yy=y1+(y2-y1)*(.35+.3*Math.sin(a*6.28));dot(x+Math.cos(a*6.28)*8,base-yy*k*.8+Math.sin(a*6.28)*8,2,'#ffffffa0')}
- for(let j=0;j<10;j++){dot(x0+((t*V1*w*.012+j*(xa-x0)/10)%(xa-x0)),base-y1*k*.5,1.7,'#cafbffb0');dot(xb+((t*V2*w*.012+j*(x0+L-xb)/10)%(x0+L-xb)),base-y2*k*.5,1.7,'#cafbffb0')}
- label(x0+L*.2,base-y1*k-fs*1.1,'y₁ = 0.30 m　V₁ = '+V1.toFixed(1)+' m/s',ink)
- label(x0+L*.8,base-y2*k-fs*1.1,'y₂ = '+y2.toFixed(2)+' m　V₂ = '+V2.toFixed(2)+' m/s',ink)
- label(x0+L*.51,base-y2*k-fs*2.6,'翻滾區',dim)
- label(w*.5,h-fs*.9,'y₂/y₁ = '+(y2/y1).toFixed(2)+'　　損失 ΔE = '+dE.toFixed(2)+' m（E₁ 的 '+(dE/E1*100).toFixed(0)+'%）',gold)
-}
-// ---------- 05 均勻流 ----------
-function uniform(Sp){
- const S0=Sp/1000,y=yn(S0),V=Q5/(B*y),Fr=V/Math.sqrt(g*y),ang=Math.atan(S0*14),ca=Math.cos(ang),sa=Math.sin(ang)
- const x0=w*.05,L=w*.9,y0=h*.44,k=h*.2
- const P=(s,d)=>[x0+s*ca+d*sa,y0+s*sa-d*ca]
- const bed=[P(0,0),P(L,0)],sur=[P(0,y*k),P(L,y*k)]
- fill([...bed,P(L,y*k),P(0,y*k)],water(y0-y*k,y0+L*sa))
- fill([P(0,0),P(L,0),[x0+L*ca,h],[x0,h]],'#24485a')
- line(bed,dim,3);line(sur,blue,2);line([P(0,yc5*k),P(L,yc5*k)],gold,1.3,[6,4])
- for(let j=0;j<16;j++)for(let r=0;r<2;r++)dot(...P((t*V*w*.03+j*L/16+r*21)%L,y*k*(.3+.4*r)),1.7,'#cafbffb0')
- const [lx,ly]=P(L*.06,yc5*k);label(lx,ly-fs*.9,'y_c = '+yc5.toFixed(2)+' m',gold,fs,'left')
- const [mx,my]=P(L*.5,0);label(mx,my+fs*1.7,'y_n = '+y.toFixed(2)+' m　V = '+V.toFixed(2)+' m/s　Fr = '+Fr.toFixed(2),ink)
- const mild=y>yc5*1.005,steep=y<yc5*.995
- label(w*.5,h-fs*.9,(mild?'緩坡（M）：y_n > y_c':steep?'陡坡（S）：y_n < y_c':'臨界坡：y_n = y_c')+'　　臨界坡度 S_c = '+(Sc*1000).toFixed(1)+' ‰',mild?gold:steep?red:ink)
-}
+    // 4 正常水深、跌落
+    if (i === 8 || i === 9) shine(400, 280, all * S(8, .05, .16) * (1 - S(last, 0, .4)), now, () => {
+      const y2 = seq(), [x, y] = P(16.6, y2 * VY / 2), a = S(8, .16, .26)
+      fade(a, () => { arrow(x + 12, y, x + 12 + 110 * a, y, GOLD, 12); arrow(x - 12, P(0, .28)[1], x - 12 - 110 * a, P(0, .28)[1], PINK, 12); tag(x + 60, y - 38, '重力拉', 'p'); tag(x - 70, P(0, 0)[1] + 34, '渠底拖', 'h') })
+      fade(S(8, .44, .54), () => { path(PP([[10, y2 * VY], [23, y2 * VY]]), { stroke: BLUE, w: 2, dash: [9, 7] }); tag(...P(17, y2 * VY + .8), '正常水深 1.77 m', 'g', { size: 28 }) })
+      fade(S(8, .64, .74), () => { path(PP([[19.4, VY], [25, VY]]), { stroke: GOLD, w: 3, dash: [9, 7] }); tag(...P(24.6, VY + .8), '臨界 1 m', 'p', { size: 28 }) })
+    })
 
-// ---------- 主程式 ----------
-const dec=s=>(String(s).split('.')[1]||'').length
-function select(i){
- index=i;t=elapsed=0;auto=false;const s=S[i]
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('#question').textContent=s.q;$('#variable').textContent=s.key
- Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
- $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
- $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
- update()
-}
-S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
-$('#next').onclick=()=>select((index+1)%S.length)
-range.oninput=()=>{auto=false;update()}
-$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
-$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
-function update(){
- const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
- $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
- draw()
-}
-function draw(){
- c.clearRect(0,0,w,h)
- for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
- S[index].draw(+range.value)
-}
-function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
-let last=0
-function frame(now){
- const dt=Math.min(.06,(now-last)/1000);last=now
- if(playing){t+=dt;elapsed+=dt
-  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
- requestAnimationFrame(frame)
-}
-size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+    // 自己開閘門
+    if (i === last) fade(S(last, .4, 1), () => {
+      const y2 = seq(), f = 1 / y1 ** 1.5
+      shine(...eye, 118 * S(last, .4, 1), now)
+      tag(16, 34, `急流深 ${y1.toFixed(2)} m`, 'h', { align: 'left', size: 23 }); tag(214, 34, `Fr ${f.toFixed(1)}`, 'p', { align: 'left', size: 23 }); tag(330, 34, `跳完深 ${y2.toFixed(2)} m`, 'g', { align: 'left', size: 23 }); tag(784, 34, `磨掉 ${(100 * (1 - E(y2) / E(y1))).toFixed(0)}% 力氣`, 'o', { align: 'right', size: 23 })
+      path([[160, 527], [640, 527]], { stroke: '#b9ad95', w: 7 }); grip(160 + (y1 - .42) / .38 * 480, 527, Math.PI / 2); tag(82, 527, '關小'); tag(718, 527, '開大')
+    })
+  }
+})
 </script>
 </html>

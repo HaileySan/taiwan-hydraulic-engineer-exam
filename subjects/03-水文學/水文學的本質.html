@@ -2,204 +2,146 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>水文學的本質｜跟著一場雨</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
-b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
-nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
-h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
-.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
-input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
-details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
-@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
-</style>
-<main>
-<header><b>水文學　／　跟著一場雨</b><small>互動實驗 · 01 – 05</small></header>
-<h1>雨落下來，多少水、何時、從哪裡流出去？</h1>
-<nav aria-label="選擇實驗"></nav>
-<section>
-<h2 id="question"></h2>
-<canvas role="img" aria-describedby="idea"></canvas>
-<div class="row">
-<label><span id="variable"></span><output></output><input type="range"></label>
-<button id="demo">自動調整</button><button id="play">暫停</button>
-</div>
-</section>
-<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
-<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
-<footer><small id="ref"></small><button id="next"></button></footer>
-</main>
+<title>一場雨，看完整科水文學</title>
+<body>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
-const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a'
-let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+// 山谷剖面：左邊山坡、中間河、右邊平地和井。單位是示意；雨和流量的數字是真的算出來的
+const RAIN = [10, 40, 30, 20], UH = [2, 6, 4, 2, 1], WX = 20.5                        // 每小時 mm；每 10 mm 有效雨量的反應 m³/s
+let phi = 10, eye = [300, 330], pump = 0
+const net = () => RAIN.map(r => Math.max(0, r - phi)), sum = a => a.reduce((x, y) => x + y, 0)
+// 第 k 小時的雨下在 k～k＋1，所以它的第一個反應出現在 k＋1
+const flow = (n = net()) => Array.from({ length: 10 }, (_, t) => n.reduce((s, r, k) => s + r / 10 * (UH[t - 1 - k] || 0), 0))
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
+const ground = x => x < 13 ? lerp(11, 4.6, smooth(-2, 12.4, x)) - 1.7 * smooth(12.4, 13.2, x) : 2.9 + 2.7 * smooth(14.6, 15.6, x) + .012 * (x - 15.6) * (x > 15.6)
+const RIVER = 4.1, table = x => { const base = x < 14 ? RIVER + 3.4 * smooth(13, -2, x) * 1 : RIVER + .5 * smooth(14.6, 19, x); return base - pump * clamp(1.05 - .62 * Math.log(Math.max(.16, Math.abs(x - WX)) / .16) / Math.log(5 / .16) * 1.7, 0, 1) * 2.5 }
+const field = Field(`
+float at(float x,int o){float t=clamp((x+4.)*2.5,0.,78.9);int i=int(t);return mix(U[o+i],U[o+i+1],fract(t));}
+vec4 F(vec2 p){ // 前 80 個是地面，後 80 個是地下水面，最後是 抽水、入滲
+ float g=at(p.x,0),w=at(p.x,80),pump=U[160],inf=U[161];
+ float bed=min(p.y+.8,g-p.y);
+ float sl=(at(p.x+.3,80)-at(p.x-.3,80))/.6;
+ vec2 u;float v;
+ if(p.y<w){u=vec2(-sl*4.,-sl*sl*2.);
+  float r=p.x-20.5;u+=pump*vec2(-sign(r)*2.6/max(abs(r),.22),-.4*step(abs(r),1.));
+  v=.24+.5*clamp((w-p.y)/7.,0.,1.);}
+ else{u=vec2(.12,-1.5)*inf;v=.05+.03*sin(p.x*5.+sin(p.y*4.)*2.);}
+ if(p.x>12.5&&p.x<15.6&&p.y>g&&p.y<4.1)return vec4(.5,1.2,0.,min(p.y-g,4.1-p.y));
+ return vec4(v,u,bed);}`, 162)
+const smp = f => Array.from({ length: 80 }, (_, k) => f(k / 2.5 - 4))
+let soak = 0
+const U = () => [...smp(ground), ...smp(table), pump, soak]
+function scene(now, rain) {
+  const ink = col('ink'), g = curve(x => [x, ground(x)], -4, 28, 200)
+  if (!glow) {
+    path(PP([...g, [28, -8], [-4, -8]]), { fill: '#e0d5bb', close: true })
+    path(PP([...curve(x => [x, Math.min(table(x), ground(x))], -4, 28, 200), [28, -8], [-4, -8]]), { fill: '#c3d5d6', close: true })
+    path(PP([...curve(x => [x, ground(x)], 12.6, 15.3, 40), [15.3, RIVER], [12.6, RIVER]]), { fill: '#a9cbd8', close: true })
+  }
+  path(PP(curve(x => [x, Math.min(table(x), ground(x))], -4, 28, 200)), { stroke: glow ? '#7fd0ff' : '#3c7fa3', w: 2, dash: [10, 7] })
+  path(PP(g), { stroke: ink, w: 3.4 }); path(PP([[12.63, RIVER], [15.13, RIVER]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 3 })
+  for (const x of [1.4, 3.6, 6.2, 8.6, 17.2, 23.6]) { const [a, b] = P(x, ground(x)), s = cam.z / 30; path([[a, b], [a, b - 24 * s]], { stroke: ink, w: 2.5 }); dot(a, b - 34 * s, 15 * s, glow ? '#2f6d5a' : '#8fae8b') }
+  // 井
+  const [wx, gy] = P(WX, ground(WX)), wy = P(0, .4)[1]; box(wx - 6, gy - 26, 12, wy - gy + 26, { fill: glow ? '#0a1422' : SHEET, stroke: ink, lw: 2.5 }); const wt = P(0, table(WX))[1]; box(wx - 5, wt, 10, wy - wt, { fill: BLUE }); box(wx - 17, gy - 44, 34, 20, { fill: glow ? '#8b97a8' : '#8d8674', stroke: ink, r: 4, lw: 2 })
+  // 雲和雨
+  if (rain > .01) fade(rain, () => {
+    for (let k = 0; k < 90; k++) { const x = (k * .618 % 1) * 29 - 3, f = (k * .377 + now * 1.1) % 1, y0 = 14.6, y = lerp(y0, ground(x), f); const [a, b] = P(x, y); path([[a, b], [a - 2, b + 13]], { stroke: glow ? '#9fdcff' : '#5d9dc0', w: 2 }) }
+    for (const [x, y, r] of [[2, 14.6, 1.5], [4.4, 15, 1.9], [7, 14.7, 1.6], [11, 14.8, 1.7], [13.6, 15.1, 2], [16.4, 14.7, 1.6], [20, 14.8, 1.6], [22.6, 15, 1.9], [25, 14.6, 1.5]]) dot(...P(x, y), r * cam.z, glow ? '#33455c' : '#b9bfc1')
+  })
+}
+const shine = (x, y, r, now, rain, more, o) => lens(x, y, r, () => { field(x, y, r, now, U(), { vmax: 6, ...o }); scene(now, rain); more && more() })
+// 雨量柱（上）：扣掉的和剩下的
+function gauge(x0, y0, w, k, a, cut) { RAIN.forEach((r, n) => fade(clamp(a * 5 - n), () => { const L = Math.min(r, phi), X = x0 + n * w; box(X, y0 - r * k, w - 5, (r - L) * k, { fill: BLUE }); box(X, y0 - L * k, w - 5, L * k, { fill: cut > .5 ? '#6d5a3c' : BLUE }) })) }
+const beats = [
+  { dur: 12, say: ['一場雨，落在一座山谷。', '整科水文學，就在追這些水：|[g 有多少]、[h 什麼時候來]、[v 往哪裡去]。'], cut: [0, .4] },
+  { dur: 2, say: '第一件：四小時下了 100 毫米的雨。|會流進河裡的，有多少？', ask: { options: ['全部 100', '大約 60', '剩不到 10'], right: 1, yes: '對，地面會先吃掉一部分。', no: '這塊地留下 60。先看地面怎麼吃水。' } },
+  { dur: 14, say: ['雨先被地面喝掉一口，|往下鑽進土裡。', '假設每小時喝 10 毫米：|四小時喝掉 [o 40]，剩下 [g 60] 才往河裡跑。'], cut: [0, .36] },
+  { dur: 2, say: '第二件：雨在第 2 小時下得最大。|河水什麼時候最高？', ask: { options: ['同時', '晚一點', '早一點'], right: 1, yes: '對，遠的水要走比較久。', no: '會晚一點。遠的水要走比較久才到。' } },
+  { dur: 17, say: ['每一小時的雨，都在河裡弄出一個小浪頭。|形狀一樣，只差大小和先後。', '第一口被地面喝光，|剩下三場：[h 30]、[o 20]、[v 10] 毫米。', '疊起來，就是河水：|最高 [g 26]，比雨晚了兩個多小時。'], cut: [0, .34, .62] },
+  { dur: 13, say: ['中間放一座水庫，洪水會被壓扁。|多的先存起來，慢慢放。', '兩條線交叉時，進來的等於出去的，|水庫剛好最滿，[p 出流也最大]。'], cut: [0, .46] },
+  { dur: 2, say: '第三件：所謂「百年洪水」，|50 年裡會遇到的機會有多大？', ask: { options: ['不到 1%', '大約 40%', '剛好 50%'], right: 1, yes: '對，比多數人想的高很多。', no: '大約 40%。每一年都要重抽一次籤。' } },
+  { dur: 14, say: ['每年中籤的機會是 1/100，|躲過的機會是 99/100。', '連續躲過 50 年：0.99 連乘 50 次，剩 60%。', '所以 100 條這樣的河，|大約 [h 40 條]會在 50 年內遇到。'], cut: [0, .32, .6] },
+  { dur: 15, say: ['第四件：鑽進土裡的水沒有不見，|它在地下慢慢走。', '抽井水時，四面八方的水擠向一口井。', '越靠近井，路越窄，水要跑得越快，|水面就陷成[p 漏斗]。'], cut: [0, .34, .6] },
+  { dur: 3, say: '換你把地面變硬：從樹林換成柏油，|河水會多高？鏡子也可以拖。' },
+]
+const VIEW = { all: { x: 12.3, y: 5.8, z: 31 }, hill: { x: 7, y: 6.6, z: 44 }, well: { x: 19.2, y: 4.2, z: 50 } }
+// 水庫：出流＝蓄量 ÷ 2 小時，細步長去算
+function route(q) { const o = [], N = 40; let s = 0; for (let k = 0; k <= 12 * N; k++) { const t = k / N, a = Math.floor(t), I = lerp(q[a] || 0, q[a + 1] || 0, t - a), O = s / 2; o.push([t, O]); s += (I - O) / N } return o }
+film({
+  title: '一場雨，看完整科水文學', beats, poster: [0, .9], next: ['03-水文學/短片/01-雨去哪了', '下了 100 毫米的雨，為什麼河裡沒那麼多？'],
+  drag: (x, y) => { if (y > 490) phi = Math.round(lerp(20, 0, slide(x))); else eye = [clamp(x, 60, 740), clamp(y, 200, 430)] },
+  nudge: (dx, dy) => eye = [clamp(eye[0] + dx, 60, 740), clamp(eye[1] + dy, 200, 430)],
+  note: `<p>四件事，四條式子：降雨－損失＝逕流；每小時的反應錯開相加；蓄水變化＝進－出；遇到的機會 R＝1－(1－1/T)ⁿ。地下水再加一條達西定律 v＝Ki。</p>
+<p>圖裡的數字：四小時雨量 10、40、30、20 毫米，每小時固定扣 10。單位歷線（每 10 毫米）2、6、4、2、1 m³/s，集水面積 5.4 km²。水庫用出流＝蓄量÷2 小時。1－0.99⁵⁰＝39.5%。剖面和漏斗形狀是示意。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, all = 900; if (i < last) phi = 10
+    let v = mix(VIEW.all, VIEW.hill, S(1, 0, .8)); v = mix(v, VIEW.all, S(3, 0, .8)); v = mix(v, VIEW.well, S(8, 0, .14)); cam = mix(v, VIEW.all, S(last, 0, .5))
+    soak = i <= 2 || i === last ? (i === last ? phi / 10 : 1) : .25; pump = S(8, .3, .62) * (i === last ? 1 - .6 * S(last, 0, .5) : 1)
+    const rain = i <= 3 ? S(0, .28, .42) * (1 - S(3, .5, 1)) : i === last ? S(last, .4, 1) : 0
+    paper()
+    c.save(); c.beginPath(); c.rect(0, 0, i ? 800 : 800 * S(0, 0, .3), 560); c.clip(); scene(now, rain); c.restore()
+    if (i === 0) { const k = S(0, .42, .97); shine(lerp(-120, 640, k), 360, 112, now, rain) }
 
-const S=[
-{name:'入滲',q:'雨先被地面扣一筆，剩下才是逕流',key:'降雨強度 i',min:5,max:80,value:40,step:1,unit:' mm/hr',
-idea:'地面像乾海綿，一開始吸得快，越吸越慢。只有雨下得比入滲容量快的部分（金色）才變成地表逕流。',
-tip:'把降雨強度降到 10 mm/hr 以下。雨始終比入滲容量小，全部被吃掉，一滴逕流都沒有。',
-math:'f(t) = f_c + (f₀ − f_c) e^(−kt)　　 逕流 R = ∫ max(i − f, 0) dt',
-note:'Horton 參數 f₀ = 60 mm/hr、f_c = 10 mm/hr、k = 1.5 /hr，均勻降雨 4 小時。簡化：直接拿入滲容量曲線和雨量比，未修正「雨小於容量時容量衰減較慢」的時間位移。',
-ref:'H04～H05 · φ 指數與 Horton 入滲',draw:horton},
-{name:'疊加',q:'兩場雨的流量，可以直接相加嗎？',key:'第二小時有效雨量',min:0,max:4,value:1.5,step:.1,unit:' cm',
-idea:'集水區當成線性機器：雨量加倍，流量加倍；晚一小時下，就晚一小時出。所以每一場雨的反應錯開時間再疊起來。',
-tip:'把第二小時的雨調成 0，只剩藍色那一場。再慢慢加上去，看金色那一層如何往後錯一格疊上。',
-math:'Q_n = Σ P_m · U_(n−m+1)　　（摺積）',
-note:'1 小時單位歷線（每 1 cm 有效雨量）：0, 8, 20, 30, 24, 16, 10, 5, 2, 0 m³/s。第一小時有效雨量 2 cm。只算直接逕流，不含基流。',
-ref:'H09～H10 · 線性非時變系統與摺積',draw:conv},
-{name:'演算',q:'洪水進了水庫，為什麼變扁、變慢？',key:'蓄水常數 K',min:1,max:12,value:4,step:.5,unit:' hr',
-idea:'水庫先把多出來的水存起來，出流慢慢跟上。出流尖峰一定落在入流的退水段，就在入流等於出流的那一刻。',
-tip:'把 K 調大。蓄得越多，出流尖峰越低、越晚，而且永遠剛好碰在入流線上。',
-math:'dS/dt = I − O　　 S = K·O（線性水庫）',
-note:'三角形入流：基流 10 m³/s，6 小時漲到 100 m³/s，18 小時退回 10 m³/s。初始出流 10 m³/s。以 0.01 小時步長數值積分。馬斯金更法則是 S = K[xI + (1−x)O]。',
-ref:'H15～H17 · 線性水庫、馬斯金更與水庫演算',draw:route},
-{name:'機率',q:'百年洪水，一百年只會來一次嗎？',key:'工程年限 n',min:1,max:100,value:50,step:1,unit:' 年',
-idea:'每年遇到百年洪水的機率是 1%，各年互不相干。年限一拉長，「至少遇到一次」的機率就累積上去。',
-tip:'把年限拉到 50 年。遇到百年洪水的機率約 40%，一點也不罕見。',
-math:'R = 1 − (1 − 1/T)ⁿ　　 x_T = x̄ + K_T s',
-note:'藍線 T = 100 年，虛線 T = 50 年供比較。假設各年獨立、氣候條件不變。',
-ref:'H18～H20 · 重現期、設計風險與頻率因子',draw:risk},
-{name:'抽水井',q:'為什麼越靠近井，水面掉得越快？',key:'抽水量 Q',min:0,max:3000,value:1500,step:50,unit:' m³/日',
-idea:'水往井裡擠，過水面積是 2πrb，越靠近井越小。同樣的流量要通過，坡降就得越陡，壓力水面變成漏斗。',
-tip:'把抽水量加倍。整個漏斗的洩降跟著加倍：方程式是線性的，所以可以疊加。',
-math:'Q = 2πT (h₂ − h₁) / ln(r₂/r₁)　　 s(r) = Q/(2πT) · ln(R/r)',
-note:'受限含水層，流通係數 T = 500 m²/日（b = 20 m，K = 25 m/日），影響半徑 R = 500 m，井半徑 0.2 m，穩態。側視圖不按比例：洩降的垂直方向放大，含水層厚度只是示意。',
-ref:'H24～H25 · 達西定律與 Thiem 公式',draw:well}]
+    // 1 損失
+    if (i === 1 || i === 2 || i === 3) shine(400, 300, all * S(2, 0, .12) * (1 - S(3, 0, .5)), now, rain, () => {
+      const a = S(2, .14, .32), b = S(2, .4, .52), K = 3.6
+      board(500, 46, 262, 300); gauge(528, 246, 54, K, a, b); path([[518, 246], [744, 246]], { stroke: '#9fb0c4', w: 2.5 }); for (let n = 0; n < 4; n++) text(552 + n * 54, 268, String(n + 1), { color: '#9fb0c4', size: 22 }); text(631, 72, '每小時雨量', { color: '#9fb0c4', size: 22 })
+      fade(b, () => { path([[516, 246 - phi * K], [746, 246 - phi * K]], { stroke: ORANGE, w: 3, dash: [8, 6] }) })
+      fade(S(2, .56, .68), () => { tag(570, 316, '喝掉 40', 'o'); tag(694, 316, '剩 60', 'g', { size: 30 }) })
+      fade(S(2, .6, .72), () => { for (const x of [1.6, 4.2, 6.6]) { const [p, q] = P(x, ground(x) + .5), [r, s] = P(x + 1.4, ground(x + 1.4) + .5); arrow(p, q, r, s, BLUE, 8) } })
+    })
 
-function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
-function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
-function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
-function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
-function axes(x0,y0,W,H,xr,yr,xl,yl){
- line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
- label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
- return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
-}
+    // 2 疊起來、水庫壓扁
+    if (i >= 4 && i <= 6) shine(400, 300, all * S(4, 0, .1) * (1 - S(6, 0, .5)), now, 0, () => {
+      board(70, 12, 660, 494)
+      const X = t => 120 + t * 47, Y = q => 440 - q * 12.4, n = net(), C3 = [null, PINK, ORANGE, GREEN], q = flow()
+      axes(120, 440, 590, 390, '小時', '河水 m³/s'); for (let t = 2; t <= 10; t += 2) text(X(t), 462, String(t), { color: '#9fb0c4', size: 20 })
+      const two = S(5, 0, .12), base = Array(10).fill(0)
+      for (let k = 1; k < 4; k++) {
+        const a = S(4, .1 + k * .1, .2 + k * .1), lift = S(4, .6, .76), low = base.slice(); UH.forEach((u, m) => base[m + k + 1] += n[k] / 10 * u)
+        const pts = Array.from({ length: 10 }, (_, t) => [X(t), Y(low[t] * lift + (base[t] - low[t]) * a)]), bot = Array.from({ length: 10 }, (_, t) => [X(t), Y(low[t] * lift)]).reverse()
+        fade(a * (1 - two), () => { path([...pts, ...bot], { fill: C3[k] + '66', close: true }); path(pts, { stroke: C3[k], w: 3 }) })
+      }
+      // 雨量倒掛在上面，才看得出誰先誰後
+      fade(S(4, .02, .1), () => { n.forEach((r, k) => { if (r) box(X(k) + 4, 48, 39, r * 1.9, { fill: C3[k] }) }); text(X(4) + 62, 66, '剩下的雨', { color: '#9fb0c4', size: 22 }) })
+      fade(S(4, .74, .84), () => { path(q.map((y, t) => [X(t), Y(y)]), { stroke: BLUE, w: 5 }); fade(1 - two, () => { dot(X(4), Y(26), 9, BLUE); tag(X(4) + 18, Y(26), '最高 26', 'g', { align: 'left', size: 30 }) }) })
+      fade(two, () => {
+        const o = route(q), k = o.reduce((m, p, j) => p[1] > o[m][1] ? j : m, 0), upto = Math.max(2, Math.floor(o.length * S(5, .12, .42)))
+        path([...q.map((y, t) => [X(t), Y(y)]), ...o.slice(0, Math.min(upto, k)).filter((_, j) => j % 6 === 0).reverse().map(([t, y]) => [X(t), Y(y)])].filter(([x]) => x <= X(o[k][0]) + 1), { fill: '#5bb8f533', close: true })
+        path(o.slice(0, upto).filter((_, j) => j % 6 === 0).map(([t, y]) => [X(t), Y(y)]), { stroke: GOLD, w: 5 })
+        tag(X(4) + 18, Y(26), '進水庫 26', 'g', { align: 'left', size: 28 })
+        fade(S(5, .42, .52), () => { dot(X(o[k][0]), Y(o[k][1]), 10, GOLD); tag(X(o[k][0]) + 18, Y(o[k][1]) - 26, `出水庫 ${o[k][1].toFixed(0)}`, 'p', { align: 'left', size: 28 }) }); fade(S(5, .3, .4), () => tag(X(3.75), Y(9), '存起來', 'g', { size: 26 }))
+      })
+    })
 
-// ---------- 01 入滲 ----------
-function horton(i){
- const f0=60,fc=10,k=1.5,T=4,f=x=>fc+(f0-fc)*Math.exp(-k*x)
- const [X,Y]=axes(w*.07,h*.12,w*.56,h*.68,[0,T],[0,85],'時間 (hr)','強度 (mm/hr)')
- const n=200,ts=Array.from({length:n+1},(_,j)=>j*T/n)
- fill([...ts.map(x=>[X(x),Y(Math.min(i,f(x)))]),[X(T),Y(0)],[X(0),Y(0)]],'#1c6f8c')
- fill([...ts.map(x=>[X(x),Y(i)]),...ts.slice().reverse().map(x=>[X(x),Y(Math.min(i,f(x)))])],'#ffcb60c9')
- line(ts.map(x=>[X(x),Y(f(x))]),ink,2);line([[X(0),Y(i)],[X(T),Y(i)]],blue,2)
- label(X(.55),Y(f(.55))-fs*.9,'入滲容量 f(t)',ink,fs,'left')
- for(let j=0;j<26;j++){const x=X((j*.157)%T),y=Y(85)+((t*120+j*53)%(Y(i)-Y(85)+1));if(Y(i)>Y(85))line([[x,y],[x,y+6]],blue,1.5)}
- let R=0;for(let j=0;j<4000;j++){const x=(j+.5)*T/4000;R+=Math.max(i-f(x),0)*T/4000}
- const P=i*T,F=P-R,x0=w*.72
- label(x0,h*.2,'4 小時總雨量',dim,fs,'left');label(x0,h*.2+fs*1.4,'P = '+P.toFixed(0)+' mm',ink,fs*1.1,'left')
- label(x0,h*.47,'入滲 F = '+F.toFixed(0)+' mm',blue,fs*1.05,'left')
- label(x0,h*.62,'逕流 R = '+R.toFixed(0)+' mm',gold,fs*1.05,'left')
- label(x0,h*.77,'逕流係數 '+(P?R/P:0).toFixed(2),dim,fs,'left')
-}
-// ---------- 02 疊加 ----------
-function conv(P2){
- const U=[0,8,20,30,24,16,10,5,2,0,0],P1=2,Qa=U.map(u=>P1*u),Qb=U.map((_,n)=>n?P2*U[n-1]:0),Q=Qa.map((a,n)=>a+Qb[n])
- const [X,Y]=axes(w*.08,h*.12,w*.84,h*.68,[-.5,10.5],[0,180],'時間 (hr)','直接逕流 (m³/s)')
- const bw=(X(1)-X(0))*.62
- for(let n=0;n<=10;n++){
-  c.fillStyle='#2b9fc0';c.fillRect(X(n)-bw/2,Y(Qa[n]),bw,Y(0)-Y(Qa[n]))
-  c.fillStyle=gold;c.fillRect(X(n)-bw/2,Y(Q[n]),bw,Y(Qa[n])-Y(Q[n])-(Qb[n]>0?2:0))
-  if(n<10)label(X(n),Y(0)+fs*.95,String(n),dim,fs*.8)
- }
- line(Q.map((q,n)=>[X(n),Y(q)]),ink,1.6)
- const pk=Q.indexOf(Math.max(...Q))
- label(X(pk),Y(Q[pk])-fs*1.1,'尖峰 '+Q[pk].toFixed(0)+' m³/s（第 '+pk+' 小時）',ink)
- const cur=Math.floor(t*1.2)%11;c.strokeStyle='#ffffff40';c.lineWidth=1;c.strokeRect(X(cur)-bw/2-3,Y(180),bw+6,Y(0)-Y(180))
- label(X(7.2),Y(150),'藍：第 1 小時 2 cm',blue,fs,'left');label(X(7.2),Y(150)+fs*1.4,'金：第 2 小時 '+P2.toFixed(1)+' cm，晚 1 小時',gold,fs,'left')
-}
-// ---------- 03 演算 ----------
-function route(K){
- const dt=.01,Tm=40,I=x=>x<6?10+90*x/6:x<18?100-90*(x-6)/12:10
- let O=10;const pts=[[0,10]];let pk=[0,10]
- for(let j=1;j<=Tm/dt;j++){const x=j*dt,Im=I(x-dt/2);O+=(Im-O)/K*dt;if(j%10===0)pts.push([x,O]);if(O>pk[1])pk=[x,O]}
- const [X,Y]=axes(w*.08,h*.12,w*.84,h*.68,[0,Tm],[0,110],'時間 (hr)','流量 (m³/s)')
- const ts=Array.from({length:401},(_,j)=>j*Tm/400)
- fill([...ts.map(x=>[X(x),Y(I(x))]),[X(Tm),Y(0)],[X(0),Y(0)]],'#1c6f8c80')
- line(ts.map(x=>[X(x),Y(I(x))]),blue,2.2);line(pts.map(([x,o])=>[X(x),Y(o)]),gold,2.2)
- dot(X(6),Y(100),6,blue);dot(X(pk[0]),Y(pk[1]),7,gold)
- line([[X(pk[0]),Y(pk[1])],[X(pk[0]),Y(0)]],gold,1,[4,4])
- label(X(6)+10,Y(100)-fs*.2,'入流尖峰 100',blue,fs,'left')
- label(X(pk[0])+14,Y(pk[1])-fs*1.6,'出流尖峰 '+pk[1].toFixed(1)+' m³/s（'+pk[0].toFixed(1)+' hr）',gold,fs,'left')
- label(X(pk[0])+14,Y(pk[1])-fs*.3,'正好落在入流線上',dim,fs*.85,'left')
- const cur=(t*2.5)%Tm;let o=10;for(const [x,v] of pts){if(x<=cur)o=v}
- line([[X(cur),Y(0)],[X(cur),Y(110)]],'#ffffff30',1);dot(X(cur),Y(I(cur)),4,blue);dot(X(cur),Y(o),4,gold)
- label(X(Tm),Y(70),'延遲 '+(pk[0]-6).toFixed(1)+' hr　削減 '+(100-pk[1]).toFixed(1)+' m³/s',ink,fs,'right')
-}
-// ---------- 04 機率 ----------
-function risk(n){
- const R=(T,m)=>1-Math.pow(1-1/T,m)
- const [X,Y]=axes(w*.08,h*.12,w*.56,h*.68,[0,100],[0,1],'工程年限 n (年)','至少遇到一次的機率')
- for(const v of [.25,.5,.75,1]){line([[X(0),Y(v)],[X(100),Y(v)]],'#ffffff14',1);label(X(0)-6,Y(v),(v*100)+'%',dim,fs*.8,'right')}
- const ns=Array.from({length:101},(_,j)=>j)
- line(ns.map(m=>[X(m),Y(R(50,m))]),dim,1.5,[5,4]);line(ns.map(m=>[X(m),Y(R(100,m))]),blue,2.2)
- label(X(96),Y(R(50,96))-fs*.9,'T = 50',dim,fs*.85,'right');label(X(96),Y(R(100,96))+fs*.9,'T = 100',blue,fs*.85,'right')
- line([[X(n),Y(0)],[X(n),Y(R(100,n))]],gold,1,[4,4]);dot(X(n),Y(R(100,n)),7,gold)
- const x0=w*.72,cell=Math.min(w*.022,h*.05)
- for(let j=0;j<100;j++){const cx=x0+(j%10)*cell*1.15,cy=h*.2+Math.floor(j/10)*cell*1.15;c.fillStyle=j<n?'#2b9fc0':'#ffffff18';c.fillRect(cx,cy,cell,cell)}
- label(x0,h*.2-fs*.9,n+' 年，每格一年',dim,fs*.85,'left')
- label(x0,h*.2+cell*11.6+fs*.8,'百年洪水',dim,fs*.9,'left')
- label(x0,h*.2+cell*11.6+fs*2.3,'至少一次 '+(R(100,n)*100).toFixed(1)+'%',gold,fs*1.15,'left')
-}
-// ---------- 05 抽水井 ----------
-function well(Q){
- const T=500,Rr=500,rw=.2,b=20,H0=40,s=r=>r>=Rr?0:Q/(2*Math.PI*T)*Math.log(Rr/Math.max(r,rw))
- const cx=w*.5,half=w*.44,base=h*.92,aq=h*.26,cap=h*.06,yP=h*.14,ks=h*.36/8,X=r=>cx+half*r/Rr,Yp=r=>yP+s(r)*ks
- c.fillStyle=water(base-aq,base);c.fillRect(cx-half,base-aq,half*2,aq)
- c.fillStyle='#3a5566';c.fillRect(cx-half,base-aq-cap,half*2,cap)
- label(cx-half+8,base-aq*.5,'受限含水層 b = 20 m',ink,fs*.9,'left');label(cx-half+8,base-aq-cap*.5,'不透水層',ink,fs*.85,'left')
- line([[cx-half,yP],[cx+half,yP]],dim,1.2,[5,4]);label(cx-half+4,yP-fs*.8,'抽水前壓力水面',dim,fs*.85,'left')
- const rs=Array.from({length:240},(_,j)=>rw*Math.pow(Rr/rw,j/239))
- line(rs.map(r=>[X(r),Yp(r)]),blue,2.2);line(rs.map(r=>[cx-(X(r)-cx),Yp(r)]),blue,2.2)
- c.fillStyle='#092539';c.fillRect(cx-5,yP-h*.05,10,base-yP+h*.05);c.strokeStyle=ink;c.lineWidth=1.3;c.strokeRect(cx-5,yP-h*.05,10,base-yP+h*.05)
- if(Q>0){arrow(cx,yP-h*.05,cx,yP-h*.05-16,ink)
-  for(let j=0;j<36;j++){const side=j%2?1:-1,y0=base-aq*(.1+.8*((j*.377)%1)),u=((t*Q/1500*.35+j*.137)%1),r=Rr*Math.pow(1-u,2.2)+6;dot(cx+side*(half*r/Rr),y0,1.7,'#cafbffb0')}}
- const sw=s(rw),s100=s(100)
- label(cx+12,Math.min(Yp(rw),base-aq-cap-fs)-fs*.2,'井內洩降 '+sw.toFixed(2)+' m',gold,fs,'left')
- line([[X(100),Yp(100)],[X(100),base-aq-cap]],dim,1,[3,4])
- label(X(100)+6,Yp(100)+fs*1.1,'r = 100 m：'+s100.toFixed(2)+' m',ink,fs*.9,'left')
- label(cx-half*.5,base-aq-cap-fs*1.2,Q?'越靠近井，粒子跑越快':'沒有抽水，壓力水面水平',dim,fs*.9)
-}
+    // 3 百年洪水：100 條河，50 年
+    if (i === 7 || i === 8) shine(400, 300, all * S(7, 0, .1) * (1 - S(8, 0, .1)), now, 0, () => {
+      board(60, 30, 680, 500); const yr = 50 * S(7, .1, .9); let n = 0
+      for (let k = 0; k < 100; k++) {
+        const x = 110 + k % 10 * 42, y = 86 + Math.floor(k / 10) * 42, r = (k * 37 % 100 + .4) / 100, hit = Math.log(1 - r) / Math.log(.99), on = yr >= hit; n += on
+        path(curve(t => [x + t, y + Math.sin(t / 5 + now * 2 + k) * 3], -15, 15, 10), { stroke: on ? PINK : '#3f6f8f', w: on ? 8 : 4 })
+      }
+      text(630, 120, '第', { color: '#9fb0c4', size: 26 }); text(630, 176, yr.toFixed(0), { color: INK, size: 60, weight: 700 }); text(630, 222, '年', { color: '#9fb0c4', size: 26 }); text(630, 320, String(n), { color: PINK, size: 76, weight: 700 }); text(630, 374, '條遇過了', { color: PINK, size: 26 }); text(630, 440, '每一格是一條河', { color: '#9fb0c4', size: 20 })
+    })
 
-const dec=s=>(String(s).split('.')[1]||'').length
-function select(i){
- index=i;t=elapsed=0;auto=false;const s=S[i]
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('#question').textContent=s.q;$('#variable').textContent=s.key
- Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
- $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
- $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
- update()
-}
-S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
-$('#next').onclick=()=>select((index+1)%S.length)
-range.oninput=()=>{auto=false;update()}
-$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
-$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
-function update(){
- const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
- $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
- draw()
-}
-function draw(){
- c.clearRect(0,0,w,h)
- for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
- S[index].draw(+range.value)
-}
-function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
-let last=0
-function frame(now){
- const dt=Math.min(.06,(now-last)/1000);last=now
- if(playing){t+=dt;elapsed+=dt
-  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
- requestAnimationFrame(frame)
-}
-size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+    // 4 井
+    if (i === 8 || i === 9) shine(400, 300, all * S(8, .1, .22) * (1 - S(last, 0, .4)), now, 0, () => {
+      fade(S(8, .22, .3) * (1 - S(8, .5, .58)), () => tag(...P(15.6, 1), '地下水', 'g'))
+      const a = S(8, .4, .5); for (const s of [-1, 1]) for (const [d, L] of [[5.4, .5], [3, .95], [1.5, 1.35]]) { if (WX + s * d > 26.8) continue; const x = WX + s * d; fade(a, () => arrow(...P(x, 1.6), ...P(x - s * L, 1.6), GOLD, 8)) }
+      fade(S(8, .64, .74), () => tag(...P(WX - 3.6, 8.4), '水面陷成漏斗', 'p', { size: 28 })); fade(S(8, .7, .8), () => { tag(...P(WX - 4.6, .55), '慢', 'dim'); tag(...P(WX - 1.6, .55), '快', 'p') })
+    })
+
+    // 自己改地面
+    if (i === last) fade(S(last, .4, 1), () => {
+      const q = flow(), pk = Math.max(...q), r = sum(net())
+      shine(...eye, 112 * S(last, .4, 1), now, rain)
+      const X = t => 545 + t * 25, Y = z => 190 - z * 2.9; box(478, 14, 308, 200, { fill: '#fbf8f0f2', stroke: '#cbbf9f', r: 12, lw: 1.5 }); path([[X(0), Y(0)], [X(9.2), Y(0)]], { stroke: INKP, w: 2 }); path([...q.map((z, t) => [X(t), Y(z)]), [X(9), Y(0)]], { fill: '#5bb8f555', stroke: '#17679f', w: 4 }); say(518, 46, '河水', 'dim', { size: 22 })
+      const m = q.indexOf(pk); dot(X(m), Y(pk), 7, '#17679f')
+      tag(16, 34, `喝掉 ${100 - r} mm`, 'o', { align: 'left', size: 25 }); tag(196, 34, `流走 ${r} mm`, 'g', { align: 'left', size: 25 }); tag(16, 80, `河水最高 ${pk.toFixed(0)} m³/s`, 'h', { align: 'left', size: 28 })
+      path([[160, 527], [640, 527]], { stroke: '#b9ad95', w: 7 }); grip(160 + (20 - phi) / 20 * 480, 527, Math.PI / 2); tag(82, 527, '樹林', 'v'); tag(718, 527, '柏油')
+    })
+  }
+})
 </script>
 </html>

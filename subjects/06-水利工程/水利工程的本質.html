@@ -2,209 +2,133 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>水利工程的本質｜跟著一道浪與一場洪水</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#103340;font:16px/1.6 system-ui,"PingFang TC",sans-serif}
-main{max-width:960px;margin:auto;padding:4vh 24px}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-small,summary{color:#42636b;font-size:14px}h1{font-size:clamp(22px,4vw,34px);margin:0 0 16px;letter-spacing:.03em}
-b{color:#047568}button{border:1px solid #bccfce;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
-button:hover{border-color:#087971}button[aria-pressed=true],#next{background:#075e59;color:white;border-color:transparent}
-nav{gap:5px}nav button{flex:1;padding:7px 0}section{background:#092539;color:#effaff;border-radius:18px;margin:14px 0;overflow:hidden}
-h2{margin:0;padding:22px 26px 0;font-size:clamp(19px,3vw,26px)}canvas{display:block;width:100%;height:clamp(266px,37vw,340px)}
-.row{padding:16px 24px;background:#103246;flex-wrap:wrap}label{flex:1;min-width:160px}output{color:#ffcf78;font-variant-numeric:tabular-nums;margin-left:10px}
-input{display:block;width:100%;accent-color:#55e3cf;height:24px;margin:0}p{margin:8px 0}#idea{font-size:18px;font-weight:550}
-details{margin:15px 0;border-block:1px solid #ccd9d7;padding:12px 0}summary{cursor:pointer}#math{font:17px/1.7 Georgia,serif}
-@media(max-width:580px){main{padding:16px 10px}nav button{font-size:14px}.row{padding:12px;gap:8px}.row button{padding:6px 9px}h2{padding:16px 14px 0}#idea{font-size:16px}header small{display:none}label{min-width:100%}}
-</style>
-<main>
-<header><b>水利工程　／　跟著一道浪與一場洪水</b><small>互動實驗 · 01 – 05</small></header>
-<h1>浪怎麼打上岸、洪水怎麼擋、值不值得擋？</h1>
-<nav aria-label="選擇實驗"></nav>
-<section>
-<h2 id="question"></h2>
-<canvas role="img" aria-describedby="idea"></canvas>
-<div class="row">
-<label><span id="variable"></span><output></output><input type="range"></label>
-<button id="demo">自動調整</button><button id="play">暫停</button>
-</div>
-</section>
-<div aria-live="polite"><p id="idea"></p><p id="try"></p></div>
-<details><summary>看公式與假設</summary><p id="math"></p><p id="note"></p></details>
-<footer><small id="ref"></small><button id="next"></button></footer>
-</main>
+<title>一座海邊的城，看完整科水利工程</title>
+<body>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),range=$('input')
-const gold='#ffd077',blue='#60e8dd',ink='#e3f6ff',dim='#a4c7d6',red='#ff9b8a',sand='#c9a86a',g=9.81
-const frac=x=>x-Math.floor(x),hash=(j,k)=>frac(Math.sin(j*12.9898+k*78.233)*43758.5453)
-let index=0,t=0,elapsed=0,auto=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phase=0,w,h,fs
+// 剖面：左邊海、中間城、右邊河。波浪用線性波理論算（示意尺度），越淺越慢、越擠越高，超過水深的 0.78 倍就碎
+const WG = 9.1, OM = 2 * Math.PI / 2.6, XS = -13, DX = .4, NN = 66, WALL = 12.2, TOP = 1.9, LEV = 21
+let sea_ = 0, rain = 0, river = 1, wet = 0, eye = [250, 260], wave_ = []
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
+const bed = x => lerp(-6.4, .7, smooth(-5, 13.4, x))
+const kOf = h => { let k = OM * OM / WG; for (let n = 0; n < 40; n++) k = lerp(k, OM * OM / WG / Math.tanh(k * h), .5); return k }
+// 每一格：相位、振幅、水深、波數。只在水位改變時重算。變高的程度刻意誇大，才看得出來
+let key = null
+function waves() {
+  if (key === sea_) return wave_; key = sea_; wave_ = []; let ph = 0
+  const k0 = OM * OM / WG, C0 = OM / k0
+  for (let j = 0; j < NN; j++) { const x = XS + j * DX, h = Math.max(.12, sea_ - bed(x)), k = kOf(h), n = .5 * (1 + 2 * k * h / Math.sinh(Math.min(40, 2 * k * h))), Ks = Math.sqrt(C0 / (2 * n * OM / k)); ph += k * DX; wave_.push([ph, Math.min(.27 * Ks * (1 + 1.2 * smooth(3.6, 1.5, h)), .39 * h), h, k]) } return wave_
+}
+const at_ = (x, m) => { const t = clamp((x - XS) / DX, 0, NN - 1.001), j = Math.floor(t), w = waves(); return lerp(w[j][m], w[j + 1][m], t - j) }
+const eta = (x, now) => { const a = at_(x, 1), h = at_(x, 2), s = Math.min(.32, a / h * .8), p = at_(x, 0) - OM * now; return a * (Math.cos(p) + s * Math.cos(2 * p)) }
+const field = Field(`
+float g(float x,int o){float t=clamp((x+13.)/.4,0.,64.99);int i=int(t);return mix(U[o+i],U[o+i+1],fract(t));}
+float bd(float x){float t=clamp((x+5.)/18.4,0.,1.);return -6.4+7.1*t*t*(3.-2.*t);}
+vec4 F(vec2 p){ // 相位、振幅各一條，最後是 海水位、河水位、城裡積水
+ float S=U[132],h=max(S-bd(p.x),.12),A=g(p.x,66),ph=g(p.x,0)-2.4166*T,s=min(.32,A/h*.8);
+ float k=(g(p.x+.2,0)-g(p.x-.2,0))/.4,e=A*(cos(ph)+s*cos(2.*ph)),z=clamp(p.y-S+h,0.,h+1.);
+ float sh=max(sinh(min(k*h,20.)),.05),kz=min(k*z,20.6);
+ vec2 u=A*2.4166*vec2(cosh(kz)*cos(ph),sinh(kz)*sin(ph))/sh;
+ vec4 o=vec4((S+e-p.y)/9.,u*2.4,min(min(S+e-p.y,p.y-bd(p.x)),12.-p.x));
+ if(p.x>12.){o=vec4((U[134]-p.y)/6.,.2,0.,min(min(p.x-12.9,20.-p.x),min(U[134]-p.y,p.y-.7)));
+  float r=min(p.x-21.7,min(U[133]-p.y,p.y+2.2));if(p.x>20.7)o=vec4((U[133]-p.y)/8.,0.,0.,r);}
+ return o;}`, 135)
+const U = () => [...waves().map(w => w[0]), ...waves().map(w => w[1]), ...Array(135 - 2 * NN).fill(0)].map((v, k) => k === 132 ? sea_ : k === 133 ? river : k === 134 ? .7 + wet : v)
+function scene(now) {
+  const ink = col('ink'), land = glow ? '#4a3d2c' : '#d9cba8', stone = glow ? '#3a4a60' : '#bdb6a4', top = curve(x => [x, sea_ + eta(x, now)], -13, 12, 180).filter(([x]) => sea_ - bed(x) > 0)
+  if (!glow) { path(PP([...top, [12, -9], [-13, -9]]), { fill: WASH, close: true }); path(PP([[21.7, river], [35, river], [35, -2.2], [21.7, -2.2]]), { fill: WASH, close: true }); if (wet > .01) path(PP([[12.9, .7 + wet], [20, .7 + wet], [20, .7], [12.9, .7]]), { fill: '#a9cbd8', close: true }) }
+  path(PP([...curve(x => [x, bed(x)], -13, 12.2, 80), [12.2, .7], [21.7, .7], [21.7, -2.2], [35, -2.2], [35, -9], [-13, -9]]), { fill: land, close: true })
+  path(PP([...curve(x => [x, bed(x)], -13, 12.2, 80), [20, .7]]), { stroke: ink, w: 3 }); path(PP([[21.7, -2.2], [35, -2.2]]), { stroke: ink, w: 3 })
+  path(PP([[11.4, .6], [12.1, TOP], [12.9, TOP], [12.9, .7], [12.2, .3]]), { fill: stone, stroke: ink, w: 2.5, close: true }); path(PP([[20, .7], [20.8, 2.6], [21.4, 2.6], [21.7, -2.2]]), { fill: stone, stroke: ink, w: 2.5, close: true })
+  path(PP(top), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 2.5 }); path(PP([[21.55, river], [35, river]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 2.5 })
+  ;[[13.5, 1.7, 1], [15, 2.6, 0], [16.4, 1.9, 1], [17.8, 3.2, 0]].forEach(([x, h, roof]) => { const [a, b] = P(x, .7 + h), z = cam.z; box(a, b, 1.05 * z, h * z, { fill: glow ? '#39465a' : '#eadfc6', stroke: ink, lw: 2 }); if (roof) path([[a - 4, b], [a + .52 * z, b - .6 * z], [a + 1.05 * z + 4, b]], { fill: glow ? '#6d4a43' : '#c08a72', stroke: ink, w: 2, close: true }); for (let r = 0; r < h * 1.4 - .6; r++) for (const q of [.18, .6]) box(a + q * z, b + (.25 + r * .65) * z, .26 * z, .28 * z, { fill: glow ? '#ffd98a' : '#fff6d8' }) })
+  if (wet > .01) { const [a, b] = P(12.95, .7 + wet), [d] = P(20, 0), y = P(0, .7)[1]; box(a, b, d - a, y - b, { fill: glow ? '#2f8fc988' : '#5d9dc077' }) }
+  if (rain > .01) fade(rain, () => { for (let k = 0; k < 46; k++) { const x = 11 + (k * .618 % 1) * 14, f = (k * .377 + now * 1.2) % 1, [a, b] = P(x, lerp(9.6, .9, f)); path([[a, b], [a - 2, b + 13]], { stroke: glow ? '#9fdcff' : '#5d9dc0', w: 2 }) } })
+  // 碎波白沫
+  for (let k = 0; k < 40; k++) { const x = 6.5 + (k * .618 % 1) * 5.2, a = at_(x, 1), h = at_(x, 2); if (sea_ - bed(x) > .05 && a > .33 * h && eta(x, now) > a * .35) dot(...P(x, sea_ + eta(x, now) + .05 + .12 * Math.sin(k * 5 + now * 6)), 3, glow ? '#e6f6ff' : '#7fb0c8') }
+}
+const shine = (x, y, r, now, more, o) => lens(x, y, r, () => { field(x, y, r, now, U(), { vmax: 3.2, ...o }); scene(now); more && more() })
+// 從空中看海岸。g＝突堤蓋好後過了多久 0～1
+function plan(now, g) {
+  c.fillStyle = '#1b5a80'; c.fillRect(0, 0, W, H); const sh = x => 300 - (x < 400 ? 105 * g * Math.exp(-(400 - x) / 170) : -100 * g * Math.exp(-(x - 400) / 170) * (1 - Math.exp(-(x - 400) / 14)))
+  for (let k = 0; k < 9; k++) { const y = (k * 40 + now * 26) % 330 - 20; path([[0, y - 40], [800, y + 60]], { stroke: '#8fd0f033', w: 5 }) }
+  const L = curve(x => [x, sh(x)], 0, 399, 50), Rr = curve(x => [x, sh(x)], 401, 800, 50); path([...L, ...Rr, [800, 560], [0, 560]], { fill: '#d9b77c', close: true }); path([...L, ...Rr, ...curve(x => [x, sh(x) - 13], 800, 0, 100)], { fill: '#e8f4f688', close: true })
+  path([[0, 300], [800, 300]], { stroke: '#fff6', w: 2, dash: [10, 9] }); c.fillStyle = '#5c8a55'; c.fillRect(0, 455, W, 105); for (let k = 0; k < 9; k++) box(40 + k * 86, 478, 46, 36, { fill: '#c08a72', stroke: '#5b3b30', r: 3, lw: 2 })
+  for (let k = 0; k < 60; k++) { const f = (k * .618 + now * .06) % 1; let x = f * 800; const stop = g > .02 && x > 378 && k % 6; if (g > .02 && x < 400 ? false : g > .02 && k % 6 && x < 640) continue; if (stop && x < 400) x = 378; dot(x, sh(clamp(x, 0, 800)) - 10 - (k * 7 % 26), 3.6, '#ffe2a6') }
+  if (g > .001) box(393, 150, 14, 180, { fill: '#6d747d', stroke: INKP, r: 3, lw: 2 })
+}
+const beats = [
+  { dur: 13, say: ['左邊是海，中間是城，右邊是河。', '整科水利工程，就在守這座城：|[g 海]要進來，[v 雨]要出去，[o 河]會漲上來。'], cut: [0, .34] },
+  { dur: 2, say: '第一件：浪從外海衝向岸邊。|越靠近岸，浪會怎麼變？', ask: { options: ['越來越矮', '越來越高', '都一樣'], right: 1, yes: '對，前面慢下來，後面擠上來。', no: '會越來越高。看水在底下怎麼動。' } },
+  { dur: 16, say: ['深的地方，水只在原地畫圈，|浪過去了，水沒有跟著走。', '越靠岸越淺，圈被壓扁，|浪也[h 越跑越慢]。', '前面慢、後面快，浪擠在一起，|就[p 越擠越高]，最後站不住，碎掉。'], cut: [0, .34, .62] },
+  { dur: 2, say: '第二件：從空中看，沙一直往右走。|蓋一道突堤攔住它，哪邊的沙灘會不見？', ask: { options: ['左邊', '右邊', '兩邊都變寬'], right: 1, yes: '對，右邊等不到沙了。', no: '是右邊。沙被攔在左邊，右邊等不到。' } },
+  { dur: 13, say: ['沙被攔在左邊，越堆越寬。', '右邊沒有沙補進來，浪照樣把沙帶走，|沙灘就[h 一年年往後退]。', '守住一邊，就要想好另一邊怎麼辦。'], cut: [0, .28, .7] },
+  { dur: 2, say: '第三件：36 公頃的田，全鋪成柏油。|同一場大雨，流出來的水會變幾倍？', ask: { options: ['差不多', '3 倍', '10 倍'], right: 1, yes: '對，田本來會先喝掉一大半。', no: '大約 3 倍。田本來會先喝掉一大半。' } },
+  { dur: 15, say: ['田喝掉七成，每秒只流出 [v 3 立方公尺]。', '柏油幾乎不喝水，|每秒流出 [h 9 立方公尺]。', '原來的水溝裝不下，城裡就積水。|所以要讓地面能喝、有地方能存。'], cut: [0, .26, .54] },
+  { dur: 2, say: '第四件：河水會漲，所以要蓋堤防。|是不是蓋越高越好？', ask: { options: ['越高越好', '剛好就好', '越矮越省'], right: 1, yes: '對，兩邊的錢要一起算。', no: '有個最划算的高度。兩邊的錢要一起算。' } },
+  { dur: 16, say: ['堤越高，[o 蓋堤的錢]越多，|[h 淹水的損失]越少。', '兩條加起來，[p 谷底]就是最划算的高度。', '但是再高的堤，也會遇到更大的洪水。|所以還要有預警、撤離和滯洪池。'], cut: [0, .32, .6] },
+  { dur: 3, say: '換你當颱風：把海水往上推，|海堤什麼時候會守不住？鏡子也可以拖。' },
+]
+const VIEW = { all: { x: 11, y: 1.2, z: 29 }, sea: { x: .8, y: -.9, z: 36 }, town: { x: 14.6, y: 2.6, z: 58 }, lev: { x: 20.4, y: 1.4, z: 56 } }
+film({
+  title: '一座海邊的城，看完整科水利工程', beats, poster: [0, .3], next: ['06-水利工程/短片/01-浪為什麼變高', '浪靠岸，為什麼變高？'],
+  drag: (x, y) => { if (y > 490) sea_ = +lerp(0, 2, slide(x)).toFixed(2); else eye = [clamp(x, 60, 740), clamp(y, 60, 430)] },
+  nudge: (dx, dy) => eye = [clamp(eye[0] + dx, 60, 740), clamp(eye[1] + dy, 60, 430)],
+  note: `<p>四件事，四個重點：深水波長 L₀＝gT²/2π、淺水波速 C＝√(gh)；突堤上游淤、下游退；洪峰 Q＝CiA/360；堤防看「建造費＋期望損失」的谷底。</p>
+<p>圖裡的數字：雨每小時 100 毫米、36 公頃，田的逕流係數取 0.3、柏油取 0.9，所以是 3 和 9 m³/s。波浪的快慢和長短照線性波理論算，變高的程度為了看清楚有誇大，波高到水深的 0.78 倍就當作碎掉；剖面和水位是示意尺度，沒有對應真實地點。堤防兩條曲線只表示形狀。這科約一半是申論，成因、影響、對策要另外背骨架。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, all = 900; if (i < last) sea_ = 0
+    let v = mix(VIEW.all, VIEW.sea, S(1, 0, .8)); v = mix(v, VIEW.town, S(5, 0, .4)); v = mix(v, VIEW.lev, S(7, 0, .8)); cam = mix(v, VIEW.all, S(last, 0, .5))
+    const pave = S(6, .24, .34); rain = i === 5 || i === 6 ? S(5, .2, .9) * (1 - S(7, 0, .5)) : i === 7 ? 1 - S(7, 0, .5) : 0
+    river = 1 + .9 * S(7, .1, 1) * (1 - S(last, 0, .5))
+    const over = i === last ? Math.max(0, sea_ + .62 - TOP) : 0
+    wet = i === 6 ? .75 * S(6, .52, .8) : i === 7 ? .75 * (1 - S(7, 0, .5)) : Math.min(1.1, over * 1.5)
+    paper()
+    c.save(); c.beginPath(); c.rect(0, 0, i ? 800 : 800 * S(0, 0, .4), 560); c.clip(); scene(now); c.restore()
+    if (i === 0) { const k = S(0, .4, .97); shine(lerp(-120, 660, k), 250, 112, now) }
 
-const S=[
-{name:'深水波',q:'週期長一倍，浪會跑快幾倍？',key:'週期 T',min:4,max:16,value:8,step:.1,unit:' s',
-idea:'在深海，波長和週期的平方成正比，波速和週期成正比。長週期的湧浪跑得快，常比颱風本身先到岸邊。',
-tip:'把週期從 8 秒拉到 16 秒。波速加倍，波長變成四倍。',
-math:'L₀ = gT²/(2π) ≈ 1.56 T²　　 C₀ = L₀/T = gT/(2π) ≈ 1.56 T',
-note:'深水條件 h > L₀/2，海底不影響波浪。圖中水平方向 0～420 m 按比例，波高為示意。g = 9.81 m/s²。',
-ref:'海岸工程 · 波浪基本量（L₀、C₀ 為海岸計算的第一步）',draw:deep},
-{name:'淺化',q:'浪走進淺水，為什麼突然變高？',key:'水深 h',min:.5,max:60,value:10,step:.1,unit:' m',
-idea:'浪碰到海底就開始變慢，能量擠在更短的距離裡，波高跟著改變。到了太淺的地方，浪撐不住自己的高度就碎掉。',
-tip:'把水深從 60 m 慢慢降到 2 m。波高先略降、再快速升高，碰到虛線就碎波。',
-math:'ω² = g k tanh(kh)　　 K_s = √(C_g0 / C_g)　　 碎波約 H/h ≥ 0.78',
-note:'週期 T = 8 s，深水波高 H₀ = 1.5 m，正向入射（不計折射），不計摩擦。橫軸為對數刻度。分散關係以牛頓法求解。C_g = C·½(1 + 2kh/sinh 2kh)。',
-ref:'海岸工程 · 分散關係、淺化與碎波',draw:shoal},
-{name:'突堤',q:'蓋一道突堤，沙會怎麼跑？',key:'突堤長度',min:0,max:100,value:60,step:1,unit:' %',
-idea:'斜向入射的浪推著沙沿著海岸跑。突堤擋住沿岸漂沙：上游那側一直堆，下游那側沒有沙補，就被刷退。',
-tip:'看上游堆到突堤尖端後，沙開始繞過去。突堤越長，攔住的沙越多，下游侵蝕也越嚴重。',
-math:'突堤效應：上游淤積、下游侵蝕　　 沙繞過堤頭後漂沙恢復',
-note:'俯視示意，不是數值模擬。浪由左上方斜向入射，沿岸漂沙由左往右。突堤長度以最大長度的百分比表示。',
-ref:'海岸工程 · 漂沙、突堤效應與防護工法',draw:groin},
-{name:'合理化公式',q:'地面鋪上水泥，洪峰多出多少？',key:'逕流係數 C',min:.2,max:.95,value:.6,step:.01,unit:'',
-idea:'開發把草地換成屋頂和柏油，雨水來不及入滲就流走，逕流係數變大，洪峰跟著等比例變大。多出來的部分就要靠滯洪或出流管制擋下。',
-tip:'把 C 從 0.3 拉到 0.9。洪峰變成三倍，排水路也得跟著放大三倍。',
-math:'Q = C I A / 360（Q：m³/s，I：mm/hr，A：公頃）',
-note:'集水面積 A = 50 公頃，降雨強度 I = 80 mm/hr（延時取集流時間）。開發前以 C = 0.3 為基準比較。',
-ref:'排水工程 · 合理化公式、逕流分擔與出流管制',draw:rational},
-{name:'期望損失',q:'堤防加高到幾年一次，才划算？',key:'保護標準 T',min:2,max:200,value:25,step:1,unit:' 年',
-idea:'每年的期望損失是「損失 × 發生機率」的總和，也就是曲線下的面積。堤防擋掉超越機率大於 1/T 的洪水，剩下金色那一塊。',
-tip:'把保護標準從 2 年拉到 50 年。前面每加一點都省很多；越往後，多加的堤防只換到一條細細的面積。',
-math:'EAD = ∫ D(p) dp　　 年效益 = EAD（無堤） − EAD（有堤）',
-note:'損失－超越機率表（億元）：p = 0.5 → 0、0.2 → 2、0.1 → 5、0.05 → 8、0.02 → 12、0.01 → 15、0.005 → 18，點間線性內插。假設堤防在設計洪水以內完全不淹，忽略 p < 0.005 的尾端。',
-ref:'防洪工程 · 洪災期望年損失',draw:ead}]
+    // 1 浪
+    if (i === 2 || i === 3) shine(400, 280, all * S(2, 0, .1) * (1 - S(3, 0, .4)), now, () => {
+      const f = S(2, .1, .18), w = waves()
+      // 水粒子的軌跡：深處是圓，淺處壓扁
+      fade(f, () => { for (const [x, zs] of [[-7.6, [-.9, -2.2, -3.8]], [1.6, [-.7, -1.7]], [6.4, [-.5]]]) for (const z of zs) { const a = at_(x, 1), h = at_(x, 2), k = at_(x, 3), sh = Math.sinh(k * h), rx = a * Math.cosh(k * (z + h)) / sh, ry = a * Math.sinh(k * (z + h)) / sh, [X, Y] = P(x, z), p = at_(x, 0) - OM * now; c.beginPath(); c.ellipse(X, Y, rx * cam.z * 1.5, ry * cam.z * 1.5, 0, 0, 7); c.strokeStyle = '#ffffffaa'; c.lineWidth = 2; c.stroke(); dot(X - Math.sin(p) * rx * cam.z * 1.5, Y - Math.cos(p) * ry * cam.z * 1.5, 6.5, GOLD) } })
+      fade(S(2, .36, .44), () => { const sp = x => OM / at_(x, 3) * 26; for (const [x, t] of [[-7.6, '快'], [6, '慢']]) { const [X] = P(x, 0), L = sp(x); arrow(X - L / 2, 92, X + L / 2, 92, PINK, 10); tag(X, 52, t, 'h', { size: 30 }) } })
+      fade(S(2, .7, .8), () => tag(...P(7.6, 2.1), '越擠越高', 'p', { size: 30 }))
+    })
 
-function line(p,color,width=1,dash=[]){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
-function fill(p,color){c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.fillStyle=color;c.fill()}
-function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
-function label(x,y,str,color=ink,size=fs,align='center'){c.fillStyle=color;c.font='550 '+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)}
-function arrow(x,y,X,Y,color){const a=Math.atan2(Y-y,X-x),r=Math.min(10,Math.hypot(X-x,Y-y)*.45);line([[x,y],[X,Y]],color,2.4);fill([[X,Y],...[a-.48,a+.48].map(b=>[X-r*Math.cos(b),Y-r*Math.sin(b)])],color)}
-function water(top,bottom){const gr=c.createLinearGradient(0,top,0,bottom);gr.addColorStop(0,'#168fa7');gr.addColorStop(1,'#104675');return gr}
-function axes(x0,y0,W,H,xr,yr,xl,yl){
- line([[x0,y0],[x0,y0+H],[x0+W,y0+H]],dim,1.2)
- label(x0+W,y0+H+fs*1.05,xl,dim,fs*.85,'right');label(x0+6,y0-fs*.2,yl,dim,fs*.85,'left')
- return [x=>x0+W*(x-xr[0])/(xr[1]-xr[0]),y=>y0+H-H*(y-yr[0])/(yr[1]-yr[0])]
-}
+    // 2 突堤
+    if (i === 3 || i === 4 || i === 5) fade(S(3, .3, 1) * (1 - S(5, 0, .4)), () => {
+      plan(now, S(4, .02, .85)); glow = true; if (i === 3) { box(393, 150, 14, 180, { fill: '#6d747d66', stroke: INK, r: 3, lw: 2, dash: [8, 6] }) } arrow(250, 60, 380, 60, GOLD, 10); tag(315, 96, '沙往右走', 'p', { size: 26 })
+      fade(S(4, .16, .28), () => tag(270, 330, '越堆越寬', 'v', { size: 30 })); fade(S(4, .42, .54), () => tag(540, 420, '一直往後退', 'h', { size: 30 })); fade(S(4, .3, .4), () => tag(90, 330, '原本岸線', 'ink', { size: 20 })); glow = false
+    })
 
-// ---------- 01 深水波 ----------
-function deep(T){
- const L0=g*T*T/(2*Math.PI),C0=L0/T,x0=w*.04,W=w*.92,span=420,X=x=>x0+W*x/span,ym=h*.46,a=h*.08
- const xs=Array.from({length:301},(_,j)=>j*span/300),eta=x=>a*Math.cos(2*Math.PI*(x/L0-t/T))
- fill([...xs.map(x=>[X(x),ym-eta(x)]),[X(span),h*.86],[X(0),h*.86]],water(ym-a,h*.86))
- line(xs.map(x=>[X(x),ym-eta(x)]),blue,2)
- let xc=((t/T)%1)*L0;while(xc<span){dot(X(xc),ym-a,4,gold);xc+=L0}
- const s0=((t/T)%1)*L0;if(s0+L0<=span){line([[X(s0),ym-a-h*.09],[X(s0+L0),ym-a-h*.09]],gold,1.4);line([[X(s0),ym-a-h*.11],[X(s0),ym-a-h*.07]],gold,1.4);line([[X(s0+L0),ym-a-h*.11],[X(s0+L0),ym-a-h*.07]],gold,1.4);label(X(s0+L0/2),ym-a-h*.09-fs*.8,'L₀ = '+L0.toFixed(1)+' m',gold)}
- else label(X(span)-4,ym-a-h*.09,'L₀ = '+L0.toFixed(1)+' m（超出畫面）',gold,fs,'right')
- for(const m of [0,100,200,300,400]){line([[X(m),h*.86],[X(m),h*.88]],dim,1);label(X(m),h*.86+fs*.9,m+' m',dim,fs*.8)}
- label(w*.5,h*.72,'波速 C₀ = '+C0.toFixed(2)+' m/s　　深水條件 h > '+(L0/2).toFixed(0)+' m',ink)
-}
-// ---------- 02 淺化 ----------
-const T2=8,H0=1.5,om=2*Math.PI/T2,Cg0=g*T2/(4*Math.PI)
-function waveAt(hd){let k=om*om/g/Math.sqrt(Math.tanh(om*om*hd/g));for(let j=0;j<50;j++){const th=Math.tanh(k*hd),f=g*k*th-om*om,df=g*th+g*k*hd*(1-th*th);k-=f/df}
- const C=om/k,n=.5*(1+2*k*hd/Math.sinh(2*k*hd)),Cg=n*C,Ks=Math.sqrt(Cg0/Cg);return {L:2*Math.PI/k,C,Ks,H:Ks*H0}}
-function shoal(hd){
- const r=waveAt(hd),brk=r.H/hd>=.78
- const lx=v=>Math.log10(v),[X,Y]=axes(w*.08,h*.12,w*.56,h*.68,[lx(60),lx(.5)],[0,3.2],'','波高 H (m)')
- label(X(lx(15)),Y(0)+fs*2.2,'水深 h (m)　← 深　　淺 →',dim,fs*.85)
- for(const m of [50,20,10,5,2,1]){label(X(lx(m)),Y(0)+fs*.9,String(m),dim,fs*.8)}
- const hs=Array.from({length:200},(_,j)=>60*Math.pow(.5/60,j/199))
- fill([...hs.map(v=>[X(lx(v)),Y(Math.min(3.2,.78*v))]),[X(lx(.5)),Y(3.2)],[X(lx(60)),Y(3.2)]],'#ff9b8a00')
- line(hs.map(v=>[X(lx(v)),Y(Math.min(3.2,.78*v))]),red,1.4,[5,4]);label(X(lx(1.2)),Y(.78*1.2)+fs*1.1,'碎波線 H = 0.78h',red,fs*.85,'right')
- const curve=[];for(const v of hs){const q=waveAt(v);if(q.H/v>=.78)break;curve.push([X(lx(v)),Y(q.H)])}
- line(curve,blue,2.2);line([[X(lx(60)),Y(H0)],[X(lx(.5)),Y(H0)]],dim,1,[3,5]);label(X(lx(60))+6,Y(H0)-fs*.7,'H₀ = 1.5 m',dim,fs*.85,'left')
- dot(X(lx(hd)),Y(Math.min(3.2,r.H)),7,brk?red:gold)
- const tx=w*.7
- label(tx,h*.2,'L = '+r.L.toFixed(1)+' m',ink,fs,'left');label(tx,h*.2+fs*1.5,'C = '+r.C.toFixed(2)+' m/s',ink,fs,'left')
- label(tx,h*.2+fs*3,'K_s = '+r.Ks.toFixed(3),ink,fs,'left');label(tx,h*.2+fs*4.6,'H = '+r.H.toFixed(2)+' m',gold,fs*1.1,'left')
- label(tx,h*.2+fs*6.3,brk?'已碎波':hd/r.L>=.5?'深水':hd/r.L<=.05?'淺水':'過渡水深',brk?red:dim,fs,'left')
-}
-// ---------- 03 突堤 ----------
-function groin(pct){
- const shore=h*.66,gx=w*.5,gl=h*.42*pct/100,cyc=14,tc=t%cyc,grow=Math.min(1,tc/9)
- const fillH=Math.min(gl,h*.42*.9*grow),spread=w*.38
- c.fillStyle=water(0,shore);c.fillRect(0,0,w,shore);c.fillStyle=sand;c.fillRect(0,shore,w,h-shore)
- // 浪峰：斜向入射
- for(let j=-6;j<14;j++){const off=((t*30)%60)+j*60;line([[off-h*.6,0],[off+h*.15,shore*.92]],'#ffffff30',1.5)}
- // 上游堆積、下游侵蝕
- if(pct>0){fill([[gx-spread*fillH/(h*.42),shore],[gx,shore-fillH],[gx,shore]],sand)
-  fill([[gx,shore],[gx+spread*fillH/(h*.42),shore],[gx,shore+fillH*.55]],water(shore,shore+fillH))}
- c.fillStyle='#8c9aa3';c.fillRect(gx-4,shore-gl,8,gl+6)
- // 漂沙粒子
- for(let j=0;j<22;j++){let u=(t*.06+j/22)%1,x=w*u,y=shore-6
-  if(pct>0&&x<gx){const d=gx-x,f=Math.max(0,fillH-d*(h*.42)/spread);y=shore-f-6}
-  if(pct>0&&x>=gx-6&&fillH<gl-2&&x<gx+6)continue
-  if(pct>0&&x>gx){const d=x-gx,e=Math.max(0,fillH*.55-d*(h*.42)/spread*.55);y=shore+e-6;if(fillH<gl-2&&u<.75)continue}
-  dot(x,y,2.2,'#7a5a2a')}
- arrow(w*.06,shore+h*.12,w*.2,shore+h*.12,'#5a3a1a');label(w*.21,shore+h*.12,' 沿岸漂沙',ink,fs*.9,'left')
- if(pct>0){label(gx-w*.13,shore-fillH*.35-fs*1.2,'上游堆積',gold);label(gx+w*.15,shore-fs*1.4,'下游侵蝕 ↓',red)}
- label(w*.97,h*.08,'示意圖',dim,fs*.85,'right')
- label(w*.03,h*.08,pct===0?'沒有突堤：漂沙順順通過':fillH>=gl-2?'堆到堤頭，沙開始繞過去':'突堤攔沙中',ink,fs,'left')
-}
-// ---------- 04 合理化公式 ----------
-function rational(C){
- const I=80,A=50,Q=C*I*A/360,Q0=.3*I*A/360
- const x0=w*.06,y0=h*.14,W=w*.46,H=h*.62
- fill([[x0,y0+H*.2],[x0+W*.4,y0],[x0+W,y0+H*.1],[x0+W*.95,y0+H*.75],[x0+W*.55,y0+H],[x0+W*.1,y0+H*.85]],'#2d5a3c')
- const n=Math.round(C*20);for(let j=0;j<n;j++){const u=hash(j,1),v=hash(j,2);c.fillStyle='#7f8a90';c.fillRect(x0+W*(.12+.7*u),y0+H*(.15+.65*v),W*.08,H*.07)}
- for(let j=0;j<40;j++){const x=x0+W*((j*.271)%1),y=((t*160+j*41)%(y0+H))-10;line([[x,y],[x-2,y+7]],blue,1.3)}
- const ox=x0+W*.55,oy=y0+H;arrow(ox,oy-6,ox+w*.05,oy+h*.08,blue)
- const bx=w*.66,bh=h*.6,by=h*.16,bw=w*.08,sc=bh/11.5
- c.fillStyle=dim;c.fillRect(bx,by+bh-Q0*sc,bw,Q0*sc);c.fillStyle=gold;c.fillRect(bx+bw*1.6,by+bh-Q*sc,bw,Q*sc)
- line([[bx-6,by+bh],[bx+bw*2.9,by+bh]],dim,1.2)
- label(bx+bw/2,by+bh-Q0*sc-fs*.8,Q0.toFixed(2),dim,fs*.9);label(bx+bw*2.1,by+bh-Q*sc-fs*.8,Q.toFixed(2),gold,fs*.9)
- label(bx+bw/2,by+bh+fs*1,'開發前',ink,fs*.85);label(bx+bw*2.1,by+bh+fs*1,'現在',ink,fs*.85)
- label(bx+bw*1.3,by-fs*.6,'洪峰 Q (m³/s)',dim,fs*.85)
- label(x0,y0+H+fs*1.6,'灰塊＝不透水面　　多出 '+(Q-Q0).toFixed(2)+' m³/s 要靠滯洪擋下',Q>Q0?gold:dim,fs*.9,'left')
-}
-// ---------- 05 期望損失 ----------
-const PT=[[.5,0],[.2,2],[.1,5],[.05,8],[.02,12],[.01,15],[.005,18]]
-function Dp(p){if(p>=.5)return 0;if(p<=.005)return 18;for(let j=0;j<PT.length-1;j++){const [a,da]=PT[j],[b,db]=PT[j+1];if(p<=a&&p>=b)return da+(db-da)*(a-p)/(a-b)}return 0}
-function EADbelow(pT){let s=0;const n=4000;for(let j=0;j<n;j++){const p=.005+(pT-.005)*(j+.5)/n;s+=Dp(p)*(pT-.005)/n}return Math.max(0,s)}
-function ead(T){
- const pT=Math.max(.005,1/T),full=EADbelow(.5),rest=EADbelow(pT),ben=full-rest
- const [X,Y]=axes(w*.08,h*.12,w*.6,h*.68,[0,.5],[0,20],'','損失 (億元)')
- label(X(.25),Y(0)+fs*2.2,'年超越機率 p',dim,fs*.85)
- for(const p of [0,.1,.2,.3,.4,.5])label(X(p),Y(0)+fs*.9,p.toFixed(1),dim,fs*.8)
- const ps=Array.from({length:301},(_,j)=>.005+j*(.495)/300)
- fill([...ps.filter(p=>p>=pT).map(p=>[X(p),Y(Dp(p))]),[X(.5),Y(0)],[X(pT),Y(0)]],'#2b9fc055')
- fill([...ps.filter(p=>p<=pT).map(p=>[X(p),Y(Dp(p))]),[X(pT),Y(Dp(pT))],[X(pT),Y(0)],[X(.005),Y(0)]],'#ffcb60c9')
- line(ps.map(p=>[X(p),Y(Dp(p))]),ink,2);PT.forEach(([p,d])=>dot(X(p),Y(d),3.5,ink))
- line([[X(pT),Y(0)],[X(pT),Y(20)]],gold,1.2,[4,4]);label(X(pT)+6,Y(15.5),'1/T = '+pT.toFixed(3),gold,fs*.9,'left')
- const tx=w*.74
- label(tx,h*.18,'無堤 EAD',dim,fs*.9,'left');label(tx,h*.18+fs*1.4,full.toFixed(3)+' 億/年',ink,fs,'left')
- label(tx,h*.42,'剩餘 EAD（金）',gold,fs*.9,'left');label(tx,h*.42+fs*1.4,rest.toFixed(3)+' 億/年',gold,fs,'left')
- label(tx,h*.66,'年效益（藍）',blue,fs*.9,'left');label(tx,h*.66+fs*1.4,ben.toFixed(3)+' 億/年',blue,fs,'left')
-}
+    // 3 排水
+    if (i === 6 || i === 7) shine(400, 280, all * S(6, 0, .08) * (1 - S(7, 0, .5)), now, () => {
+      const [a, y] = P(12.95, .7), [d] = P(20, 0); box(a, y, d - a, 12, { fill: pave > .5 ? '#6c7685' : '#5c8a55' })
+      board(44, 26, 290, 250); const k = 17; stack(110, 236, 64, [[3 * k, 'v', '3']], S(6, .06, .16), 30); stack(250, 236, 64, [[9 * k, 'h', '9']], S(6, .3, .42), 34); text(110, 258, '田', { color: GREEN, size: 24 }); text(250, 258, '柏油', { color: PINK, size: 24 }); text(189, 50, '每秒流出多少 m³', { color: '#9fb0c4', size: 21 })
+      for (let n = 0; n < 5; n++) { const x = P(13.4 + n * 1.45, 0)[0], q = (now * .6 + n * .3) % 1; if (pave < .5) arrow(x, y + 14 + q * 16, x, y + 58 + q * 16, GREEN, 7); else arrow(x - 26 + q * 14, y - 18 - wet * cam.z, x + 26 + q * 14, y - 18 - wet * cam.z, PINK, 7) }
+      tag(...P(16.6, -1.2), pave < .5 ? '喝進土裡' : '喝不進去', pave < .5 ? 'v' : 'h', { size: 28 })
+    })
 
-const dec=s=>(String(s).split('.')[1]||'').length
-function select(i){
- index=i;t=elapsed=0;auto=false;const s=S[i]
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('#question').textContent=s.q;$('#variable').textContent=s.key
- Object.assign(range,{min:s.min,max:s.max,step:s.step});range.value=s.value
- $('#idea').textContent=s.idea;$('#try').textContent=s.tip;$('#math').textContent=s.math;$('#note').textContent=s.note
- $('#ref').textContent=s.ref;$('#next').textContent=i===S.length-1?'回到'+S[0].name+' ↺':'下一幕 · '+S[i+1].name+' →'
- update()
-}
-S.forEach(({name},i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b)})
-$('#next').onclick=()=>select((index+1)%S.length)
-range.oninput=()=>{auto=false;update()}
-$('#demo').onclick=()=>{const a=+range.min,b=+range.max;phase=Math.acos(1-2*(range.value-a)/(b-a));elapsed=0;auto=!auto;if(auto)playing=true;update()}
-$('#play').onclick=()=>{playing=!playing;if(!playing)auto=false;update()}
-function update(){
- const s=S[index];$('output').textContent=(+range.value).toFixed(dec(s.step))+s.unit
- $('#demo').textContent=auto?'固定數值':'自動調整';$('#play').textContent=playing?'Ⅱ 暫停':'▶ 播放'
- draw()
-}
-function draw(){
- c.clearRect(0,0,w,h)
- for(let x=12;x<w;x+=22)for(let y=12;y<h;y+=22)dot(x,y,.75,'#9ae5ff22')
- S[index].draw(+range.value)
-}
-function size(){w=canvas.clientWidth;h=canvas.clientHeight;fs=Math.max(12,Math.min(16,w/30));const s=devicePixelRatio;canvas.width=w*s;canvas.height=h*s;c.setTransform(s,0,0,s,0,0)}
-let last=0
-function frame(now){
- const dt=Math.min(.06,(now-last)/1000);last=now
- if(playing){t+=dt;elapsed+=dt
-  if(auto){const a=+range.min,b=+range.max;range.value=a+(b-a)*(1-Math.cos(phase+elapsed*.6))/2;update()}else draw()}
- requestAnimationFrame(frame)
-}
-size();select(0);new ResizeObserver(()=>{size();draw()}).observe(canvas);requestAnimationFrame(frame)
+    // 4 堤防
+    if (i === 8 || i === 9) shine(400, 280, all * S(8, 0, .1) * (1 - S(last, 0, .4)), now, () => {
+      board(90, 24, 620, 500); const X = h => 160 + h * 480, Y = m => 460 - m * 330, A = h => .1 + .62 * h * h, B = h => .95 * Math.exp(-3.6 * h), a = S(8, .08, .2), b = S(8, .18, .3), t = S(8, .34, .5)
+      axes(160, 460, 510, 390, '堤高', '錢'); path(curve(h => [X(h), Y(A(h))], 0, Math.max(.01, a), 60), { stroke: ORANGE, w: 5 }); path(curve(h => [X(h), Y(B(h))], 0, Math.max(.01, b), 60), { stroke: PINK, w: 5 }); fade(a, () => tag(X(.9), Y(A(.82)) + 66, '蓋堤', 'o')); fade(b, () => tag(X(.86), Y(.1) + 4 - 20, '淹水損失', 'h', { size: 24 }))
+      if (t > .01) { path(curve(h => [X(h), Y(A(h) + B(h))], 0, t, 80), { stroke: INK, w: 6 }); fade(t, () => tag(X(.2), Y(1.03), '加起來', 'ink', { align: 'left' })) }
+      let m = 0; for (let h = 0; h < 1; h += .002) if (A(h) + B(h) < A(m) + B(m)) m = h
+      fade(S(8, .48, .58), () => { path([[X(m), Y(0)], [X(m), Y(A(m) + B(m))]], { stroke: GOLD, w: 3, dash: [8, 6] }); dot(X(m), Y(A(m) + B(m)), 12, GOLD); tag(X(m), Y(A(m) + B(m)) - 40, '最划算', 'p', { size: 32 }) })
+    })
+
+    // 自己推海水
+    if (i === last) fade(S(last, .4, 1), () => {
+      const safe = TOP - sea_ - .62
+      if (over > 0) for (let k = 0; k < 40; k++) { const f = (k * .618 + now * .9) % 1; dot(...P(12 + f * 2.2, TOP + .15 + Math.sin(f * 3.14) * (.4 + over) - f * f * .9), 3.4, '#4b9cc4') }
+      shine(...eye, 116 * S(last, .4, 1), now)
+      tag(16, 34, `海水抬高 ${sea_.toFixed(1)}`, 'g', { align: 'left', size: 26 }); tag(784, 34, safe > .25 ? '海堤守得住' : safe > 0 ? '浪快要越過去了' : '海水越過海堤，城淹了', safe > .25 ? 'v' : 'h', { align: 'right', size: 28 })
+      path([[160, 527], [640, 527]], { stroke: '#8f8468', w: 7 }); grip(160 + sea_ / 2 * 480, 527, Math.PI / 2); tag(82, 527, '平常'); tag(718, 527, '強颱')
+    })
+  }
+})
 </script>
 </html>
