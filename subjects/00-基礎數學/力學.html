@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>力學，只問三句話｜給讀流體力學的你</title>
+<body>
+<main>
+<h1>力學，只問三句話</h1>
+<p class="lead"><b class="p">誰在推？</b>　<b class="g">往哪推？</b>　<b class="h">推完怎樣？</b></p>
+<p>流體力學就是把這三句話拿來問水。水沒有固定形狀，所以要先<b>圈出一塊</b>，再問。</p>
+<p>每節約 3 分鐘，圖下面的滑桿<b>先拉一拉，再讀字</b>。一次看一組就好：</p>
+<ul class="plan"><li><a href="#s1"><b class="p">不動的水</b>　第 1～6 節：重量、分解、壓力、平衡、力矩、合力位置</a></li><li><a href="#s7"><b class="g">會動的水</b>　第 7～12 節：加速度、動量、彎管、能量、摩擦、慣性力</a></li><li><a href="#s13"><b class="h">開始解題</b>　第 13 節：看題目選工具</a></li></ul>
+
+<section>
+<h2>1. 質量是有多少，重量是多大力</h2>
+<p>1 公斤的水，搬到月球還是 1 公斤，但是輕了。<b class="g">公斤（kg）</b>說的是有多少東西；<b class="p">牛頓（N）</b>說的是地球用多大的力拉它。</p>
+<p>$$\p{W}=\g{m}\,g$$</p>
+<p>$g$ 是 9.81：每 1 公斤，地球用 9.81 牛頓拉它。1 牛頓大約是拿一顆小蘋果的力，1000 牛頓寫成 1 kN。</p>
+<div class="fig" id="weigh" data-alt="一塊方形的水與一個人比大小，顯示體積、質量與重量"></div>
+<p>記住一個數字就好：<b>1 立方公尺的水，重 9.81 kN</b>，大約一台小轎車。這就是水的單位重 $\gamma=\rho g$。</p>
+<p class="use">題目給密度 $\rho$（kg/m³）、比重、單位重 $\gamma$（N/m³），都在講同一件事。先全部換成 $\gamma$，就不會錯。</p>
+<div class="ask" data-ok="2"><p>油的比重 0.8，1 立方公尺重多少？</p><div><button>0.8 kN</button><button>800 kN</button><button>7.85 kN</button></div><p class="why">比重是「水的幾倍重」：$0.8\times9.81=7.85$ kN。</p></div>
+</section>
+
+<section>
+<h2>2. 斜的力，拆成橫的和直的</h2>
+<p>力有大小，也有方向。斜著拉行李箱，一部分在往前拖，一部分在往上提。拆開之後，橫的歸橫的算，直的歸直的算，<b>互不干擾</b>。</p>
+<div class="fig" id="vec" data-alt="一支斜的力分解成水平與垂直兩個分力"></div>
+<p>哪一邊用 $\cos$？<b>貼著角度的那一邊用 $\cos$</b>，另一邊用 $\sin$。</p>
+<h3>斜坡上，不要背，拉到 0 度試試</h3>
+<div class="fig" id="ramp" data-alt="斜坡上一塊水的重量，分解成順著坡與壓著坡兩個方向"></div>
+<p>坡放平時，水不會往下滑，所以「順著坡」的力一定要變成 0。$\sin0=0$，所以是 $\p{W\sin\theta}$；壓在坡上的就是 $\g{W\cos\theta}$。</p>
+<p class="use">斜坡水流是 $W\sin\theta$ 在推水往下走。彎管題也是先拆成 $x$、$y$ 兩個方向，各列一條式子。</p>
+</section>
+
+<section>
+<h2>3. 壓力：同樣的力，分給多大的面積</h2>
+<p>被運動鞋踩到還好，被高跟鞋踩到會叫出來。人一樣重，差在<b>面積</b>。</p>
+<p>$$\h{p}=\frac{\p{F}}{\g{A}}$$</p>
+<div class="fig" id="press" data-alt="同樣 600 牛頓，壓在不同大小的面積上，陷入深度不同"></div>
+<p>單位是帕（Pa），也就是每平方公尺幾牛頓；1000 帕是 1 kPa。<b>1 kPa 大約是 10 公分深的水</b>，10 公尺深的水大約是一個大氣壓。</p>
+<p>靜止的水壓有兩個脾氣：一定<b>垂直</b>壓在面上；同一點，往每個方向都一樣大。</p>
+<p class="use">反過來用：壓力乘面積等於力。壓力到處不一樣時，就切小塊再加總，$F=\int p\,dA$。</p>
+</section>
+
+<section>
+<h2>4. 平衡：不動，就是全部抵消</h2>
+<p>一個東西不動，不是沒有力，是推來推去剛好抵消。做法永遠一樣：<b>圈起來，只畫外面碰到它的力，再加上重量</b>。這張圖叫自由體圖。</p>
+<p>水也可以圈。在水裡圈出一塊方柱，底面積 1 平方公尺：</p>
+<div class="fig" id="fbd" data-alt="水中一塊方柱，上面往下推、下面往上推、加上自己的重量，三力平衡"></div>
+<p>左右兩邊的力一樣大，抵消。上下要抵消，就得：</p>
+<p>$$\g{\text{下面往上推}}=\p{\text{上面往下推}}+\h{\text{自己的重量}}$$</p>
+<p>把方柱的頂拉到水面，上面沒有水在推，下面的壓力就剛好是整柱水的重量：$p=\gamma h$。<b>水壓公式就是這樣來的</b>。</p>
+<h3>浮力也藏在裡面</h3>
+<p>下面推得比上面用力，多出來的就是浮力，剛好等於<b>這一塊水的重量</b>。把這塊水換成木頭或鋼，外面的水不知道，照樣這樣推。所以浮力等於排開的水重。</p>
+</section>
+
+<section>
+<h2>5. 力矩：推門，要離鉸鏈遠一點</h2>
+<p>同一扇門，推把手很輕鬆，推鉸鏈旁邊推不動。能不能轉動，要看<b class="p">力</b>乘上<b class="g">力臂</b>。</p>
+<p>$$M=\p{F}\times\g{d}$$</p>
+<div class="fig" id="door" data-alt="俯視一扇門，改變推的位置與角度，需要的力跟著變"></div>
+<p>力臂不是「手到鉸鏈的距離」，是<b>鉸鏈到力那條線的垂直距離</b>。推歪了，力臂就變短，要更用力。</p>
+<h3>考試最好用的一招</h3>
+<p>力直直通過某一點，對那一點的力臂就是 0，力矩也是 0。所以<b>鉸鏈的力不知道，就對鉸鏈取力矩</b>，它自己會消失，少一個未知數。</p>
+<p class="use">閘門題：水推的力矩＝手頂的力矩。兩邊都對鉸鏈算。</p>
+<div class="ask" data-ok="1"><p>水的合力 30 kN，離鉸鏈 1 m。你在離鉸鏈 3 m 的地方頂住，要多大力？</p><div><button>30 kN</button><button>10 kN</button><button>90 kN</button></div><p class="why">$30\times1=F\times3$，$F=10$ kN。</p></div>
+</section>
+
+<section>
+<h2>6. 一整片的力，換成一支</h2>
+<p>水壓是一整片，上面小、下面大。要算力矩，得先找出：可以用哪一支力、放在哪裡，效果完全一樣？</p>
+<div class="fig" id="center" data-alt="閘門上的梯形水壓分布與合力位置"></div>
+<p>大小：<b class="p">全部加起來</b>。位置：<b class="h">平衡點</b>，像用一根手指撐住整片力。壓力越大的地方，講話越大聲：</p>
+<p>$$\h{\text{位置}}=\frac{\text{每一小塊的「力}\times\text{位置」加起來}}{\text{全部的力}}$$</p>
+<p>記兩個形狀就夠：<b>長方形在正中間；三角形在離胖的那頭三分之一</b>。梯形就切成這兩塊。</p>
+<h3>課本的 $I$ 是什麼</h3>
+<p>閘門越下面，水壓越大（跟深度成正比）；算力矩，離得越遠力臂又越長（也跟深度成正比）。同一個深度乘了兩次，就跑出 $y^2$。把每一小塊的 $y^2$ 乘面積加起來，叫<b>面積慣性矩</b> $I$。位置就是「力矩加總 ÷ 力加總」，整理完是：</p>
+<p>$$y_p=y_c+\frac{I_c}{y_cA}$$</p>
+<p>$y_c$ 是閘門形心離水面多遠，$y_p$ 是合力離水面多遠。閘門斜著放時，兩個都<b>沿著閘門的斜面量</b>，不是直直往下量。</p>
+<p>後面那一項是「因為下面推得比較兇，要往下移多少」。把閘門拉深，上下壓力差不多了，這一項就趨近 0。</p>
+<table><tr><th>形狀</th><th>形心離底</th><th>$I_c$（對形心）</th></tr><tr><td>長方形 $b\times h$</td><td>$\frac{h}{2}$</td><td>$\frac{bh^3}{12}$</td></tr><tr><td>三角形 $b\times h$</td><td>$\frac{h}{3}$</td><td>$\frac{bh^3}{36}$</td></tr></table>
+</section>
+
+<section>
+<h2>7. 力不是讓東西動，是讓速度改變</h2>
+<p>冰上滑行的石頭沒人推，也會一直滑。要它變快、變慢、<b>轉彎</b>，才需要力。</p>
+<p>$$\p{F}=m\,\frac{\h{\text{速度的改變}}}{\text{花的時間}}=ma$$</p>
+<p>速度是有方向的箭頭。快慢沒變，方向變了，也是改變：</p>
+<div class="fig" id="turn" data-alt="球轉彎前後的速度箭頭，與兩者的差"></div>
+<p>把前後兩支箭頭的尾巴放在一起，從「原來的」指到「後來的」，那支<b class="h">粉紅箭頭</b>就是速度的改變。<b>力就往那個方向</b>。</p>
+<p class="use">水在彎管裡快慢沒變，彎管還是得出力推它。水也會用一樣大的力推回來，所以彎管要固定住。</p>
+</section>
+
+<section>
+<h2>8. 動量：水一直來，就一直推</h2>
+<p>一顆球撞完就沒了。水是<b>每秒都有新的水過來</b>。所以不問「這顆多重」，改問「每秒來幾公斤」，也就是 $\g{\rho Q}$。</p>
+<p>$$\p{F}=\g{\rho Q}\,(\h{V_{\text{後}}-V_{\text{前}}})$$</p>
+<div class="fig" id="jet" data-alt="水柱打在彎曲的板子上，轉彎角度越大，推力越大"></div>
+<p>水平方向：進來是 $V$，出去只剩 $V\cos\theta$，所以板子受力 $\rho QV(1-\cos\theta)$。</p>
+<p>轉 90 度，水平速度全部沒了，推力是 100 N。轉 180 度，不只停下來，還倒著跑，<b>推力變兩倍</b>。</p>
+<h3>最容易錯：誰推誰</h3>
+<p>式子算出來的 $F$，是<b>外面推水的力</b>。題目問水推板子多大，方向要反過來。先寫清楚「誰受力」，再代數字。</p>
+<div class="ask" data-ok="0"><p>水柱的流速變兩倍，水管口徑不變。推力變幾倍？</p><div><button>4 倍</button><button>2 倍</button><button>不變</button></div><p class="why">每秒來的水變兩倍，每公斤的速度改變也變兩倍，$2\times2=4$。</p></div>
+</section>
+
+<section>
+<h2>9. 彎管：別忘了兩端的水壓</h2>
+<p>噴在空中的水柱，四周都是大氣，不用管壓力。管子裡的水不一樣，它是被擠著的。</p>
+<p>照老方法，<b>圈出彎管裡那段水</b>。推它的有三個：</p>
+<ul class="plan"><li><b class="p">兩端的水壓 $pA$</b>　都往圈圈裡面推</li><li><b class="h">管壁的力 $F$</b>　要求的就是它</li><li><b class="g">重量</b>　管子平放時，不影響水平方向</li></ul>
+<div class="fig" id="elbow" data-alt="彎管裡的一段水，兩端受水壓往內推，管壁往內側推"></div>
+<p>三個力加起來，等於動量的改變。橫的一條、直的一條：</p>
+<p style="font-size:.84em">$$\p{p_1A_1-p_2A_2\cos\theta}+\h{F_x}=\g{\rho Q}\,(V_2\cos\theta-V_1)$$</p>
+<p style="font-size:.84em">$$\p{-p_2A_2\sin\theta}+\h{F_y}=\g{\rho Q}\,(V_2\sin\theta-0)$$</p>
+<p>不用背。每一項都是圖上的一支箭頭，往右、往上是正的。算出負的，就是方向相反。</p>
+<p>把壓力拉到 0 看看：在這個例子裡，<b>管壁出的力大部分在頂水壓</b>，不是在讓水轉彎。漏寫 $pA$，答案會差很多。</p>
+<p class="use">題目只給一端的壓力時，另一端用下一節的能量去算，再回來列這兩條。</p>
+</section>
+
+<section>
+<h2>10. 能量：三個口袋，總數不變</h2>
+<p>從高處放下石頭，高度變少，速度變多。能量沒有不見，只是換口袋。</p>
+<p>$$mgh=\frac{1}{2}mv^2$$</p>
+<p>兩邊的 $m$ 消掉，得到 $v=\sqrt{2gh}$。掉多快只看高度，跟多重無關。</p>
+<p>水比石頭多一個口袋：<b class="p">壓力</b>。把三個口袋都除以重量，單位全部變成公尺，叫做「水頭」，可以直接疊起來比：</p>
+<p>$$\v{z}+\p{\frac{p}{\gamma}}+\g{\frac{V^2}{2g}}=\text{一樣高}$$</p>
+<div class="fig" id="head" data-alt="水從水箱經粗管、細管噴出落下，三種水頭的疊柱總高不變"></div>
+<p>在水箱深處，高度換成壓力；進到細管，壓力換成速度；噴到空氣裡，壓力是 0，只剩高度和速度；落地前，高度也換成速度。</p>
+<p>注意細管：<b>水變快的地方，壓力變小</b>。很多人直覺相反，考試也愛考。</p>
+<p>真的水會跟管壁磨，每走一段就少一點，磨掉的變成熱，這叫水頭損失 $h_L$。</p>
+<div class="ask" data-ok="1"><p>水平的管子變細，裡面的壓力會？</p><div><button>變大，因為擠</button><button>變小</button><button>不變</button></div><p class="why">總高不變、高度也沒變，速度那個口袋變多，只能從壓力拿。</p></div>
+<h3>功率：每秒搬多少</h3>
+<p>力乘距離是功（J），每秒做多少功是功率（W）。每秒有 $\gamma Q$ 牛頓的水，掉了 $H$ 公尺：</p>
+<p>$$P=\gamma QH$$</p>
+</section>
+
+<section>
+<h2>11. 摩擦：一疊紙牌互相拖</h2>
+<p>推一疊紙牌的最上面，下面的會被拖著走，一層比一層慢。水也是一層一層的。</p>
+<div class="fig" id="cards" data-alt="上板拖動一層層的水，速度由下往上增加"></div>
+<p>壓力是<b>垂直</b>壓在面上；這種是<b>順著面</b>拖，分給每平方公尺的力叫<b class="h">剪應力</b>：</p>
+<p>$$\h{\tau}=\mu\,\frac{du}{dy}$$</p>
+<p>$\frac{du}{dy}$ 是上下兩層的速度差多大。差越大，磨越兇。$\mu$ 是有多黏：蜂蜜很大，水很小（約 0.001 Pa·s）。</p>
+<div class="ask" data-ok="2"><p>上板速度不變，間隙縮成一半。拖它的力變？</p><div><button>一半</button><button>不變</button><button>兩倍</button></div><p class="why">同樣的速度差擠在一半的距離裡，坡度變兩倍。</p></div>
+<p class="use">兩個固定的規矩：貼著牆的水，速度跟牆一樣（不滑）；水面上的空氣幾乎不拖水，剪應力當成 0。</p>
+</section>
+
+<section>
+<h2>12. 坐在加速的車上：慣性力</h2>
+<p>公車往前衝，你會往後倒。沒有人推你，是你的身體想留在原地。坐在車上看，就像多了一股<b class="h">往後的力</b> $ma$。</p>
+<div class="fig" id="cart" data-alt="水箱加速時水面傾斜，與合成重力垂直"></div>
+<p>水同時受到<b class="g">往下的重力</b>和<b class="h">往後的慣性力</b>，合起來是一股<b class="p">斜的重力</b>。水面永遠跟它垂直：</p>
+<p>$$\tan\theta=\frac{\h{a}}{\g{g}}$$</p>
+<h3>轉圈也是加速</h3>
+<p>轉圈時方向一直在變，加速度是 $\omega^2r$，指向圓心。坐在上面看，就是一股往外的力，越外圈越大。所以旋轉的水桶，水面越往外越陡，彎成一個碗。</p>
+<div class="fig" id="bowl" data-alt="旋轉水桶的水面成拋物面，越轉越快中央越低"></div>
+<p>水面的坡度還是「慣性 ÷ 重力」，也就是 $\frac{dz}{dr}=\frac{\omega^2r}{g}$。把坡度從中心加總到 $r$，就是水面比中心高多少：</p>
+<p>$$z=\frac{\omega^2r^2}{2g}$$</p>
+<p>$\omega$ 在這裡是轉速：每秒轉幾弧度，轉一圈是 $2\pi$。題目給每分鐘 $n$ 轉，$\omega=\frac{2\pi n}{60}$。</p>
+</section>
+
+<section>
+<h2>13. 看到題目，先選工具</h2>
+<table><tr><th>題目問</th><th>水的狀況</th><th>用哪個</th></tr>
+<tr><td>壓力多大</td><td>不動</td><td>平衡：往下加 $\gamma h$</td></tr>
+<tr><td>閘門要多大力</td><td>不動</td><td>合力＋對鉸鏈取力矩</td></tr>
+<tr><td>管子、板子受多大力</td><td>在流，轉彎或撞上</td><td>動量：$\rho Q\,(V_{\text{後}}-V_{\text{前}})$</td></tr>
+<tr><td>流速、壓力、水位、功率</td><td>在流，從這裡到那裡</td><td>能量：三個口袋</td></tr>
+<tr><td>流速分布、拖曳力</td><td>一層一層慢慢流</td><td>剪應力 $\mu\frac{du}{dy}$</td></tr>
+<tr><td>水面歪多少</td><td>整桶一起加速或轉</td><td>慣性力</td></tr></table>
+<p>然後每題都走這五步：<b>圈一塊 → 畫外力 → 定正方向 → 列式子 → 檢查單位和方向</b>。</p>
+<p>單位對得起來，式子多半就對：</p>
+<table><tr><th>東西</th><th>單位</th><th>其實是</th></tr><tr><td>力</td><td>N</td><td>kg·m/s²</td></tr><tr><td>壓力、剪應力</td><td>Pa</td><td>N/m²</td></tr><tr><td>力矩</td><td>N·m</td><td>力 × 力臂</td></tr><tr><td>功率</td><td>W</td><td>N·m/s</td></tr></table>
+<p>拿紙筆算，算完再打開答案。</p>
+<p><b>第一題</b>　直立閘門高 2 m、寬 1 m，水面在上緣，鉸鏈在下緣。上緣要用多大的力頂住？</p>
+<details><summary>看答案</summary><p>壓力圖是三角形，底部 $9.81\times2=19.62$ kPa。<br>合力：$\frac{1}{2}\times19.62\times2\times1=19.62$ kN，離鉸鏈 $\frac{2}{3}$ m。<br>對鉸鏈取力矩：$F\times2=19.62\times\frac{2}{3}$，$F=6.54$ kN。</p></details>
+<p><b>第二題</b>　水柱流量 0.02 m³/s、流速 15 m/s，垂直打在牆上，往四面散開。牆受多大的力？</p>
+<details><summary>看答案</summary><p>每秒來 $1000\times0.02=20$ kg。水平速度從 15 變 0。<br>$F=20\times15=300$ N，往水柱前進的方向推牆。</p></details>
+<p><b>第三題</b>　水面比出口高 5 m，不計損失。噴出來多快？流量 0.1 m³/s 時，這股水有多少功率？</p>
+<details><summary>看答案</summary><p>$v=\sqrt{2\times9.81\times5}=9.90$ m/s。<br>$P=9.81\times0.1\times5=4.9$ kW。</p></details>
+<p>三題對兩題，就可以開始讀流體：<a href="../01-流體力學/流體力學的本質.html">一張圖，看完整科流體力學</a>。數學卡住時回到<a href="微積分.html">微積分，只做兩件事</a>。</p>
+<p style="font-size:.8em;opacity:.65">三題的解答狀態：草稿，數字已用程式驗算。</p>
+</section>
+</main>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
+<script src="../read.js"></script>
+<script>
+book()
+const n0 = x => x.toFixed(0).replace('-', '−'), n1 = x => x.toFixed(1).replace('-', '−'), n2 = x => x.toFixed(2).replace('-', '−'), line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash }), RAD = Math.PI / 180
+const WA = '#2f7fb0', hatch = (x0, x1, y) => { line([x0, y], [x1, y], '#8b97a8', 5); for (let x = x0 + 8; x < x1; x += 18) line([x, y + 3], [x - 9, y + 14], '#5b6b80', 2) }
+
+// 1 一塊水有多重
+fig('weigh', {
+  h: 430, play: 'L', vars: { L: ['邊長', .1, 1, .05, .5, L => `${Math.round(L * 100)} 公分`] },
+  out: ({ L }) => { const m = L ** 3 * 1000, w = m * 9.81; return `質量 <b class="g">${m < 10 ? n1(m) : n0(m)} 公斤</b>，重量 <b class="p">${w < 1000 ? n0(w) + ' N' : n2(w / 1000) + ' kN'}</b>` },
+  draw({ L }) {
+    const k = 200, y = 390, x = 420, s = L * k, d = s * .32; hatch(60, 740, y)
+    dot(230, y - 316, 26, '#e8d9bd'); path([[230, y - 288], [230, y - 160]], { stroke: '#e8d9bd', w: 40 }); for (const q of [-1, 1]) { line([230 + q * 11, y - 150], [230 + q * 14, y - 12], '#8b97a8', 18); line([230 + q * 26, y - 270], [230 + q * 40, y - 170], '#e8d9bd', 13) }
+    path([[x, y - s], [x + d, y - s - d], [x + s + d, y - s - d], [x + s, y - s]], { fill: '#7cc6f0', close: true }); path([[x + s, y - s], [x + s + d, y - s - d], [x + s + d, y - d], [x + s, y]], { fill: '#1f5f8a', close: true }); box(x, y - s, s, s, { fill: WA }); arrow(x + s / 2, y - s / 2, x + s / 2, y - s / 2 + 24 + 120 * L ** 3, GOLD, 5 + 6 * L)
+  }
+})
+// 2 分解
+fig('vec', {
+  h: 400, play: 'a', vars: { a: ['角度 θ', 0, 90, 1, 35, a => `${a}°`] },
+  out: ({ a }) => `橫的 10 cos ${a}° ＝ <b class="p">${n1(10 * Math.cos(a * RAD))} N</b>，直的 10 sin ${a}° ＝ <b class="g">${n1(10 * Math.sin(a * RAD))} N</b>`,
+  draw({ a }) {
+    const x = 210, y = 350, R = 300, X = x + R * Math.cos(a * RAD), Y = y - R * Math.sin(a * RAD); line([x, y], [x + 400, y], LINE, 2); line([x, y], [x, 24], LINE, 2); line([X, Y], [X, y], DIM, 2, [7, 7]); line([X, Y], [x, Y], DIM, 2, [7, 7])
+    arrow(x, y, X, y, GOLD, 10); arrow(x, y, x, Y, BLUE, 10); arrow(x, y, X, Y, INK, 8); if (a > 6) { path(curve(q => [x + 74 * Math.cos(q), y - 74 * Math.sin(q)], 0, a * RAD, 30), { stroke: PINK, w: 4 }); text(x + 102 * Math.cos(a * RAD / 2), y - 102 * Math.sin(a * RAD / 2), 'θ', { math: true, color: PINK, size: 32 }) }
+    text(X + 34, Y - 14, '10 N', { size: 30, align: 'left' }); text(660, 350, '貼著 θ：cos', { color: GOLD, size: 28 }); text(x - 24, Math.min(320, (y + Y) / 2), '對面：sin', { color: BLUE, size: 28, align: 'right' })
+  }
+})
+fig('ramp', {
+  h: 420, play: '-a', vars: { a: ['坡度 θ', 0, 50, 1, 28, a => `${a}°`] },
+  out: ({ a }) => `順著坡 W sin θ ＝ <b class="p">${n2(Math.sin(a * RAD))} W</b>，壓著坡 W cos θ ＝ <b class="g">${n2(Math.cos(a * RAD))} W</b>`,
+  draw({ a }) {
+    const t = a * RAD, bx = 690, by = 390, L = 580 / Math.max(.75, Math.cos(t)) * .98, ax = bx - L * Math.cos(t), ay = by - L * Math.sin(t); path([[ax, ay], [bx, by], [ax, by]], { fill: '#26344b', close: true }); line([ax, ay], [bx, by], '#8b97a8', 5)
+    const m = .46, px = lerp(ax, bx, m), py = lerp(ay, by, m); at(px, py, () => box(-62, -72, 124, 70, { fill: WA, stroke: BLUE }), t); const qx = px + 36 * Math.sin(t), qy = py - 36 * Math.cos(t), W = 170, s = W * Math.sin(t), n = W * Math.cos(t), e = [qx + s * Math.cos(t), qy + s * Math.sin(t)], f = [qx - n * Math.sin(t), qy + n * Math.cos(t)]
+    line(e, [qx, qy + W], DIM, 2, [7, 7]); line(f, [qx, qy + W], DIM, 2, [7, 7]); arrow(qx, qy, ...f, BLUE, 8); arrow(qx, qy, ...e, GOLD, 9); arrow(qx, qy, qx, qy + W, INK, 7); text(qx + 24, qy + W + 4, 'W', { math: true, size: 32, align: 'left' }); if (a > 12) text(bx - 96, by - 20, 'θ', { math: true, color: PINK, size: 32 })
+  }
+})
+// 3 面積與壓力
+fig('press', {
+  h: 400, play: '-A', vars: { A: ['接觸面積', 1, 200, 1, 200, A => `${A} 平方公分`] },
+  out: ({ A }) => { const p = 600 / A * 10; return `600 N ÷ ${A} cm² ＝ <b class="h">${n0(p)} kPa</b>，等於 ${p / 9.81 < 10 ? n1(p / 9.81) : n0(p / 9.81)} 公尺深的水` },
+  draw({ A }) {
+    const p = 600 / A * 10, d = clamp(Math.log(p / 25) / Math.log(240), 0, 1) * 130, w = Math.sqrt(A) * 20, x = 400, y = 214; const F = q => y + d * Math.exp(-((Math.max(0, Math.abs(q - x) - w / 2) / 46) ** 2))
+    path([[60, 384], ...curve(q => [q, F(q)], 60, 740, 200), [740, 384]], { fill: '#c98f58', close: true }); path(curve(q => [q, F(q)], 60, 740, 200), { stroke: '#f0c391', w: 4 })
+    box(x - w / 2, y + d - 90, w, 90, { fill: '#5b6b80' }); box(x - 150, y + d - 114, 300, 26, { fill: '#8b97a8', r: 6 }); arrow(x, 6, x, Math.max(60, y + d - 118), GOLD, 12); text(x + 24, 32, '600 N，一直沒變', { color: GOLD, size: 28, align: 'left' })
+  }
+})
+// 4 自由體圖
+fig('fbd', {
+  h: 460, vars: { d: ['頂端在水面下', 0, 2, .1, 1, d => `${n1(d)} m`], h: ['方柱高', .5, 2, .1, 1.5, h => `${n1(h)} m`] },
+  out: ({ d, h }) => `<b class="g">往上 ${n1(9.81 * (d + h))}</b> ＝ <b class="p">往下 ${n1(9.81 * d)}</b> ＋ <b class="h">重量 ${n1(9.81 * h)}</b>（kN）`,
+  draw({ d, h }) {
+    const k = 92, Y = q => 40 + q * k, x = 330, w = 130; box(0, 40, 800, 420, { fill: sea(40, 460) }); line([0, 40], [800, 40], BLUE, 4); text(70, 66, '水面', { size: 25 }); box(x, Y(d), w, h * k, { fill: '#5bb8f544', stroke: INK, dash: [9, 7] })
+    const L = q => q * 26; for (const q of [30, 65, 100]) { if (d > .15) arrow(x + q, Y(d) - 5 - L(d), x + q, Y(d) - 5, GOLD, 6); arrow(x + q, Y(d + h) + 5 + L(d + h), x + q, Y(d + h) + 5, BLUE, 6) }
+    for (let m = 0; m < 4; m++) { const q = d + (m + .5) / 4 * h; arrow(x - 6 - L(q), Y(q), x - 6, Y(q), '#9fb0c4', 4); arrow(x + w + 6 + L(q), Y(q), x + w + 6, Y(q), '#9fb0c4', 4) } arrow(x + w / 2, Y(d + h / 2) - 26, x + w / 2, Y(d + h / 2) - 26 + 34 * h, PINK, 9)
+    text(640, Y(d + h / 2), '左右抵消', { size: 26, color: '#c5d0dd' })
+  }
+})
+// 5 力矩
+fig('door', {
+  h: 420, vars: { d: ['推的位置', .15, 1, .05, .9, d => `離鉸鏈 ${n2(d)} m`], a: ['推的角度', 25, 90, 1, 55, a => `${a}°`] },
+  out: ({ d, a }) => `力臂 <b class="g">${n2(d * Math.sin(a * RAD))} m</b>，要出 <b class="p">${n0(10 / d / Math.sin(a * RAD))} N</b> 才推得開（都是 10 N·m）`,
+  draw({ d, a }) {
+    const x = 130, y = 130, k = 560, px = x + d * k, t = a * RAD, F = 10 / d / Math.sin(t), L = clamp(F * 3.2, 30, 250), ux = Math.cos(t), uy = -Math.sin(t); box(40, y - 13, 80, 26, { fill: '#5b6b80' }); box(x, y - 9, k, 18, { fill: '#c08a5a', r: 4 }); text(x + 80, 40, '從上面看一扇門', { size: 24, color: DIM, align: 'left' })
+    const arm = d * Math.sin(t), fx = x + arm * k * Math.sin(t), fy = y + arm * k * Math.cos(t); line([px + ux * 400, y + uy * 400], [px - ux * 420, y - uy * 420], '#ffd16655', 2, [8, 8]); line([x, y], [fx, fy], BLUE, 7); dot(x, y, 13, INK); arrow(px - ux * (L + 12), y - uy * (L + 12), px - ux * 12, y - uy * 12, GOLD, 11)
+    text(x, y - 34, '鉸鏈', { size: 26 }); text(lerp(x, fx, .45), lerp(y, fy, .45) + 34, '力臂', { size: 26, color: BLUE })
+  }
+})
+// 6 合力位置
+fig('center', {
+  h: 440, play: 's', vars: { s: ['閘門上緣在水面下', 0, 6, .1, 0, s => `${n1(s)} m`] },
+  out: ({ s }) => { const f = 9.81 * (s + 1) * 2, y = 2 / 3 * (s + 2 * (s + 2)) / (s + s + 2); return `合力 <b class="p">${n1(f)} kN</b>，在門中央下面 <b class="h">${n2(y - 1)} m</b>` },
+  draw({ s }) {
+    const gx = 520, y0 = 70, k = 160, p = q => (s + q) * 9.81, m = Math.min(4.4, 380 / p(2)), Y = q => y0 + q * k; box(gx, Y(0), 16, 2 * k, { fill: '#c08a5a' }); path([[gx - p(0) * m, Y(0)], [gx, Y(0)], [gx, Y(2)], [gx - p(2) * m, Y(2)]], { fill: '#5bb8f53a', close: true })
+    for (let n = 0; n <= 10; n++) { const q = n / 5; if (p(q) * m > 8) arrow(gx - p(q) * m, Y(q), gx - 4, Y(q), BLUE, 4) } if (s < .06) { line([60, Y(0)], [gx, Y(0)], BLUE, 3); text(110, Y(0) - 22, '水面', { size: 25, color: BLUE }) }
+    const c0 = 2 / 3 * (s + 2 * (s + 2)) / (2 * s + 2); arrow(gx + 210, Y(c0), gx + 24, Y(c0), PINK, 13); line([gx - 14, Y(1)], [gx + 40, Y(1)], INK, 4, [7, 6]); text(gx + 52, Y(1) - 24, '門中央', { size: 25, align: 'left' }); text(gx + 130, Y(c0) + 34, '一支力頂住', { size: 25, color: PINK })
+  }
+})
+// 7 轉彎
+fig('turn', {
+  h: 430, play: 'a', vars: { a: ['轉了', 0, 180, 1, 90, a => `${a}°`] },
+  out: ({ a }) => `快慢一直是 10 m/s，速度的改變是 <b class="h">${n1(20 * Math.sin(a * RAD / 2))} m/s</b>`,
+  draw({ a }) {
+    const t = a * RAD, R = 96, x = 190, y = 330, cx = x, cy = y - R; path([[50, y], [x, y], ...curve(q => [cx + R * Math.sin(q), cy + R * Math.cos(q)], 0, Math.max(t, .001), 40)], { stroke: '#48566b', w: 34 }); const e = [cx + R * Math.sin(t), cy + R * Math.cos(t)], u = [Math.cos(t), -Math.sin(t)]
+    line(e, [e[0] + u[0] * 90, e[1] + u[1] * 90], '#48566b', 34); arrow(60, y, 160, y, BLUE, 8); arrow(...e, e[0] + u[0] * 100, e[1] + u[1] * 100, GOLD, 8); text(96, y + 40, '原來', { size: 26, color: BLUE })
+    const o = [580, 300], V = 150, p = [o[0] + V, o[1]], q = [o[0] + V * u[0], o[1] + V * u[1]]; arrow(...o, ...p, BLUE, 8); arrow(...o, ...q, GOLD, 8); arrow(...p, ...q, PINK, 9); dot(...o, 7, INK); text(580, 396, '尾巴放一起比', { size: 26, color: DIM }); if (a > 25) text((p[0] + q[0]) / 2 + 14, (p[1] + q[1]) / 2 - 24, '改變', { size: 27, color: PINK, align: 'left' })
+  }
+})
+// 8 水柱
+fig('jet', {
+  h: 430, live: true, play: 'a', vars: { a: ['水轉了', 0, 180, 1, 90, a => `${a}°`] },
+  out: ({ a }) => `每秒 10 公斤、10 m/s，水平推力 <b class="p">${n0(100 * (1 - Math.cos(a * RAD)))} N</b>`,
+  draw({ a }, now) {
+    const t = a * RAD, R = 70, x = 380, y = 330, cy = y - R, pt = s => s < 320 ? [60 + s, y] : s < 320 + R * t ? [x + R * Math.sin((s - 320) / R), cy + R * Math.cos((s - 320) / R)] : [x + R * Math.sin(t) + (s - 320 - R * t) * Math.cos(t), cy + R * Math.cos(t) - (s - 320 - R * t) * Math.sin(t)], T = 320 + R * t + 190
+    path(curve(s => pt(s), 0, T, 160), { stroke: '#2f7fb0', w: 30 }); path(curve(q => [x + (R + 22) * Math.sin(q), cy + (R + 22) * Math.cos(q)], 0, Math.max(.02, t), 50), { stroke: '#c9d3df', w: 12 }); for (let k = 0; k < 46; k++) { const s = (k * 37.7 + now * 150) % T, [a, b] = pt(s); dot(a, b + Math.sin(k * 9) * 8, 3, '#d6f0ff') }
+    const F = 1 - Math.cos(t); if (F > .03) arrow(x + 120, 372, x + 120 + F * 110, 372, GOLD, 13); text(x + 130, 406, '板子被推', { size: 26, color: GOLD, align: 'left' }); text(110, 288, 'V', { size: 34, math: true })
+  }
+})
+// 9 彎管：管徑不變，A = 0.1 m²、V = 3 m/s
+fig('elbow', {
+  h: 470, vars: { a: ['轉彎 θ', 0, 120, 1, 90, a => `${a}°`], p: ['管內壓力', 0, 100, 5, 50, p => `${p} kPa`] },
+  out: ({ a, p }) => { const q = 2 * Math.sin(a * RAD / 2); return `頂水壓 <b class="p">${n2(p * .1 * q)}</b> ＋ 讓水轉彎 <b class="g">${n2(.9 * q)}</b> ＝ 管壁出力 <b class="h">${n2((p * .1 + .9) * q)} kN</b>` },
+  draw({ a, p }) {
+    const t = a * RAD, R = 110, x = 330, y = 350, cy = y - R, u = [Math.cos(t), -Math.sin(t)], e = [x + R * Math.sin(t), cy + R * Math.cos(t)], f = [e[0] + u[0] * 60, e[1] + u[1] * 60], P = [[x - 110, y], [x, y], ...curve(q => [x + R * Math.sin(q), cy + R * Math.cos(q)], 0, Math.max(t, .001), 40), f]
+    c.save(); c.lineCap = 'butt'; for (const [k, w] of [['#8b97a8', 84], [WA, 70]]) { c.beginPath(); P.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.strokeStyle = k; c.lineWidth = w; c.stroke() } c.restore()
+    const N = [-u[1], u[0]]; line([x - 110, y - 42], [x - 110, y + 42], INK, 3, [7, 6]); line([f[0] + N[0] * 42, f[1] + N[1] * 42], [f[0] - N[0] * 42, f[1] - N[1] * 42], INK, 3, [7, 6]); const L = 12 + p * 1.1; if (p) { arrow(x - 114 - L, y, x - 114, y, GOLD, 11); arrow(f[0] + u[0] * (L + 4), f[1] + u[1] * (L + 4), f[0] + u[0] * 4, f[1] + u[1] * 4, GOLD, 11); text(x - 150, y - 66, 'p₁A₁', { size: 27, color: GOLD }); text(f[0] + u[0] * 40 + N[0] * 62, f[1] + u[1] * 40 + N[1] * 62, 'p₂A₂', { size: 27, color: GOLD }) }
+    arrow(x - 92, y, x - 40, y, '#d6f0ff', 5); arrow(f[0] - u[0] * 52, f[1] - u[1] * 52, f[0] - u[0] * 2, f[1] - u[1] * 2, '#d6f0ff', 5); const F = (p * .1 + .9) * 2 * Math.sin(t / 2), l = F * 9; if (F > .4) { const d = [-Math.sin(t / 2), -Math.cos(t / 2)], m = [x + (R + 46) * Math.sin(t / 2), cy + (R + 46) * Math.cos(t / 2)]; arrow(m[0] - d[0] * l, m[1] - d[1] * l, ...m, PINK, 13); text(610, 440, '管壁推水', { size: 27, color: PINK }) }
+  }
+})
+// 9 三個口袋：水箱 → 粗管 → 細管 → 噴出落下
+fig('head', {
+  h: 450, play: 's', vars: { s: ['跟著水走', 0, 1, .005, 0, s => s < .05 ? '水面' : s < .36 ? '水箱裡' : s < .56 ? '粗管' : s < .74 ? '細管' : '噴出來'] },
+  out: ({ s }) => { const [, , z, p, v] = headAt(s); return `高度 <b class="v">${n2(z)}</b> ＋ 壓力 <b class="p">${n2(p)}</b> ＋ 速度 <b class="g">${n2(v)}</b> ＝ 5 m` },
+  draw({ s }) {
+    const g = 400, k = 66; line([20, g + 2], [560, g + 2], LINE, 3); path([[30, g - 5 * k], [170, g - 5 * k], [170, g - k - 24], [330, g - k - 24], [345, g - k - 12], [440, g - k - 12], [440, g - k + 12], [345, g - k + 12], [330, g - k + 24], [30, g - k + 24]], { fill: WA, close: true }); path([[30, g - 5 * k - 24], [30, g - k + 24], [330, g - k + 24], [345, g - k + 12], [440, g - k + 12]], { stroke: INK, w: 4 }); path([[170, g - 5 * k - 24], [170, g - k - 24], [330, g - k - 24], [345, g - k - 12], [440, g - k - 12]], { stroke: INK, w: 4 })
+    path(curve(q => headAt(q), .74, 1, 40), { stroke: WA, w: 22 }); const [x, y, z, p, v] = headAt(s); line([30, g - 5 * k], [780, g - 5 * k], '#ffffff55', 2, [8, 8]); dot(x, y, 13, PINK); dot(x, y, 5, INK); stack(690, g, 96, [[z * k, 'v', z > .5 ? '高度' : ''], [p * k, 'p', p > .5 ? '壓力' : ''], [v * k, 'g', v > .5 ? '速度' : '']], 1, 26); text(690, 44, '總高 5 m', { size: 26 })
+  }
+})
+function headAt(s) {
+  const g = 400, k = 66, sm = (a, b, q) => ease((q - a) / (b - a)); if (s < .36) { const q = s / .36, a = clamp(q / .8), z = 5 - 4 * a; return [lerp(100, 170, sm(.7, 1, q)), g - z * k, z, 5 - z - .25 * sm(.85, 1, q), .25 * sm(.85, 1, q)] }
+  if (s < .74) { const q = (s - .36) / .38, v = .25 + 3.75 * sm(.5, .62, q); return [lerp(170, 440, q), g - k, 1, 4 - v, v] } const X = (s - .74) / .26; return [440 + X * 130, g - k * (1 - X * X), 1 - X * X, 0, 4 + X * X]
+}
+// 10 紙牌
+fig('cards', {
+  h: 420, live: true, vars: { U: ['上板速度', 0, 2, .1, 1, U => `${n1(U)} m/s`], d: ['間隙', .5, 2, .1, 1, d => `${n1(d)} mm`] },
+  out: ({ U, d }) => `每 1 mm 差 ${n2(U / d)} m/s，水的剪應力 <b class="h">${n2(U / d)} Pa</b>`,
+  draw({ U, d }, now) {
+    const y = 372, h = 60 + d * 115, n = 9; hatch(60, 740, y); for (let k = 0; k < n; k++) { const f = (k + .5) / n, Y = y - h * f; c.save(); c.beginPath(); c.rect(60, Y - h / n / 2 + 1, 680, h / n - 2); c.clip(); c.fillStyle = k % 2 ? '#2a6f9d' : '#2f7fb0'; c.fillRect(60, Y - h / n / 2, 680, h / n); for (let m = -1; m < 9; m++) box(60 + ((m * 90 + now * U * f * 60) % 810 + 810) % 810 - 60, Y - 3, 34, 6, { fill: '#bfe6ff88', r: 3 }); c.restore() }
+    const Y = y - h; box(60, Y - 20, 680, 18, { fill: '#c08a5a' }); if (U > .05) { arrow(420, Y - 44, 420 + U * 90, Y - 44, GOLD, 9); path([[230, y], [230 + U * 110, Y]], { stroke: GOLD, w: 4 }); for (let k = 1; k <= 5; k++) arrow(230, y - h * k / 5, 230 + U * 110 * k / 5, y - h * k / 5, GOLD, 5) } text(396, Y - 44, '拖著走', { size: 26, color: GOLD, align: 'right' })
+  }
+})
+// 11 加速的水箱
+fig('cart', {
+  h: 440, vars: { a: ['往右加速', 0, 1, .02, .4, a => `${n2(a)} g`] },
+  out: ({ a }) => `tan θ ＝ ${n2(a)}，水面歪 <b class="p">${n0(Math.atan(a) / RAD)}°</b>`,
+  draw({ a }) {
+    const x = 70, w = 380, y = 340, m = 130, dry = a * w / 2 > m, H = dry ? Math.sqrt(2 * a * m * w) : m + a * w / 2, l = y - H, r = dry ? y : y - m + a * w / 2, over = dry ? H / a : w; path([[x, y], [x, l], [x + over, Math.min(r, y)], [x + w, y]], { fill: WA, close: true }); line([x, l], [x + over, Math.min(r, y)], BLUE, 5); path([[x, 20], [x, y], [x + w, y], [x + w, 20]], { stroke: INK, w: 5 }); for (const q of [90, 290]) dot(x + q, y + 26, 22, '#5b6b80'); hatch(20, 780, y + 50)
+    if (a > .03) arrow(x + 130, y + 26, x + 160 + a * 90, y + 26, GREEN, 10); line([x, y - m], [x + w, y - m], '#ffffff55', 2, [8, 8]); const o = [650, 90], G = 170; arrow(...o, o[0], o[1] + G, BLUE, 9); if (a > .03) arrow(...o, o[0] - G * a, o[1], PINK, 9); arrow(...o, o[0] - G * a, o[1] + G, GOLD, 9); dot(...o, 8, INK); text(o[0] + 18, o[1] + 110, '重力 g', { size: 26, color: BLUE, align: 'left' }); if (a > .25) text(o[0] - G * a / 2, o[1] - 28, '慣性 a', { size: 26, color: PINK }); text(o[0] - G * a - 6, o[1] + G + 28, '斜的重力', { size: 26, color: GOLD })
+  }
+})
+// 12 旋轉的水桶
+fig('bowl', {
+  h: 420, live: true, play: 'n', vars: { n: ['每分鐘', 0, 120, 1, 70, n => `${n} 轉`] },
+  out: ({ n }) => { const w = n * 2 * Math.PI / 60; return `ω ＝ ${n2(w)} 弧度/秒，桶邊（r ＝ 0.2 m）比中心高 <b class="p">${n0(w * w * .04 / 19.62 * 100)} 公分</b>` },
+  draw({ n }, now) {
+    const w = n * 2 * Math.PI / 60, k = 700, x = 330, y = 390, R = 140, rise = w * w * .04 / 19.62 * k, m = 200, Y = q => y - m + rise / 2 - rise * (q / R) ** 2; path([[x - R, y], ...curve(q => [x + q, Y(q)], -R, R, 60), [x + R, y]], { fill: WA, close: true }); path(curve(q => [x + q, Y(q)], -R, R, 60), { stroke: BLUE, w: 5 }); line([x - R, y - m], [x + R, y - m], '#ffffff55', 2, [8, 8]); path([[x - R, 30], [x - R, y], [x + R, y], [x + R, 30]], { stroke: INK, w: 5 }); line([x, 20], [x, y], DIM, 2, [10, 7])
+    for (let q = 0; q < 14; q++) { const r = R * (.25 + .7 * ((q * .618) % 1)), f = q * 2.4 + now * w * .35; dot(x + r * Math.cos(f), Math.max(Y(r) + 12, y - 20 - (q * 47) % 170), 3 + Math.sin(f), '#d6f0ff') }
+    if (n > 8) for (const q of [.35, .65, .95]) { const L = 90 * q * (n / 120) ** 2; if (L > 5) arrow(x + R * q, y - 22, x + R * q + L, y - 22, PINK, 6) } text(500, y - 74, '越外圈，往外甩越兇', { size: 25, color: PINK, align: 'left' })
+  }
+})
+</script>
+</html>

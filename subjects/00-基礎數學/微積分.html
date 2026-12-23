@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微積分，只做兩件事｜給讀流體力學的你</title>
+<body>
+<main>
+<h1>微積分，只做兩件事</h1>
+<p class="lead"><b class="h">切小</b>：把一直在變的東西，切到小得可以當成不變。<br><b class="g">加回去</b>：每一小塊算好，再累積成整體。</p>
+<p>流體力學裡的 $d$、$\partial$、$\int$，全都是這兩件事。你大學學過，只是忘了；這一頁用圖幫你找回來，不背公式。</p>
+<p>每節約 3 分鐘，圖下面的滑桿<b>先拉一拉，再讀字</b>。時間不多，一次看一組就好：</p>
+<ul class="plan"><li><a href="#s1"><b class="h">切小</b>　第 1～4 節：逼近、微分、找最大</a></li><li><a href="#s5"><b class="g">加回去</b>　第 5～7 節：積分、平均、怎麼切</a></li><li><a href="#s8"><b class="p">用到流體</b>　第 8～12 節：偏微分、洩水、流速分布、ln</a></li></ul>
+
+<section>
+<h2>1. 逼近：放大到夠近，彎的也會變直</h2>
+<p>地球是圓的，可是你家的地板是平的。地球沒有變，是你看的範圍夠小。</p>
+<div class="fig" id="zoom" data-alt="把地球表面放大，圓弧看起來變成直線"></div>
+<p>微積分全部靠這一招：遇到彎的、會變的東西，就<b>縮小範圍，直到可以當成直的</b>。</p>
+<p>這不是偷懶。放大 10 倍，彎的程度就只剩十分之一。你要多準，就切多小，一定辦得到。</p>
+<p>$\h{dx}$ 就是「很小的一段 $x$」。看到 $d$，心裡唸「<b class="h">一小段</b>」。</p>
+<p class="use">水越深，壓力越大。但是薄薄一層水裡，壓力可以當成一樣。整面閘門的力，就是這樣一層一層算出來的。</p>
+</section>
+
+<section>
+<h2>2. 微分：這一刻，變得多快</h2>
+<p>下大雨，水位一直漲。想知道「現在」漲多快，就看很短的一段時間裡，水位多了多少，兩個相除。</p>
+<p>$$\frac{\h{dh}}{\g{dt}}=\frac{\h{\text{多漲的一小段}}}{\g{\text{經過的一小段時間}}}$$</p>
+<div class="fig" id="slope" data-alt="水位隨時間上升的曲線，一個小三角形表示坡度"></div>
+<p>把 $dt$ 縮小，三角形的斜邊就貼上曲線。這時斜邊有多陡，就是微分。所以<b>微分就是坡度</b>：越陡，變得越快；平的，就是沒在變。</p>
+<p>單位也是相除：水位（公尺）除以時間（小時），就是每小時幾公尺。</p>
+<p class="use">$\frac{du}{dy}$ 是「離牆每遠 1 公尺，水快多少」。這個坡度越陡，水層之間磨得越兇。</p>
+</section>
+
+<section>
+<h2>3. 微分公式，是圖形長大的樣子</h2>
+<p>一個正方形，邊長 $x$，面積 $x^2$。邊長加一小段 $\h{dx}$，面積多了哪些？</p>
+<div class="fig" id="square" data-alt="正方形邊長增加一點，多出兩條長條和一個小角"></div>
+<p>多了<b class="p">兩條長條</b>，加上<b class="h">一個小角</b>。小角是「小乘小」，$dx$ 一縮小，它縮得更快，可以丟掉。剩下兩條，每條長 $x$、寬 $dx$：</p>
+<p>$$d(x^2)=\p{2x}\,\h{dx}$$</p>
+<p>所以 $x^2$ 的微分是 $2x$，那個 2 就是兩條邊。立方體有三個面在長大，所以 $x^3$ 的微分是 $3x^2$。</p>
+<p>規律：<b>次方搬到前面，次方再減 1</b>。</p>
+<table><tr><th>原本</th><td>5（不會變）</td><td>$y$</td><td>$y^2$</td><td>$y^3$</td></tr><tr><th>微分</th><td>0</td><td>1</td><td>$2y$</td><td>$3y^2$</td></tr></table>
+<div class="ask" data-ok="0"><p>流速 $u=4y-y^2$，$\frac{du}{dy}$ 是多少？</p><div><button>$4-2y$</button><button>$4-y$</button><button>$4y-2$</button></div><p class="why">一項一項來：$4y$ 變成 4，$y^2$ 變成 $2y$，所以是 $4-2y$。下一節就用它。</p></div>
+</section>
+
+<section>
+<h2>4. 坡度是 0 的地方，就是最高點</h2>
+<p>爬山爬到山頂，那一刻腳下是平的。找最大值，就是<b>找坡度等於 0 的地方</b>。</p>
+<p>兩片板子夾著水流，板子邊的水黏著不動，中間最快。離下板 $y$ 的地方，流速是 $u=4y-y^2$（先不管單位）。</p>
+<div class="fig" id="peak" data-alt="兩板之間的流速分布，中間坡度為零、流速最大"></div>
+<p>拉一下「翻過來」。流體的圖習慣把 $y$ 畫成直的，像真的水流剖面。圖一翻，<b class="h">坡度 0 的那條線就變成直直站著</b>。以後看到流速圖，最快的地方切線是直立的，意思跟山頂一樣。</p>
+<p>令 $\frac{du}{dy}=4-2y=0$，得到 $y=2$，正好在正中間。代回去，最大流速是 $4\times2-2^2=4$。</p>
+<p class="use">「求最大流速在哪裡」就是這一步。水面上沒有東西在拖水，坡度也是 0，所以渠道的水通常越靠近水面越快。</p>
+</section>
+
+<section>
+<h2>5. 累積：切成細條，再加起來</h2>
+<p>同樣那股水，每一層速度都不同，總共流過多少？</p>
+<p>這就是積分。切成很多薄層，每一層薄到速度可以當成一樣，流量就是<b class="p">速度 $u$</b> 乘<b class="h">厚度 $dy$</b>。然後全部加起來。</p>
+<div class="fig" id="strips" data-alt="流速分布切成橫條相加，條數越多越接近曲線面積"></div>
+<p>$$\g{q}=\int_0^4\p{u}\,\h{dy}$$</p>
+<p>$\int$ 是拉長的 S，就是 Sum（加總）。整句唸成：「從 0 到 4，把每一小條 $u\,dy$ <b>加起來</b>」。圖形上，<b>積分就是面積</b>。</p>
+<h3>平均，就是把面積推平</h3>
+<p>把凹凸不平的土推成一樣高，面積不變，那個高度就是平均。拉上面第二支滑桿看看。</p>
+<p>$$V=\frac{\g{\text{面積}}}{\text{寬度}}=\frac{10.67}{4}=2.67$$</p>
+<p class="use">平均流速就是這樣算的。兩片板子之間的層流，平均剛好是最大流速的三分之二，可以拿來檢查答案。</p>
+</section>
+
+<section>
+<h2>6. 微分和積分，是同一件事的正反面</h2>
+<p>打開水龍頭，水流進桶子。上圖是<b class="p">水龍頭開多大</b>，下圖是<b class="g">桶子裡有多少水</b>。</p>
+<div class="fig" id="tap" data-alt="上圖是流量隨時間變化，下圖是累積水量，兩者同步"></div>
+<p>往下看是<b>累積</b>：上圖掃過的面積，就是桶子裡的水。<br>往上看是<b>變化</b>：下圖有多陡，就是水龍頭開多大。</p>
+<p>所以要算積分，不用真的切幾千條。只要<b>倒著想</b>：誰的微分是它？</p>
+<table><tr><th>要加總</th><td>5</td><td>$y$</td><td>$y^2$</td></tr><tr><th>倒著想</th><td>$5y$</td><td>$\frac{y^2}{2}$</td><td>$\frac{y^3}{3}$</td></tr></table>
+<p>規律反過來：<b>次方加 1，再除以新的次方</b>。為什麼要除以 2、除以 3？看圖就知道：</p>
+<div class="fig" id="shapes" data-alt="長方形、三角形、拋物線下面積分別占外框的一、二分之一、三分之一"></div>
+<p>平的占滿外框，斜的占一半，彎的占三分之一。以 $y^2$ 為例：外框寬 $y$、高 $y^2$，是 $y^3$，占三分之一就是 $\frac{y^3}{3}$。</p>
+<p>算一次剛才的流量：$\int_0^4(4y-y^2)\,dy$，倒著想是 $2y^2-\frac{y^3}{3}$。<b>代終點，減掉代起點</b>：代 4 是 $32-21.33=10.67$，代 0 是 0，相減得 10.67，跟切條相加一樣。</p>
+<p>最後那個 $+C$ 是什麼？是<b>打開水龍頭之前，桶子裡本來就有的水</b>。光看水龍頭不會知道，題目要另外告訴你。</p>
+<div class="ask" data-ok="2"><p>壓力隨深度 $h$ 變大：$p=\gamma h$。從 0 加總到 $H$，會是？</p><div><button>$\gamma H$</button><button>$\gamma H^2$</button><button>$\frac{1}{2}\gamma H^2$</button></div><p class="why">$h$ 是斜的，占外框的一半，所以是 $\frac{1}{2}\gamma H^2$。靜水壓的合力有個 ½，就是三角形面積。</p></div>
+</section>
+
+<section>
+<h2>7. 分解：讓每一片裡面都一樣</h2>
+<p>怎麼切，可以自己選。只有一個原則：<b>同一片裡，要算的東西得是一樣的</b>。</p>
+<div class="fig" id="cut" data-alt="閘門橫切時每條壓力相同，直切時每條壓力上下不同"></div>
+<p>閘門橫著切，一條裡面深度都一樣，壓力就一樣，可以直接乘。直著切，一條裡面上輕下重，沒辦法用一個數字代表。</p>
+<p>門寬 $b$、水深 $H$，每條的力是壓力乘面積，加起來就是上一節的三角形：</p>
+<p>$$F=\int_0^H\p{\gamma h}\,\h{b\,dh}=\frac{1}{2}\gamma bH^2$$</p>
+<p>圓管也一樣。離中心一樣遠的水，速度一樣，所以要切成<b>一圈一圈</b>。一圈的面積怎麼算？剪開、拉直，就是一條細長方形：</p>
+<div class="fig" id="ring" data-alt="圓切成圓環，剪開拉直後疊成三角形"></div>
+<p>$$dA=\g{2\pi r}\times\h{dr}$$</p>
+<p>長是圓周 $2\pi r$，寬是 $dr$。全部拉直疊起來是三角形：底 $2\pi R$、高 $R$，面積一半，就是 $\pi R^2$。原來圓面積是這樣來的。</p>
+<p class="use">閘門的力：$\int p\,dA$，橫著切。圓管的流量：$\int u\,2\pi r\,dr$，一圈一圈切。</p>
+</section>
+
+<section>
+<h2>8. 偏微分：一次只走一個方向</h2>
+<p>站在山坡上，往東走一步可能變高，往北走一步可能變低。「有多陡」要先說往哪走。</p>
+<div class="fig" id="hill" data-alt="山坡等高線圖與往東、往北兩個方向的剖面"></div>
+<p>$\p{\frac{\partial h}{\partial x}}$：只往東走，往北不動，高度變多快。</p>
+<p>$\g{\frac{\partial h}{\partial y}}$：只往北走，往東不動。</p>
+<p>$\partial$ 跟 $d$ 是同一件事，只是提醒你：<b>還有別的方向，先當它不動</b>。</p>
+<p>所以算法也一樣，<b>不動的那個，當成普通數字</b>。例如 $h=x^2y$：往 $x$ 走，$y$ 當數字，得 $2xy$；往 $y$ 走，$x^2$ 當數字，得 $x^2$。</p>
+<div class="ask" data-ok="1"><p>$u=3xy+y^2$，$\frac{\partial u}{\partial x}$ 是多少？</p><div><button>$3x+2y$</button><button>$3y$</button><button>$3y+2y$</button></div><p class="why">只有 $x$ 在動。$3xy$ 裡的 $3y$ 當數字，留下 $3y$；$y^2$ 整個是數字，微分是 0。</p></div>
+</section>
+
+<section>
+<h2>9. 水裡放一個小方框</h2>
+<p>課本很愛畫一個小方框，左邊寫 $u$，右邊寫 $u+\frac{\partial u}{\partial x}dx$。看起來很兇，其實只是：</p>
+<p>$$\text{右邊的值}=\text{左邊的值}+\p{\text{坡度}}\times\h{\text{走一小段}}$$</p>
+<p>每小時漲 0.5 公尺，過 0.1 小時就多 0.05 公尺，同一個道理。</p>
+<h3>水不能憑空變多：連續方程</h3>
+<p>右邊流出去的比左邊流進來的多，多的水從哪裡來？只能從上下補進來。</p>
+<div class="fig" id="cont" data-alt="小方框橫向拉長時縱向必須縮短，面積不變"></div>
+<p>$$\p{\frac{\partial u}{\partial x}}+\g{\frac{\partial v}{\partial y}}=0$$</p>
+<p>橫的拉長多少，直的就壓扁多少，面積不變。這就是「不可壓縮」。</p>
+<h3>小水車會不會轉：渦度</h3>
+<p>丟一個小水車到水裡。右邊的水往上推得比較用力，它就逆時針轉；上面的水往右推得比較用力，它就順時針轉。</p>
+<div class="fig" id="spin" data-alt="小水車在流場中旋轉"></div>
+<p>$$\omega=\p{\frac{\partial v}{\partial x}}-\g{\frac{\partial u}{\partial y}}$$</p>
+<p>$u$ 是往右的速度，$v$ 是往上的速度。$\omega$ 叫渦度，是水車轉速的兩倍；等於 0 就是「無旋」。（旋轉水桶的題目也用 $\omega$，那個是轉速本身，別搞混。）</p>
+<p>把第一支拉到 0、第二支拉到 1：水全部直直往右流，水車照樣在轉。<b>流線是直的，也可以有旋轉</b>，因為上面快、下面慢。</p>
+<p class="use">題目給 $u$、$v$ 問「是否不可壓縮」「是否有旋」，就是算這兩條，看是不是 0。</p>
+</section>
+
+<section>
+<h2>10. 微分方程：只知道規則，走完全程</h2>
+<p>水桶底下有個洞。水越深，噴得越快，水位降得越快；水快沒了，就慢慢滴。規則是：</p>
+<p>$$\frac{dh}{dt}=-\sqrt{h}$$</p>
+<p>負號是「在下降」。
+我們不知道 $h$ 什麼時候是多少，只知道<b>每一刻該往下多陡</b>。那就走一小步，看一次規則，再走一小步。</p>
+<div class="fig" id="drain" data-alt="用小步逼近水箱水位下降的曲線"></div>
+<p>步子越小，越貼近真的曲線。這是第 1 節的「放大就變直」又用了一次。</p>
+<h3>手算的做法：各歸各的，兩邊加總</h3>
+<p>把有 $h$ 的搬到左邊，有 $t$ 的搬到右邊：</p>
+<p>$$\frac{dh}{\sqrt{h}}=-dt$$</p>
+<p>$\frac{1}{\sqrt{h}}$ 就是 $h$ 的 $-\frac{1}{2}$ 次方。次方加 1 變成 $\frac{1}{2}$，再除以 $\frac{1}{2}$（等於乘 2），加總是 $2\sqrt{h}$。</p>
+<p>左邊從一開始的水位 4 加總到 $h$，右邊從 0 加總到 $t$：</p>
+<p>$$2\sqrt{h}-2\sqrt{4}=-t$$</p>
+<p>水流乾是 $h=0$，所以 $t=4$ 分鐘，跟圖一樣。</p>
+<p class="use">「水箱多久流乾」就是這一題。先寫「水位下降的體積＝流出去的體積」，再把 $h$ 和 $t$ 分兩邊。</p>
+</section>
+
+<section>
+<h2>11. 加總兩次，就要兩個條件</h2>
+<p>$\frac{d^2u}{dy^2}$ 是「坡度的坡度」：坡度自己變得多快。斜坡上的水，每一層被重力拉的力一樣大，結果就是這個數字固定，例如 $-2$。</p>
+<p>加總一次，得到坡度：$\frac{du}{dy}=-2y+C_1$。再加總一次，得到流速：</p>
+<p>$$u=-y^2+\p{C_1}\,y+\g{C_2}$$</p>
+<p>兩個「本來就有的」不知道，要靠兩個事實：水黏在底床上，不動；水面上沒有東西拖它，坡度是 0。拉到兩個都打勾。</p>
+<div class="fig" id="bc" data-alt="調整兩個常數，使底床流速為零、水面坡度為零"></div>
+<p class="use">推導流速分布的題目，固定就是這三步：寫規則、加總兩次、用兩個邊界把 $C_1$、$C_2$ 找出來。</p>
+</section>
+
+<section>
+<h2>12. 為什麼會跑出 ln</h2>
+<p>$\frac{1}{x}$ 的加總，次方規則用不了（會變成除以 0）。它的面積有個特別的脾氣：<b>每放大一倍，面積都一樣多</b>。</p>
+<div class="fig" id="ln" data-alt="1/x 曲線下，從 s 到 2s 的面積永遠相同"></div>
+<p>從 1 到 2、從 2 到 4、從 4 到 8，都是 0.693。原因很簡單：寬變兩倍，高剩一半，乘起來不變。</p>
+<p>所以 $x$ 每<b>乘</b>一次 2，面積就<b>加</b>一格。這種「把乘法變成加法」的計數器，就叫 $\ln$：</p>
+<p>$$\int_a^b\frac{dx}{x}=\ln b-\ln a=\ln\frac{b}{a}$$</p>
+<p class="use">間隙越來越寬的黏滯力、越噴越輕的水車，都會遇到 $\frac{dx}{x}$。看到它，就寫 $\ln$。</p>
+<div class="ask" data-ok="0"><p>$\int_2^{16}\frac{dx}{x}$ 有幾格 0.693？</p><div><button>3 格</button><button>8 格</button><button>14 格</button></div><p class="why">2 到 4、4 到 8、8 到 16，翻倍三次，就是三格：$\ln 8=2.08$。</p></div>
+</section>
+
+<section>
+<h2>13. 帶走這張表，再練三題</h2>
+<table><tr><th>看到</th><th>心裡想</th><th>流體哪裡用</th></tr>
+<tr><td>$\frac{du}{dy}$</td><td>坡度：每走一步，變多少</td><td>剪應力 $\tau=\mu\frac{du}{dy}$</td></tr>
+<tr><td>$\frac{du}{dy}=0$</td><td>山頂，最大的地方</td><td>最大流速的位置</td></tr>
+<tr><td>$\int u\,dA$、$\int p\,dA$</td><td>切小片，加起來</td><td>流量、閘門合力</td></tr>
+<tr><td>$\frac{1}{h}\int u\,dy$</td><td>推平</td><td>平均流速</td></tr>
+<tr><td>$\frac{\partial u}{\partial x}$</td><td>只走一個方向</td><td>連續方程、渦度</td></tr>
+<tr><td>$\frac{dh}{dt}=\dots$</td><td>規則，一步一步走</td><td>水箱洩水</td></tr>
+<tr><td>$+C$</td><td>本來就有的</td><td>邊界條件</td></tr></table>
+<p>拿紙筆算，算完再打開答案。</p>
+<p><b>第一題</b>　渠道水深 1 m，流速 $u=6y-3y^2$（m/s），$y$ 從底床量起。求底床的 $\frac{du}{dy}$、最大流速、平均流速。</p>
+<details><summary>看答案</summary><p>$\frac{du}{dy}=6-6y$，底床 $y=0$，得 6（每秒）。<br>坡度是 0 在 $y=1$，就是水面，最大 $6-3=3$ m/s。<br>加總：$3y^2-y^3$ 代 1，得 2。除以水深 1，平均 2 m/s，剛好是最大的三分之二。</p></details>
+<p><b>第二題</b>　水箱水深 9 m，規則是 $\frac{dh}{dt}=-0.1\sqrt{h}$（$t$ 用分鐘）。多久流乾？</p>
+<details><summary>看答案</summary><p>搬開：$\frac{dh}{\sqrt{h}}=-0.1\,dt$。加總：$2\sqrt{h}-2\sqrt{9}=-0.1t$。<br>$h=0$ 時，$6=0.1t$，$t=60$ 分鐘。</p></details>
+<p><b>第三題</b>　$u=3x+y$，$v=2x-3y$。不可壓縮嗎？有旋轉嗎？</p>
+<details><summary>看答案</summary><p>$\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=3-3=0$，不可壓縮。<br>$\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}=2-1=1$，不是 0，有旋轉。</p></details>
+<p>三題對兩題，就可以往下走：<a href="力學.html">力學，只問三句話</a></p>
+<p style="font-size:.8em;opacity:.65">三題的解答狀態：草稿，數字已用程式驗算。</p>
+</section>
+</main>
+<script src="../anim.js"></script>
+<script src="../lens.js"></script>
+<script src="../read.js"></script>
+<script>
+book()
+const n1 = x => x.toFixed(1), n2 = x => x.toFixed(2).replace('-', '−'), line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash })
+
+// 1 地球放大
+fig('zoom', {
+  h: 380, play: 'z', vars: { z: ['放大', 0, 2.6, .01, 0, z => `${Math.round(10 ** z)} 倍`] },
+  draw({ z }) {
+    const R = 112 * 10 ** z, top = 146 + 44 * Math.min(1, z), cy = top + R, pts = []
+    for (let x = -10; x <= 810; x += 4) { const d = x - 400; if (Math.abs(d) <= R) pts.push([x, cy - Math.sqrt(R * R - d * d)]) }
+    if (R < 420) { dot(400, cy, R, '#1c4a6b'); c.beginPath(); c.arc(400, cy, R, 0, 7); c.strokeStyle = BLUE; c.lineWidth = 5; c.stroke() } else { path([...pts, [810, 400], [-10, 400]], { fill: '#1c4a6b', close: true }); path(pts, { stroke: BLUE, w: 5 }) }
+    line([0, top], [800, top], GOLD, 2.5, [10, 8]); at(400, top, () => { box(-20, -30, 40, 30, { fill: '#e8d9b0' }); path([[-28, -30], [0, -54], [28, -30]], { fill: PINK, close: true }) }, 0, .35 + .75 * Math.min(1, z / 1.6))
+    text(20, top - 24, '直線', { color: GOLD, size: 26, align: 'left' }); text(400, 40, z < .4 ? '整顆地球：圓的' : z < 1.5 ? '靠近一點：有點彎' : '站在門口：平的', { size: 30, weight: 650 })
+  }
+})
+// 2 水位坡度
+const lev = t => 1 + 3 / (1 + Math.exp(-(t - 5) * .9)), dlev = t => (lev(t + 1e-4) - lev(t - 1e-4)) / 2e-4
+fig('slope', {
+  h: 440, play: '-d', vars: { t: ['現在是第', 1, 8, .1, 4, t => `${n1(t)} 小時`], d: ['一小段時間 dt', .05, 3, .05, 3, d => `${n2(d)} 小時`] },
+  out: ({ t, d }) => `<span class="h">${n2(lev(t + d) - lev(t))} m</span> ÷ <span class="g">${n2(d)} 小時</span> ＝ 每小時漲 <b class="p">${n2((lev(t + d) - lev(t)) / d)} m</b>`,
+  draw({ t, d }) {
+    const X = t => 80 + t * 62, Y = h => 390 - h * 78; axes(80, 390, 690, 340, '時間', '水位')
+    path([...curve(t => [X(t), Y(lev(t))], 0, 11), [X(11), 390], [80, 390]], { fill: '#2f7fb033', close: true }); path(curve(t => [X(t), Y(lev(t))], 0, 11), { stroke: BLUE, w: 5 })
+    const a = lev(t), b = lev(t + d), m = (b - a) / d, e = 2.6
+    line([X(t - e * .5), Y(a - m * e * .5)], [X(t + d + e * .5), Y(b + m * e * .5)], GOLD, 3.5)
+    line([X(t), Y(a)], [X(t + d), Y(a)], BLUE, 4); line([X(t + d), Y(a)], [X(t + d), Y(b)], PINK, 5); dot(X(t), Y(a), 9, INK); dot(X(t + d), Y(b), 6, INK)
+    if (d > .7) { tag((X(t) + X(t + d)) / 2, Y(a) + 28, 'dt', 'g'); tag(X(t + d) + 34, Y((a + b) / 2), 'dh', 'h') }
+  }
+})
+fig('square', {
+  h: 420, play: '-d', vars: { d: ['多一小段 dx', .02, 1, .01, .8, n2] },
+  out: ({ d }) => `邊長 3：兩條長條 <b class="p">${(6 * d).toFixed(2)}</b>，小角 <b class="h">${(d * d).toFixed(4)}</b>，小角是長條的 ${(d / 6 * 100).toFixed(1)}%`,
+  draw({ d }) {
+    const k = 84, x = 250, y = 372, s = 3 * k, e = d * k; box(x, y - s, s, s, { fill: '#24507a' }); text(x + s / 2, y - s / 2, 'x²', { size: 50, math: true })
+    box(x + s + 2, y - s, e, s, { fill: GOLD }); box(x, y - s - e - 2, s, e, { fill: GOLD }); box(x + s + 2, y - s - e - 2, e, e, { fill: PINK })
+    text(x - 24, y - s / 2, 'x', { math: true, size: 34 }); text(x + s / 2, y + 24, 'x', { math: true, size: 34 }); text(x + s + e / 2 + 4, y + 24, 'dx', { math: true, size: 34, color: PINK }); if (d > .3) text(x + s + e + 26, y - s - e / 2, '小角', { color: PINK, size: 26, align: 'left' })
+  }
+})
+// 3 兩板間流速
+const U = y => 4 * y - y * y
+function plates(h = 440) { const X = u => 150 + u * 120, Y = y => 390 - y * 82; for (const y of [390, 390 - 328 - 14]) box(60, y, 700, 14, { fill: '#5b6b80' }); line([150, 390], [150, 62], LINE, 3); return [X, Y] }
+fig('peak', {
+  h: 450, play: 'f', vars: { y: ['離下板 y', 0, 4, .05, .8, y => n2(y)], f: ['翻過來', 0, 1, .01, 0, f => f < .02 ? '像山' : f > .98 ? '像水流' : ''] },
+  out: ({ y }) => `流速 <b class="p">u ＝ ${n2(U(y))}</b>　坡度 <b class="h">4 − 2y ＝ ${n2(4 - 2 * y)}</b>${Math.abs(y - 2) < .03 ? '　就是這裡最快' : ''}`,
+  draw({ y, f }) {
+    const t = ease(f), at2 = (y, u) => [lerp(190 + y * 105, 190 + u * 105, t), lerp(395 - u * 80, 395 - y * 80, t)], m = 4 - 2 * y, L = 1.15 / Math.hypot(1, m * .9)
+    fade(1 - t * 2.5, () => { axes(190, 395, 480, 350, 'y', 'u') }); fade(t * 2.5 - 1.5, () => { for (const q of [395, 61]) box(60, q, 680, 14, { fill: '#5b6b80' }); arrow(110, 300, 110, 160, DIM, 3); text(84, 230, 'y', { math: true, size: 34 }) })
+    for (let k = 1; k < 16; k++) { const a = at2(k / 4, 0), b = at2(k / 4, U(k / 4)); arrow(...a, ...b, '#3a79a8', 4) } path(curve(y => at2(y, U(y)), 0, 4), { stroke: BLUE, w: 5 })
+    arrow(...at2(y, 0), ...at2(y, U(y)), GOLD, 8); line(at2(y - L, U(y) - m * L), at2(y + L, U(y) + m * L), PINK, 6); dot(...at2(y, U(y)), 9, INK)
+    text(690, t < .5 ? 110 : 230, Math.abs(m) < .06 ? '坡度 0' : m > 0 ? '越來越快' : '越來越慢', { color: PINK, size: 27 })
+  }
+})
+// 4 切條、推平
+fig('strips', {
+  h: 440, play: 'n', vars: { n: ['切成', 1, 40, 1, 4, n => `${n} 條`], f: ['推平', 0, 1, .01, 0, f => `${Math.round(f * 100)}%`] },
+  out: ({ n }) => { let s = 0; for (let k = 0; k < n; k++) s += U((k + .5) * 4 / n) * 4 / n; return `${n} 條加起來 <b class="p">${n2(s)}</b>，真正的面積 <b class="g">10.67</b>` },
+  draw({ n, f }) {
+    const [X, Y] = plates(), t = 328 / n
+    for (let k = 0; k < n; k++) { const y = (k + .5) * 4 / n, u = lerp(U(y), 8 / 3, f); box(150, Y(y) - t / 2, u * 120, t - (n < 30 ? 1.5 : .5), { fill: f > .02 ? '#4b8fc0' : k % 2 ? '#e8b94f' : GOLD }) }
+    path(curve(y => [X(U(y)), Y(y)], 0, 4), { stroke: BLUE, w: 4, dash: f > .02 ? [8, 8] : [] }); if (n < 9 && f < .02) tag(X(.6), Y((Math.floor(n / 2) + .5) * 4 / n), 'u × dy', 'p', { size: 25 }); if (f > .95) tag(X(8 / 3) + 14, Y(2), '平均 2.67', 'g', { align: 'left' })
+  }
+})
+// 5 水龍頭與桶子
+const w5 = Math.PI / 5, Q5 = t => 3 - 2 * Math.cos(w5 * t), V5 = t => 3 * t - 2 / w5 * Math.sin(w5 * t)
+fig('tap', {
+  h: 560, play: 't', vars: { t: ['時間', 0, 10, .05, 4, t => `${n1(t)} 分鐘`] },
+  out: ({ t }) => `水龍頭每分鐘 <b class="p">${n1(Q5(t))} 公升</b>，桶子裡有 <b class="g">${n1(V5(t))} 公升</b>`,
+  draw({ t }) {
+    const X = t => 70 + t * 42, A = q => 220 - q * 32, B = v => 510 - v * 7
+    axes(70, 220, 450, 170, '', '流量'); axes(70, 510, 450, 220, '時間', '水量')
+    path([[70, 220], ...curve(t => [X(t), A(Q5(t))], 0, Math.max(t, .01)), [X(t), 220]], { fill: '#5bb8f566', close: true }); path(curve(t => [X(t), A(Q5(t))], 0, 10), { stroke: GOLD, w: 4 }); path(curve(t => [X(t), B(V5(t))], 0, 10), { stroke: BLUE, w: 4 })
+    line([X(t), A(Q5(t))], [X(t), 510], '#ffffff44', 2, [6, 6]); dot(X(t), A(Q5(t)), 9, GOLD); line([X(t), 510], [X(t), B(V5(t))], BLUE, 7); const m = Q5(t), e = 1.3; line([X(t - e), B(V5(t) - m * e)], [X(t + e), B(V5(t) + m * e)], GOLD, 4); dot(X(t), B(V5(t)), 9, BLUE)
+    const bh = V5(t) * 7; box(590, 510 - bh, 150, bh, { fill: '#2f7fb0' }); path([[586, 290], [590, 510], [740, 510], [744, 290]], { stroke: INK, w: 5 }); const q = Q5(t) * 5; box(665 - q / 2, 130, q, 380 - bh, { fill: '#5bb8f5aa' }); box(620, 96, 90, 30, { fill: '#8b97a8', r: 6 }); box(648, 120, 34, 22, { fill: '#8b97a8' })
+    if (t > 2.6) text(X(t * .62), 200, '面積 ' + n1(V5(t)), { size: 24, color: '#cfeaff' })
+  }
+})
+fig('shapes', {
+  h: 330, play: 'y', vars: { y: ['加總到 y', .4, 2, .02, 1.6, n2] },
+  draw({ y }) {
+    const k = 105, B = 262; [['1', '占滿', q => 1, 1], ['y', '一半', q => q, 2], ['y²', '三分之一', q => q * q, 3]].forEach(([n, t, f, d], m) => {
+      const x = 44 + m * 258, Z = m === 2 ? .5 : m ? 1 : 1.6, F = q => B - f(q) * k * Z; box(x, F(y), y * k, B - F(y), { stroke: LINE, dash: [7, 6] }); path([[x, B], ...curve(q => [x + q * k, F(q)], 0, y), [x + y * k, B]], { fill: [GOLD, BLUE, PINK][m] + 'aa', close: true }); path(curve(q => [x + q * k, F(q)], 0, y), { stroke: [GOLD, BLUE, PINK][m], w: 4 })
+      text(x + 105, 298, t, { size: 28, weight: 650 }); text(x + 105, 26, n, { size: 32, math: m > 0, color: [GOLD, BLUE, PINK][m] })
+    })
+  }
+})
+// 6 切法
+const wc = d => { const a = [23, 62, 96], b = [91, 184, 245], e = [255, 209, 102], f = d < .5 ? [a, b, d * 2] : [b, e, d * 2 - 1]; return `rgb(${[0, 1, 2].map(k => Math.round(lerp(f[0][k], f[1][k], f[2])))})` }
+fig('cut', {
+  h: 400, vars: { n: ['切成', 2, 16, 1, 8, n => `${n} 條`] },
+  draw({ n }) {
+    for (const [x, t, ok] of [[90, '橫著切', 1], [460, '直著切', 0]]) {
+      for (let k = 0; k < n; k++) if (ok) box(x, 70 + k * 270 / n, 250, 270 / n - 3, { fill: wc((k + .5) / n) }); else { const g = c.createLinearGradient(0, 70, 0, 340); for (let q = 0; q <= 4; q++) g.addColorStop(q / 4, wc(q / 4)); box(x + k * 250 / n, 70, 250 / n - 3, 270, { fill: g }) }
+      line([x - 40, 66], [x + 290, 66], BLUE, 3); text(x + 125, 28, t, { size: 30, weight: 650 }); text(x - 36, 48, '水面', { size: 21, color: BLUE, align: 'left' }); text(x + 125, 372, ok ? '✓ 一條一個顏色' : '✗ 一條裡面有輕有重', { size: 26, color: ok ? GREEN : PINK })
+    }
+  }
+})
+fig('ring', {
+  h: 400, play: 'u', vars: { u: ['剪開拉直', 0, 1, .005, 0, u => `${Math.round(u * 100)}%`] },
+  draw({ u }) {
+    const R = 116, n = 9, e = ease(u), cy = lerp(180, 200, e); for (let k = 0; k < n; k++) { const r = (k + .5) * R / n, w = R / n - 1.5, q = Math.max(1 - e, .0005), rr = r / q, a = Math.PI * q; path(curve(s => [400 + Math.sin(s) * rr, cy + r - rr + Math.cos(s) * rr], -a, a, 90), { stroke: k === 6 ? PINK : k % 2 ? '#3f8fc4' : BLUE, w }) }
+    if (e > .97) { text(400, cy + R + 36, '底 2πR', { size: 30, color: BLUE }); text(690, cy + 40, '高 R', { size: 30 }) } else if (e < .02) text(400, cy + R + 40, '粉紅色是半徑 r 的那一圈', { size: 27, color: PINK })
+  }
+})
+// 7 山坡、連續、渦度
+const hz = (x, y) => 3 * Math.exp(-((x - 2.4) ** 2 / 2.6 + (y - 1.7) ** 2 / 1.5)); let hm
+fig('hill', {
+  h: 470, vars: { x: ['往東 x', .3, 4.7, .05, 1.4, n1], y: ['往北 y', .3, 3.7, .05, 2.4, n1] },
+  out: ({ x, y }) => { const s = q => `${q < 0 ? '下降' : '上升'} ${n2(Math.abs(q))}`; return `往東每走 1 格，<b class="p">${s(-2 * (x - 2.4) / 2.6 * hz(x, y))}</b>；往北每走 1 格，<b class="g">${s(-2 * (y - 1.7) / 1.5 * hz(x, y))}</b>` },
+  draw({ x, y }) {
+    const k = 92, X = x => 20 + x * k, Y = y => 400 - y * k
+    if (!hm) { hm = document.createElement('canvas'); hm.width = 230; hm.height = 184; const g = hm.getContext('2d'); for (let a = 0; a < 230; a++) for (let b = 0; b < 184; b++) { const z = hz(a / 46, (184 - b) / 46); g.fillStyle = `hsl(${150 - z * 36} 32% ${14 + z * 13}%)`; g.fillRect(a, b, 1, 1) } }
+    c.drawImage(hm, X(0), Y(4), 5 * k, 4 * k); c.save(); c.beginPath(); c.rect(X(0), Y(4), 5 * k, 4 * k); c.clip(); for (let z = .4; z < 3; z += .4) { const q = Math.sqrt(-Math.log(z / 3)); c.beginPath(); c.ellipse(X(2.4), Y(1.7), q * 1.612 * k, q * 1.225 * k, 0, 0, 7); c.strokeStyle = '#ffffff55'; c.lineWidth = 2; c.stroke() } c.restore(); arrow(X(x), Y(y), X(x) + 80, Y(y), GOLD, 7); arrow(X(x), Y(y), X(x), Y(y) - 80, BLUE, 7); dot(X(x), Y(y), 10, INK); text(250, 432, '從天上看，一圈是一樣高', { size: 25, color: DIM })
+    for (const [m, col, t, f, at0, n] of [[0, GOLD, '往東的剖面', q => hz(q, y), x, 5], [1, BLUE, '往北的剖面', q => hz(x, q), y, 4]]) { const oy = 200 + m * 210, XX = q => 520 + q * 260 / n, YY = z => oy - z * 42; line([520, oy], [780, oy], LINE, 3); path(curve(q => [XX(q), YY(f(q))], 0, n), { stroke: col, w: 4 }); const s = (f(at0 + 1e-3) - f(at0 - 1e-3)) / 2e-3, e = .7; line([XX(at0 - e), YY(f(at0) - s * e)], [XX(at0 + e), YY(f(at0) + s * e)], PINK, 4); dot(XX(at0), YY(f(at0)), 8, INK); text(650, oy - 158, t, { size: 26, color: col }) }
+  }
+})
+fig('cont', {
+  h: 420, play: 'a', vars: { a: ['右邊比左邊多流出 ∂u/∂x', -.8, .8, .02, .5, n2] },
+  out: ({ a }) => `橫向 <b class="p">${n2(a)}</b> ＋ 縱向 <b class="g">${n2(-a)}</b> ＝ 0`,
+  draw({ a }) {
+    const s = Math.exp(a * .5), w = 190 * s, h = 190 / s, x = 400, y = 210; box(x - 95, y - 95, 190, 190, { stroke: DIM, dash: [8, 7] }); box(x - w / 2, y - h / 2, w, h, { fill: '#2f7fb088', stroke: BLUE, lw: 4 })
+    const L = 90, R = 90 + a * 80; for (const d of [-40, 0, 40]) { const yy = y + d * h / 190; arrow(x - w / 2 - L - 8, yy, x - w / 2 - 8, yy, GOLD, 6); arrow(x + w / 2 + 8, yy, x + w / 2 + 8 + R, yy, GOLD, 6) }
+    const v = a * 62; if (Math.abs(v) > 6) for (const d of [-50, 0, 50]) for (const q of [-1, 1]) { const xx = x + d * w / 190, e = y + q * (h / 2 + 8); v > 0 ? arrow(xx, e + q * v, xx, e, BLUE, 6) : arrow(xx, e, xx, e - q * v, BLUE, 6) }
+    text(92, 80, '流進來', { color: GOLD, size: 27 }); text(708, 80, '流出去', { color: GOLD, size: 27 }); text(92, 122, 'u', { math: true, size: 34 }); text(690, 122, 'u ＋ ∂u/∂x dx', { size: 25 })
+  }
+})
+let ang = 0, pt = 0
+fig('spin', {
+  h: 420, live: true, vars: { b: ['∂v/∂x', -1, 1, .05, 1, n2], a: ['∂u/∂y', -1, 1, .05, -1, n2] },
+  out: ({ a, b }) => `ω ＝ ${n2(b)} − (${n2(a)}) ＝ <b class="h">${n2(b - a)}</b>，${Math.abs(b - a) < .03 ? '不轉' : b > a ? '逆時針轉' : '順時針轉'}`,
+  draw({ a, b }, t) {
+    const dt = Math.min(.05, Math.max(0, t - pt)); pt = t; ang += (b - a) / 2 * dt * 2; const x = 400, y = 210
+    for (let i = -4; i <= 4; i++) for (let j = -2; j <= 2; j++) { if (!i && !j) continue; const X = x + i * 84, Y = y - j * 78, u = a * j * 22, v = b * i * 13; arrow(X - u / 2, Y + v / 2, X + u / 2, Y - v / 2, '#5bb8f5bb', 4) }
+    dot(x, y, 66, '#0c1420dd'); for (let k = 0; k < 4; k++) at(x, y, () => { box(0, -6, 54, 12, { fill: k ? INK : PINK, r: 4 }); box(44, -17, 12, 34, { fill: k ? INK : PINK, r: 4 }) }, -ang + k * Math.PI / 2); dot(x, y, 10, GOLD)
+  }
+})
+// 8 洩水、邊界條件、ln
+fig('drain', {
+  h: 430, vars: { d: ['一步走', .1, 2, .1, 1.5, d => `${n1(d)} 分鐘`] },
+  draw({ d }) {
+    const X = t => 80 + t * 150, Y = h => 380 - h * 78; axes(80, 380, 690, 340, '時間', '水位'); path(curve(t => [X(t), Y((2 - t / 2) ** 2)], 0, 4), { stroke: BLUE, w: 5 })
+    const p = [[0, 4]]; while (p.at(-1)[1] > .002 && p.length < 80) { const [t, h] = p.at(-1), n = h - Math.sqrt(h) * d; if (n <= 0) { p.push([t + Math.sqrt(h), 0]); break } p.push([t + d, n]) }
+    path(p.map(([t, h]) => [X(t), Y(h)]), { stroke: GOLD, w: 4 }); if (d > .25) p.forEach(([t, h]) => dot(X(t), Y(h), 7, GOLD)); text(X(2.3), Y(2.6), '藍：真的水位', { color: BLUE, size: 27, align: 'left' }); text(X(2.3), Y(3.1), '黃：一步一步走', { color: GOLD, size: 27, align: 'left' }); text(X(4), 404, '4', { size: 25, color: DIM })
+  }
+})
+fig('bc', {
+  h: 440, vars: { p: ['C₁', 0, 6, .1, 1.5, n1], q: ['C₂', -1, 2, .1, 1, n1] },
+  out: ({ p, q }) => { const a = Math.abs(q) < .05, b = Math.abs(p - 4) < .05; return `<span class="${a ? 'v' : 'h'}">${a ? '✓' : '✗'} 底床不動</span>　<span class="${b ? 'v' : 'h'}">${b ? '✓' : '✗'} 水面坡度是 0</span>${a && b ? '　<b>u ＝ 4y − y²，找到了</b>' : ''}` },
+  draw({ p, q }) {
+    const X = u => 230 + u * 66, Y = y => 380 - y * 150, F = y => -y * y + p * y + q; box(0, 80, 800, 300, { fill: '#2f7fb022' }); line([0, 80], [800, 80], BLUE, 4); box(0, 380, 800, 40, { fill: '#5a4a38' }); line([230, 380], [230, 80], LINE, 3)
+    for (let k = 0; k <= 8; k++) { const y = k / 4; if (Math.abs(F(y)) > .1) arrow(230, Y(y), X(F(y)), Y(y), '#4b9cd0', 5) } path(curve(y => [X(F(y)), Y(y)], 0, 2), { stroke: GOLD, w: 5 })
+    const a = Math.abs(q) < .05, m = p - 4, b = Math.abs(m) < .05; dot(X(q), 380, 11, a ? GREEN : PINK); line([X(F(2) - m * .28), Y(1.72)], [X(F(2) + m * .28), Y(2.28)], b ? GREEN : PINK, 6); text(120, 46, '水面', { color: BLUE, size: 27 }); text(120, 400, '底床', { size: 27 })
+  }
+})
+fig('ln', {
+  h: 380, play: 's', vars: { s: ['從', 1, 4, .05, 1, s => `${n1(s)} 到 ${n1(2 * s)}`] },
+  out: ({ s }) => `寬 ${n1(s)}，高從 ${n2(1 / s)} 降到 ${n2(1 / 2 / s)}，面積 <b class="p">0.693</b>`,
+  draw({ s }) { const X = x => 70 + x * 82, Y = y => 330 - y * 260; axes(70, 330, 700, 300, 'x', '1/x'); path([[X(s), 330], ...curve(x => [X(x), Y(1 / x)], s, 2 * s), [X(2 * s), 330]], { fill: '#ffd16699', close: true }); path(curve(x => [X(x), Y(1 / x)], .88, 8.4), { stroke: BLUE, w: 5 }); for (const x of [1, 2, 4, 8]) text(X(x), 354, x, { size: 25, color: DIM }) }
+})
+</script>
+</html>
