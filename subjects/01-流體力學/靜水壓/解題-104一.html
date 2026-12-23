@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解題｜104 年第一題：從 A 走到 B</title>
+<body>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script>
+// 單位：公分。左管水銀面 y＝0，左管 x＝0、中管 x＝26、右管 x＝52。g?：每公分多少 Pa
+const gw = 98.1, gm = 1334.16, gg = 123.606, go = 86.3, HWT = 1.9, A = [-17, 60], B = [72, 15], RC = 9
+let topY = 36, eye = [26, 5]
+const p1 = 800 + gw * 60, p2 = p1 + gm * 20, p3 = p2 - gg * 45, pB = p3 + go * 10
+const pr = (x, y) => x < 13 && y >= 0 ? 800 + gw * (60 - y) : y < -20 || x < 13 ? p1 - gm * y : x < 40 || y > 25 ? p2 - gg * (y + 20) : p3 + go * (25 - y)
+const field = Field(`
+float b(vec2 p,float x,float X,float y,float Y){return min(min(p.x-x,X-p.x),min(p.y-y,Y-p.y));}
+vec4 F(vec2 p){ // U0 倒 U 頂端的高度
+ float h=1.9,t=U[0],d=max(b(p,-17.,h,58.1,61.9),b(p,-h,h,-31.9,61.9));
+ d=max(d,max(b(p,-h,27.9,-31.9,-28.1),b(p,24.1,27.9,-31.9,t+h)));d=max(d,max(b(p,24.1,53.9,t-h,t+h),b(p,50.1,53.9,13.1,t+h)));
+ d=max(d,b(p,50.1,72.,13.1,16.9));d=max(d,max(9.-length(p-vec2(-17,60)),9.-length(p-vec2(72,15))));
+ float q=p.x<13.&&p.y>=0.?800.+98.1*(60.-p.y):p.y<-20.||p.x<13.?6686.-1334.16*p.y:p.x<40.||p.y>25.?33369.-123.606*(p.y+20.):27807.+86.3*(25.-p.y);
+ return vec4(.06+q/50000.,0,0,d);}`)
+const nodes = () => [A, [0, 60], [0, 0], [0, -30], [26, -30], [26, -20], [26, topY], [52, topY], [52, 25], [52, 15], B]
+// 從第 a 個轉角走到第 b 個，f＝走了多少
+function walk(a, b, f) { const n = nodes().slice(a, b + 1), L = n.slice(1).map((q, k) => Math.hypot(q[0] - n[k][0], q[1] - n[k][1])); let d = f * L.reduce((s, v) => s + v, 0); const out = [n[0]]; for (let k = 0; k < L.length; k++) { if (d >= L[k] - 1e-6) { out.push(n[k + 1]); d -= L[k] } else { const u = d / L[k]; out.push([lerp(n[k][0], n[k + 1][0], u), lerp(n[k][1], n[k + 1][1], u)]); break } } return out }
+const rects = () => { const h = HWT, t = topY; return [['#b9d6e0', [-17, h, 60 - h, 60 + h], [-h, h, 0, 60 + h]], ['#8d949c', [-h, h, -30 - h, 0], [-h, 26 + h, -30 - h, -30 + h], [26 - h, 26 + h, -30 - h, -20]], ['#b5d9b8', [26 - h, 26 + h, -20, t + h], [26 - h, 52 + h, t - h, t + h], [52 - h, 52 + h, 25, t + h]], ['#e8b98a', [52 - h, 52 + h, 15 - h, 25], [52 - h, 72, 15 - h, 15 + h]]] }
+function tube() {
+  const ink = col('ink'), R = (r, e, f) => { const [x, y] = P(r[0] - e, r[3] + e); box(x, y, (r[1] - r[0] + 2 * e) * cam.z, (r[3] - r[2] + 2 * e) * cam.z, { fill: f }) }
+  if (!glow) { const g = rects(); for (const [, ...q] of g) for (const r of q) R(r, .65, ink); for (const [q, k] of [[A, 0], [B, 3]]) { dot(...P(...q), (RC + .65) * cam.z, ink); dot(...P(...q), RC * cam.z, g[k][0]) } for (const [f, ...q] of g) for (const r of q) R(r, 0, f) }
+  for (const [x, y] of [[0, 0], [26, -20], [52, 25]]) path(PP([[x - HWT, y], [x + HWT, y]]), { stroke: ink, w: 3 })
+  say(...P(...A), 'A', 'ink', { size: 32 }); say(...P(...B), 'B', 'ink', { size: 32 })
+  say(...P(-17, 46), '水', 'g', { size: 27 }); say(...P(-10, -14), '水銀', 'dim', { size: 27 }); say(...P(39, topY + 6), '甘油', 'v', { size: 27 }); say(...P(72, 29), '油', 'o', { size: 27 })
+}
+const meas = (x, y0, y1, t, k = 'h', a = 1, ar = 0) => fade(a, () => { const [X, a0] = P(x, y0), a1 = P(x, y1)[1], cc = col(k); if (ar) arrow(X, a0, X, a1, cc, 8); else { path([[X, a0], [X, a1]], { stroke: cc, w: 3 }); for (const q of [a0, a1]) path([[X - 9, q], [X + 9, q]], { stroke: cc, w: 3 }) } tag(X, (a0 + a1) / 2, t, k, { size: 23 }) })
+function dims(a = 1) { fade(a, () => { path(PP([[4, 0], [23.6, 0]]), { stroke: col('dim'), w: 1.5 }); path(PP([[28.4, 0], [46, 0]]), { stroke: col('dim'), w: 1.5 }); meas(13, 60, 0, '60 cm'); meas(13, 0, -20, '20 cm'); meas(39, 25, 15, '10 cm'); meas(39, 15, 0, '15 cm') }) }
+const shine = (x, y, r, now, more) => lens(x, y, r, () => { field(x, y, r, now, [topY], { lines: 24 }); tube(); more && more() })
+const ROW = [['A 管', '800', 'ink'], ['水↓0.60', '+5886', 'g'], ['水銀↓0.20', '+26683', 'dim'], ['甘油↑0.45', '−5562', 'v'], ['油↓0.10', '+863', 'o']]
+const beats = [
+  { dur: 15, say: ['這是 104 年第一題，20 分。|A 管是[g 水]，B 管是[o 油]，用一根彎管連起來。', '彎管裡還有水銀和[v 甘油]，|一共四種液體。', 'A 的壓力是 [p 800 Pa]。|B 的壓力是多少？'], cut: [0, .4, .68] },
+  { dur: 14, say: ['彎來彎去很嚇人，其實只有一條規則：|[p 從 A 走到 B]。', '往下走，壓力就加；|往上走，壓力就減；橫著走不變。', '看鏡子：往下越來越亮，|往上又慢慢變暗。'], cut: [0, .34, .7] },
+  { dur: 2, say: '先猜：左邊的水銀面，比右邊高 20 公分。|B 的壓力會比 A 大，還是小？', ask: { options: ['比 A 大', '差不多', '比 A 小'], right: 0, yes: '對。右邊把水銀往左推高了，|表示右邊比較用力。', no: '會比 A 大。右邊把水銀往左推高了，|表示右邊比較用力。' } },
+  { dur: 17, say: ['題目故意用三種寫法：|比重、密度、單位重。先換成同一種。', '[g 水] 1000 × 9.81，水銀 13.6 × 9810，|[v 甘油] 1260 × 9.81。', '[o 油] 8630 本來就是單位重，|不要再乘 9.81。'], cut: [0, .32, .68] },
+  { dur: 9, say: ['出發。第一段是[g 水]，往下 0.6 公尺。', '9810 × 0.6 ＝ 5886，[p 加上去]。'], cut: [0, .5] },
+  { dur: 2, say: '接著走水銀，走到右邊的水銀面。|這一段要加，還是要減？', ask: { options: ['加', '減'], right: 0, yes: '對。右邊的面比較低，等於往下走。', no: '要加。右邊的面比較低，等於往下走。' } },
+  { dur: 14, say: ['先往下，再往上。|底下多走的那一截，[h 一加一減，抵掉了]。', '真正往下的，只有 0.2 公尺：|133416 × 0.2 ＝ 26683，[p 加上去]。'], cut: [0, .5] },
+  { dur: 16, say: ['甘油先爬到頂，再下來一點。|上面多爬的那一截，[h 也抵掉了]。', '從右水銀面，到油的交界：|20 ＋ 15 ＋ 10，往上 0.45 公尺。', '12361 × 0.45 ＝ 5562，|往上走，所以[v 減掉]。'], cut: [0, .36, .68] },
+  { dur: 9, say: ['最後是[o 油]，往下 0.1 公尺。', '8630 × 0.1 ＝ 863，[p 加上去]，到 B 了。'], cut: [0, .45] },
+  { dur: 9, say: '全部加起來：|B ＝ [p 28670 Pa]，大約 28.7 kPa。' },
+  { dur: 13, say: ['檢查：在右水銀面的高度切一刀。|同一種水銀、同一高度，兩邊要一樣大。', '左邊從 A 算下來，33369。|右邊從 B 算回來，也是 33369。對了。'], cut: [0, .46] },
+  { dur: 2, say: '收走鏡子，換你。甘油那段的頂端，|再加高 15 公分，B 的壓力會怎麼變？', ask: { options: ['變大', '變小', '不變'], right: 2, yes: '對。多爬多少，就多下來多少，抵掉了。', no: '不變。多爬多少，就多下來多少，抵掉了。' } },
+  { dur: 3, say: '拖著鏡子沿管子走，看壓力加加減減。|右下的滑桿改頂端高度，看 B 變不變。' },
+]
+let hold
+film({
+  title: '解題｜104 年第一題：從 A 走到 B', beats, poster: [0, .8], next: ['01-流體力學/靜水壓/解題-106一', '解題：106 年第一題，頂住閘門'],
+  drag: (x, y) => { if (x > 540) { if (y > 410) topY = Math.round(lerp(30, 54, clamp((x - 570) / 190))); return } const w = [(x - 400) / cam.z + cam.x, (280 - y) / cam.z + cam.y]; let m = 1e9; for (let k = 0; k <= 400; k++) { const q = walk(0, 10, k / 400).at(-1), d = Math.hypot(q[0] - w[0], q[1] - w[1]); if (d < m) { m = d; eye = q } } },
+  nudge: (dx, dy) => { let m = 1e9, f = 0; for (let k = 0; k <= 400; k++) { const q = walk(0, 10, k / 400).at(-1), d = Math.hypot(q[0] - eye[0], q[1] - eye[1]); if (d < m) { m = d; f = k / 400 } } eye = walk(0, 10, clamp(f + Math.sign(dx + dy) * .01)).at(-1) },
+  note: `<p>帶走三步：<b>先全部換成單位重 → 從 A 一段一段走到 B → 往下加、往上減，中間多繞的會抵掉。</b></p><p>高度照原卷標示，管子的寬度和橫向距離是示意。答案經兩個模型各自求解一致，文字版在 <code>solutions/流體力學/104-一.md</code>。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, full = 900; if (i < last) topY = 36
+    cam = { x: 53.85, y: 16.1, z: 4.7 }; paper(); tube()
+    if (i < last) dims(i === 0 ? S(0, .44, .56) : 1)
+    if (i === 0) fade(S(0, .7, .8), () => { say(668, 130, 'A ＝ 800 Pa', 'p', { size: 32 }); say(668, 190, 'B ＝？', 'p', { size: 40 }) })
+    if (i === 1) { say(668, 390, '往下：加', 'p', { size: 32 }); say(668, 440, '往上：減', 'v', { size: 32 }); say(668, 490, '橫走：不變', 'dim', { size: 28 }) }
+    if (i === 2) { arrow(...P(26, -4), ...P(26, -17), col('h'), 10); arrow(...P(0, -16), ...P(0, -4), col('h'), 10) }
+    if (i === 11) { const [x, y] = P(39, 44); arrow(x, y - 12, x, y - 70, col('h'), 9); tag(x + 26, y - 44, '＋15 cm', 'h', { align: 'left' }) }
+    if (i === 1) { const q = walk(0, 6, .04 + .82 * S(1, .1, .95)); shine(...P(...q.at(-1)), 74 * S(1, .04, .12) * (1 - S(1, .96, 1)), now, () => dot(...P(...q.at(-1)), 8, GOLD)) }
+
+    // 鏡子裡：一路走、一路記帳
+    const r = i < 3 ? 0 : full * S(3, 0, .1) * (1 - S(11, 0, .8))
+    if (i >= 3 && i < last && r > 3) shine(400, 280, r, now, () => {
+      const g = [[4, 1, 2, .06, .46], [6, 2, 5, .06, .5], [7, 5, 8, .06, .42], [8, 8, 10, .06, .42]]
+      if (i === 3) { dims(); board(546, 30, 244, 494); text(668, 60, '每立方公尺多重（N）', { color: '#9fb0c4', size: 21 })
+        ;[['水', '9810', 9810, 'g', .34], ['水銀', '133416', 133416, 'dim', .44], ['甘油', '12361', 12361, 'v', .54], ['油', '8630', 8630, 'o', .7]].forEach(([n, t, v, k, a], m) => fade(S(3, a, a + .08), () => { const y = 112 + m * 106; text(566, y, n, { color: col(k), size: 27, align: 'left', weight: 650 }); text(772, y, t, { color: INK, size: 30, align: 'right', weight: 650 }); box(566, y + 24, v / 133416 * 206 * S(3, a, a + .12), 20, { fill: k === 'dim' ? '#9fb0c4' : ON[k][1] }) })) }
+      if (i >= 4) {
+        // 走過的路
+        let way = [A, [0, 60]], done = i === 4 ? S(4, 0, .06) : 1
+        way = done < 1 ? walk(0, 1, done) : way
+        for (const [b, a, z, f0, f1] of g) if (i > b) way = way.concat(walk(a, z, 1)); else if (i === b) way = way.concat(walk(a, z, S(b, f0, f1)))
+        path(PP(way), { stroke: GOLD, w: 5 }); const e = way.at(-1), [ex, ey] = P(...e); if (i < 9) { dot(ex, ey, 11, GOLD); dot(ex, ey, 4, NIGHT) }
+        // 每段的淨高度
+        const net = (b, f, x, y0, y1, t, k) => i === b && meas(x, y0, y1, t, k, S(b, f, f + .08), 1)
+        net(4, .4, 13, 60, 0, '0.60', 'g'); net(6, .52, 13, 0, -20, '0.20', 'ink'); net(7, .42, 39, -20, 25, '0.45', 'v'); net(8, .4, 43, 25, 15, '0.10', 'o')
+        const cancel = (b, f, z, xs, y0, y1, tx, ty) => i === b && fade(S(b, f, f + .08) * (1 - S(b, z, z + .08)), () => { for (const x of xs) path(PP([[x, y0], [x, y1]]), { stroke: PINK, w: 9 }); tag(...P(tx, ty), '抵掉', 'h', { size: 25 }) })
+        cancel(6, .34, .8, [0, 26], -20, -30, 13, -25); cancel(7, .24, .62, [26, 52], 25, 34, 39, 28)
+        // 帳本
+        board(538, 30, 256, 494); const at0 = [[4, 0], [4, .56], [6, .72], [7, .8], [8, .56]]
+        ROW.forEach(([n, t, k], m) => fade(S(at0[m][0], at0[m][1], at0[m][1] + .08), () => { const y = 74 + m * 66; text(552, y, n, { color: col(k), size: 21, align: 'left', weight: 600 }); text(782, y, t, { color: m === 3 ? GREEN : INK, size: 26, align: 'right', weight: 650 }) }))
+        path([[552, 392], [782, 392]], { stroke: '#6d7f95', w: 2 })
+        const fin = i > 9 || i === 9 && S(9, .1, .2) > .5; text(552, 424, fin ? 'B 管' : '現在', { color: '#9fb0c4', size: 24, align: 'left' }); text(782, 468, (i < 10 ? pr(...e) : pB).toFixed(0) + ' Pa', { color: GOLD, size: fin ? 42 : 36, align: 'right', weight: 700 })
+        if (i === 10) { const a = S(10, .06, .18); fade(a, () => { path(PP([[-6, -20], [32, -20]]), { stroke: PINK, w: 4, dash: [10, 7] }); for (const x of [0, 26]) dot(...P(x, -20), 10, PINK) }); fade(S(10, .5, .58), () => tag(...P(13, -11), '33369', 'p', { size: 28 })); fade(S(10, .72, .8), () => tag(...P(40, -20), '33369', 'p', { size: 28 })) }
+      }
+    })
+    // 自己走
+    if (i === last) fade(S(last, .1, .8), () => {
+      if (eye[1] > topY && eye[0] > 20) eye = [eye[0], topY]
+      const [x, y] = P(...eye), q = pr(...eye), n = eye[0] < 13 && eye[1] >= 0 ? ['水', 'g'] : eye[1] < -20 || eye[0] < 13 ? ['水銀', 'dim'] : eye[0] < 40 || eye[1] > 25 ? ['甘油', 'v'] : ['油', 'o'], h = eye[1] - 60
+      shine(x, y, 72, now); dot(x, y, 9, GOLD); dot(x, y, 4, NIGHT)
+      say(668, 80, `你在${n[0]}裡`, n[1], { size: 30 }); say(668, 122, `比 A 低 ${Math.max(0, -h).toFixed(0)} cm`, 'dim', { size: 24 }); tag(668, 186, `${q.toFixed(0)} Pa`, 'p', { size: 38 })
+      say(668, 330, 'B 管', 'dim', { size: 24 }); say(668, 368, `${pB.toFixed(0)} Pa`, 'ink', { size: 32 })
+      say(668, 444, '甘油頂端的高度', 'ink', { size: 23 }); path([[570, 490], [760, 490]], { stroke: '#b9ad95', w: 7 }); grip(570 + (topY - 30) / 24 * 190, 490, Math.PI / 2)
+    })
+    hold && hold(S, i)
+  }
+})
+hold = answerSheet(`<details><summary>看原題文字</summary>以下各題中，水之密度 ρ＝1000 kg/m³，重力加速度 g＝9.81 m/s²。水管 A 管與油管 B 管之壓差，係以管壓計量測，如圖所示。已知 A 管之壓應力為 800 Pa，水銀比重為 13.6，甘油密度為 1260 kg/m³，油之單位重為 8630 N/m³，試求 B 管之壓應力為何？（20 分）<small>104 年水利工程技師，流體力學第一題。圖依原卷重畫。</small></details><h2>作答紙：照這樣寫</h2>`, [
+  [3, .62, '<i>γ</i><sub>水</sub> ＝ 1000 × 9.81 ＝ 9810 N/m³<br><i>γ</i><sub>水銀</sub> ＝ 13.6 × 9810 ＝ 133416 N/m³<br><i>γ</i><sub>甘油</sub> ＝ 1260 × 9.81 ＝ 12361 N/m³'],
+  [3, .8, '<i>γ</i><sub>油</sub> ＝ 8630 N/m³<small>題目直接給單位重</small>'],
+  [4, .1, '從 A 沿管走到 B，往下加、往上減：<small>同一種靜止液體，同高度壓力相同</small>'],
+  [8, .7, '<i>p</i><sub>B</sub> ＝ 800 ＋ 9810(0.60) ＋ 133416(0.20) － 12361(0.45) ＋ 8630(0.10)'],
+  [9, .15, '＝ 800 ＋ 5886 ＋ 26683 － 5562 ＋ 863'],
+  [9, .35, '<span class="ans"><i>p</i><sub>B</sub> ＝ 28670 Pa ≈ 28.7 kPa</span>'],
+])
+</script>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>解題｜109 年第一題：漏水的油桶</title>
+<body>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script>
+// 桶底 y＝0，交界 0.9 m，油面 6.1 m。直管中心 x＝0。1 m＝62，桶子寬度是示意
+const GO = .66 * 9.8, GW = 9.8, YI = .9, ROOF = 3.47, HWID = 3.06, PIPE = .36, TOPP = 7.1, AX = 560, KP = 3.7
+let ys = 6.1, eye = [-1.6, 1.9]
+const press = y => y > ys ? 0 : y > YI ? GO * (ys - y) : GO * (ys - YI) + GW * (YI - y)
+const field = Field(`vec4 F(vec2 p){ // U0 油面高
+ float a=min(3.06-abs(p.x),min(p.y,3.47-p.y)),b=min(.36-abs(p.x),min(p.y-3.,U[0]-p.y));
+ float q=p.y>.9?6.468*(U[0]-p.y):6.468*(U[0]-.9)+9.8*(.9-p.y);
+ return vec4(max(q,0.)/46.,0,0,max(a,b));}`)
+const TANK = [[-PIPE, TOPP], [-PIPE, ROOF], [-HWID, ROOF], [-HWID, 0], [HWID, 0], [HWID, ROOF], [PIPE, ROOF], [PIPE, TOPP]]
+function tank() {
+  const ink = col('ink')
+  if (!glow) { path(PP([[-PIPE, ys], [-PIPE, ROOF], [-HWID, ROOF], [-HWID, YI], [HWID, YI], [HWID, ROOF], [PIPE, ROOF], [PIPE, ys]]), { fill: '#ead3a0', close: true }); path(PP([[-HWID, YI], [HWID, YI], [HWID, 0], [-HWID, 0]]), { fill: '#b9d6e0', close: true }) }
+  path(PP([[-HWID, YI], [HWID, YI]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: 3 }); path(PP([[-PIPE, ys], [PIPE, ys]]), { stroke: col('o'), w: 3 })
+  path(PP(TANK), { stroke: ink, w: 4.5 }); level(0, ys, .9)
+  for (const [y, t] of [[YI, '(1)'], [0, '(2)']]) { const [x, b] = P(-HWID, y); path([[x - 22, b], [x - 6, b]], { stroke: ink, w: 2.5 }); say(x - 46, b, t, 'ink', { size: 27 }) }
+}
+function dims(a = 1) {
+  fade(a, () => { const x = 511, k = col('h'); for (const [y0, y1, t] of [[ys, YI, (ys - YI).toFixed(1) + ' m'], [YI, 0, '0.9 m']]) { const a = P(0, y0)[1], b = P(0, y1)[1]; path([[x, a], [x, b]], { stroke: k, w: 3 }); for (const q of [a, b]) path([[x - 11, q], [x + 11, q]], { stroke: k, w: 3 }); tag(x, (a + b) / 2, t, 'h', { size: 26 }) } })
+}
+const shine = (x, y, r, now, more) => lens(x, y, r, () => { field(x, y, r, now, [ys], { lines: 9 }); tank(); more && more() })
+const beats = [
+  { dur: 15, say: ['這是 109 年第一題，20 分。|埋在地下的汽油桶裂了，水滲進來。', '[o 汽油]比較輕，浮在上面；|[g 水]比較重，沉在桶底。', '要算兩個地方的壓力：|(1) 油和水的交界，(2) 桶底。'], cut: [0, .32, .64] },
+  { dur: 2, say: '先猜：同樣是 (1) 這個高度，|直管正下方和桶子角落，哪裡壓力大？', ask: { options: ['直管正下方', '桶子角落', '一樣大'], right: 2, yes: '對。這題最容易被桶子的形狀騙。', no: '其實一樣大。拿鏡子照照看。' } },
+  { dur: 15, say: ['鏡子裡越亮，壓力越大。|同一個高度，從中間到角落都一樣亮。', '如果角落的壓力比較小，油早就流過去了。|流不動，就代表一樣大。', '所以[p 只看深度]，不用管桶子多寬。'], cut: [0, .4, .74] },
+  { dur: 13, say: ['每往下 1 公尺，壓力多多少？|水是 [g 9.8]，題目給的。', '汽油的比重 0.66，|就是同樣大小，只有水的 0.66 倍重。', '0.66 × 9.8 ＝ [o 6.468]。'], cut: [0, .32, .7] },
+  { dur: 15, say: ['從開口開始走。這裡通大氣，|題目要錶壓，所以起點是 [p 0]。', '往下穿過 5.2 公尺的[o 汽油]，|壓力一路變大。', '6.468 × 5.2 ＝ [p 33.63 kN/m²]。|這就是 (1) 的答案。'], cut: [0, .26, .68] },
+  { dur: 2, say: '再往下就是水了。|壓力增加的速度，會怎麼變？', ask: { options: ['變快', '一樣', '變慢'], right: 0, yes: '對，水比較重，每公尺加得比較多。', no: '會變快。水比較重，每公尺加得比較多。' } },
+  { dur: 13, say: ['水這一段只有 0.9 公尺：|9.8 × 0.9 ＝ [g 8.82]。', '接在剛剛的後面加上去：|33.63 ＋ 8.82 ＝ [p 42.45 kN/m²]。'], cut: [0, .46] },
+  { dur: 14, say: ['寫完檢查一下。|整桶都是[o 汽油]，桶底是 39.5。', '整桶都是[g 水]，桶底是 59.8。', '答案要落在中間，而且靠近汽油，|因為汽油占了大半。42.45 合理。'], cut: [0, .3, .56] },
+  { dur: 2, say: '收走鏡子，換你。直管很細，|油面再升高 1 公尺，桶底會多多少？', ask: { options: ['幾乎沒差', '6.47 kN/m²', '9.8 kN/m²'], right: 1, yes: '對。管子再細也一樣，|多 1 公尺汽油，就多 [o 6.47]。', no: '是 6.47。管子再細也一樣，|多 1 公尺汽油，就多 [o 6.47]。' } },
+  { dur: 3, say: '拖著鏡子到處走，看壓力怎麼變。|右下的滑桿改油面高度。' },
+]
+let hold
+film({
+  title: '解題｜109 年第一題：漏水的油桶', beats, poster: [0, .5], next: ['01-流體力學/靜水壓/解題-104一', '解題：104 年第一題，從 A 走到 B'],
+  drag: (x, y) => { if (x > 510) { if (y > 430) ys = +lerp(4, 6.9, clamp((x - 560) / 200)).toFixed(1); return } const wy = clamp((500 - y) / 62, 0, ys), wx = (x - 270) / 62; eye = [wy > ROOF ? clamp(wx, -.3, .3) : clamp(wx, -2.95, 2.95), wy] },
+  nudge: (dx, dy) => { const y = clamp(eye[1] - dy / 62, 0, ys); eye = [clamp(eye[0] + dx / 62, y > ROOF ? -.3 : -2.95, y > ROOF ? .3 : 2.95), y] },
+  note: `<p>帶走三步：<b>從通大氣的液面出發（錶壓 0）→ 換成各層的單位重 → 一層一層往下加。</b>壓力計的題目也是這樣走。</p><p>水的單位重照題目用 9.8 kN/m³。桶子和直管的寬度原題沒標，是示意。答案經兩個模型各自求解一致，文字版在 <code>solutions/流體力學/109-一.md</code>。</p>`,
+  draw(S, now, i) {
+    const last = beats.length - 1, full = 900; if (i < last) ys = 6.1
+    cam = { x: 130 / 62, y: 220 / 62, z: 62 }                                            // P(0,0)＝(270, 500)
+    const ya = P(0, ys)[1], y1 = P(0, YI)[1], y2 = P(0, 0)[1], cx = 270
+    paper(); tank()
+    const names = a => fade(a, () => { say(cx + 40, 330, '汽油', 'o', { size: 32 }); say(cx + 40, 473, '水', 'g', { size: 32 }) })
+    if (i < last) { say(cx, 34, '開口', 'ink', { size: 26 }); names(1); dims(i === 0 ? S(0, .3, .4) : 1) }
+    if (i === 0) { say(662, 210, '比重 SG ＝ 0.66', 'o', { size: 32 }); fade(S(0, .66, .76), () => { for (const y of [y1, y2]) dot(80, y, 9 + 3 * Math.sin(now * 4), col('p')); say(640, y1, 'p₁ ＝？', 'p', { size: 34 }); say(640, y2, 'p₂ ＝？', 'p', { size: 34 }) }) }
+    if (i === 1) for (const x of [cx, 442]) { dot(x, y1, 11, col('p')); say(x, y1 - 30, '？', 'p', { size: 34 }) }
+    if (i === 8) { say(676, 330, '油面再高 1 m', 'h', { size: 30 }); say(676, 376, '桶底多多少？', 'p', { size: 30 }); arrow(cx + 52, ya + 4, cx + 52, ya - 54, col('h'), 9) }
+
+    // 鏡子裡
+    const open = S(2, .3, .42), r = i < 2 ? 0 : lerp(lerp(0, 104, S(2, 0, .05)), full, open) * (1 - S(8, 0, .8))
+    if (i >= 2 && i < last && r > 3) {
+      const mx = lerp(cx, 410, S(2, .08, .28))
+      shine(lerp(mx, 400, open), lerp(y1 - 18, 280, open), r, now, () => {
+        fade(open, () => { say(cx, 34, '開口', 'ink', { size: 26 }); if (i !== 4 && i !== 6) names(1) })
+        if (i === 2) {
+          path([[80, y1], [460, y1]], { stroke: GOLD, w: 4, dash: [12, 8] }); for (const x of [cx, 442]) dot(x, y1, 10, GOLD)
+          fade(S(2, .44, .54), () => { tag(640, 250, '同一個高度', 'ink', { size: 30 }); tag(640, 304, '同樣的壓力', 'p', { size: 34 }) })
+        }
+        // 每公尺加多少
+        if (i === 3) {
+          board(500, 80, 286, 430); text(643, 112, '往下 1 公尺，多', { color: '#9fb0c4', size: 25 }); const k = 30
+          stack(576, 456, 88, [[9.8 * k, 'g', '9.8']], S(3, .06, .2), 32); text(576, 484, '水', { color: BLUE, size: 27 })
+          fade(S(3, .36, .46), () => { box(666, 456 - 9.8 * k, 88, 9.8 * k, { stroke: '#7f8ea2', lw: 2 }); text(710, 484, '汽油', { color: ORANGE, size: 27 }) }); stack(710, 456, 88, [[GO * k, 'o', '6.468']], S(3, .4, .56), 25); fade(S(3, .56, .64), () => text(710, 456 - 8.1 * k, '× 0.66', { color: INK, size: 23 }))
+        }
+        // 壓力圖：往右是壓力，往下是深度
+        if (i >= 4) {
+          const d = i === 4 ? 5.2 * S(4, .28, .66) : i === 5 ? 5.2 : i === 6 ? 5.2 + .9 * S(6, .08, .34) : 6.1, y = 6.1 - d, Y = P(0, y)[1], X = q => AX + q * KP
+          fade(S(4, .04, .12), () => { path([[AX, ya], [AX, y2]], { stroke: '#9fb0c4', w: 2.5 }); text(AX + 74, 76, '壓力 →', { color: '#9fb0c4', size: 23 }); dims() })
+          if (d > .01) { const a = Math.min(d, 5.2), Ya = P(0, 6.1 - a)[1]; path([[AX, ya], [X(GO * a), Ya], [AX, Ya]], { fill: '#ffa65a66', close: true }); if (d > 5.2) { path([[AX, y1], [X(GO * 5.2), y1], [X(GO * 5.2), Y], [AX, Y]], { fill: '#ffa65a3d', close: true }); path([[X(GO * 5.2), y1], [X(press(y)), Y], [X(GO * 5.2), Y]], { fill: '#5bb8f5aa', close: true }) }
+            path([[AX, ya], [X(GO * a), Ya], ...(d > 5.2 ? [[X(press(y)), Y]] : [])], { stroke: GOLD, w: 5 }) }
+          if (i === 4 || i === 6) {
+            const moving = i === 4 ? S(4, .66, .7) : S(6, .34, .4); path([[cx, ya], [cx, Y]], { stroke: GOLD, w: 5 }); dot(cx, ya, 8, GOLD); dot(cx, Y, 11, GOLD); path([[cx + 12, Y], [X(press(y)), Y]], { stroke: '#ffd16677', w: 2, dash: [7, 7] })
+            if (i === 4) { fade(S(4, .1, .18) * (1 - S(4, .28, .34)), () => tag(cx + 34, ya, '錶壓 0', 'p', { align: 'left', size: 28 })); fade(S(4, .3, .34), () => tag(cx - 26, Y - (moving ? 26 * moving : 0), press(y).toFixed(moving ? 2 : 1), 'p', { align: 'right', size: 32 })) }
+            else fade(S(6, .1, .16), () => { tag(cx - 26, y1 - 26, '33.63', 'p', { align: 'right', size: 28 }) })
+          }
+          fade(S(4, .68, .76) * (i < 7 ? 1 : 1 - S(7, 0, .1)), () => tag(690, y1 - 128, '6.468 × 5.2', 'o', { size: 25 }))
+          fade(S(4, .74, .82) * (i < 7 ? 1 : 1 - S(7, 0, .1)), () => tag(X(33.63) + 10, y1 - 24, '33.63', 'p', { size: 27, align: 'left' }))
+          if (i >= 6) { fade(S(6, .3, .4) * (1 - S(7, 0, .1)), () => tag(AX + 62, P(0, .45)[1], '＋8.82', 'g', { size: 25 })); fade(S(6, .56, .66), () => tag(i === 7 ? X(42.45) - 34 : X(42.45), y2 + 28, '42.45', 'p', { size: 30 })) }
+          if (i === 5) { path([[X(33.63), y1], [X(33.63) + 20, y1 + 28]], { stroke: PINK, w: 4, dash: [6, 6] }); tag(X(33.63) + 48, y1 + 34, '？', 'h', { size: 30 }) }
+          if (i === 7) {
+            const a = S(7, .06, .2), b = S(7, .32, .46); if (a > .01) path([[AX, ya], [lerp(AX, X(39.45), a), lerp(ya, y2, a)]], { stroke: ORANGE, w: 3, dash: [9, 7] }); if (b > .01) path([[AX, ya], [lerp(AX, X(59.78), b), lerp(ya, y2, b)]], { stroke: BLUE, w: 3, dash: [9, 7] })
+            fade(a, () => tag(AX - 6, y2 + 28, '全是油 39.5', 'o', { size: 22, align: 'center' })); fade(b, () => tag(794, 258, '全是水 59.8', 'g', { size: 23, align: 'right' }))
+          }
+        }
+      })
+    }
+    // 自己走
+    if (i === last) fade(S(last, .1, .8), () => {
+      eye[1] = Math.min(eye[1], ys); const [ex, ey] = P(...eye), oil = Math.min(ys - eye[1], ys - YI), wat = Math.max(0, YI - eye[1])
+      names(1); shine(ex, ey, 88, now); dot(ex, ey, 9, GOLD); dot(ex, ey, 4, NIGHT)
+      say(650, 96, `穿過汽油 ${oil.toFixed(1)} m`, 'o', { size: 27 }); say(650, 132, `${oil.toFixed(1)} × 6.468 ＝ ${(oil.toFixed(1) * GO).toFixed(1)}`, 'dim', { size: 24 }); say(650, 192, `穿過水 ${wat.toFixed(1)} m`, 'g', { size: 27 }); say(650, 228, `${wat.toFixed(1)} × 9.8 ＝ ${(wat.toFixed(1) * GW).toFixed(1)}`, 'dim', { size: 24 })
+      tag(650, 304, `${(oil.toFixed(1) * GO + wat.toFixed(1) * GW).toFixed(1)} kN/m²`, 'p', { size: 40 })
+      say(660, 432, `油面在桶底上方 ${ys.toFixed(1)} m`, 'ink', { size: 23 }); path([[560, 480], [760, 480]], { stroke: '#b9ad95', w: 7 }); grip(560 + (ys - 4) / 2.9 * 200, 480, Math.PI / 2)
+    })
+    hold && hold(S, i)
+  }
+})
+hold = answerSheet(`<details><summary>看原題文字</summary>掩埋於地下的汽油貯存桶發生裂縫，使水滲入達到某一深度，如圖所示，而汽油的比重（specific gravity）SG＝0.66。試求：（每小題 10 分，共 20 分）（一）汽油與水的介面處之壓力值。（二）貯存桶底部之壓力值。壓力值請使用單位 kN/m² 來表示，並以錶壓力（gauge pressure）作答。（水的比重量為 9.8 kN/m³）<small>109 年水利工程技師，流體力學第一題。圖依原卷重畫。</small></details><h2>作答紙：照這樣寫</h2>`, [
+  [2, .8, '靜止液體，壓力只隨深度增加。開口液面通大氣，錶壓 <i>p</i>₀ ＝ 0。'],
+  [3, .8, '<i>γ</i><sub>油</sub> ＝ SG × <i>γ</i><sub>水</sub> ＝ 0.66 × 9.8 ＝ 6.468 kN/m³'],
+  [4, .82, '（一）<i>p</i>₁ ＝ 0 ＋ 6.468 × 5.2 <span class="ans">＝ 33.63 kN/m²（錶壓）</span>'],
+  [6, .66, '（二）<i>p</i>₂ ＝ <i>p</i>₁ ＋ 9.8 × 0.9 ＝ 33.63 ＋ 8.82 <span class="ans">＝ 42.45 kN/m²（錶壓）</span>'],
+])
+</script>
+</html>
