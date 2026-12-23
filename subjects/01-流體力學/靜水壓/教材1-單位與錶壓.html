@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 晚：先把單位換好｜流體力學第 1 週</title>
+<body>
+<main>
+<h1>第 1 晚：先把單位換好</h1>
+<p class="lead">約 15 分鐘。今晚只做一件事：<b>題目不管怎麼給，都先換成單位重 $\gamma$</b>。靜水壓每一題的第一行都是它。</p>
+
+<section>
+<h2>1. 三種給法，講的是同一件事</h2>
+<p>1 公尺高的某種液體，等於幾公尺高的水那麼重？這個倍數就是<b class="p">比重</b>。</p>
+<div class="fig" id="sg" data-alt="一公尺高的液體，與一樣重的水柱比高"></div>
+<table><tr><th>題目給</th><th>長這樣</th><th>怎麼換成 $\gamma$</th></tr>
+<tr><td>比重 SG</td><td>水銀 13.6</td><td>$13.6\times9.81=133.4$ kN/m³</td></tr>
+<tr><td>密度 $\rho$</td><td>甘油 1260 kg/m³</td><td>$1260\times9.81=12361$ N/m³</td></tr>
+<tr><td>單位重 $\gamma$</td><td>油 8630 N/m³</td><td>不用換，直接用</td></tr></table>
+<p>看單位就認得出來：<b>有 kg 的要乘 $g$，有 N 的不用再乘</b>。沒單位的是比重，乘水的單位重。</p>
+<p>題目寫「水的單位重 9.8」就用 9.8，沒寫才用 9.81。</p>
+<div class="ask" data-ok="1"><p>題目說「油的單位重 8630 N/m³」，你要？</p><div><button>乘 9.81</button><button>直接用</button><button>除以 1000 再乘 9.81</button></div><p class="why">單位裡已經是 N，重力算進去了。再乘一次 $g$ 是這種題常見的失分。</p></div>
+</section>
+
+<section>
+<h2>2. 錶壓：從大氣壓開始數</h2>
+<p>你現在就被大氣壓著，每平方公尺約 101 kN，但是沒感覺，因為四面八方都一樣。所以工程上乾脆把大氣壓當成 0，只算<b class="h">多出來的</b>，叫錶壓。</p>
+<div class="fig" id="gage" data-alt="壓力的高低尺：絕對零壓在最下面，大氣壓在中間，錶壓從大氣壓往上或往下量"></div>
+<p>$$\v{\text{絕對壓}}=\text{大氣壓}+\h{\text{錶壓}}$$</p>
+<p>錶壓可以是負的，叫真空。<b>「真空 30 kPa」就是錶壓 $-30$ kPa</b>。絕對壓不會是負的，最低就是 0。</p>
+<p>閘門、壓力計都用錶壓就好，因為門外、開口那邊也是大氣，兩邊抵消。題目<b>指定絕對壓</b>，或問<b>空蝕、氣體體積</b>時，才換成絕對壓。</p>
+<div class="ask" data-ok="0"><p>水箱的蓋子打開，水面的錶壓是？</p><div><button>0</button><button>101.3 kPa</button><button>要看水多深</button></div><p class="why">水面碰到的就是大氣，沒有多出來。以後看到「開口」「通大氣」，就寫 $p=0$。</p></div>
+</section>
+
+<section>
+<h2>3. 跟著做一題</h2>
+<p><b>開口油桶，油的比重 0.85，油深 2 m。大氣壓 101.3 kPa。求桶底的錶壓與絕對壓。</b></p>
+<p>每一步先自己想，再打開。</p>
+<ol class="steps">
+<li><p>先把比重換成單位重。</p><p class="pen">$\gamma=0.85\times9.81=8.34$ kN/m³</p></li>
+<li><p>找一個壓力已知的地方出發。開口，所以油面錶壓是 0。</p><p class="pen">油面通大氣，$p=0$（錶壓）</p></li>
+<li><p>往下 2 m，就加 $\gamma h$。</p><p class="pen">$p=0+8.34\times2=16.7$ kPa</p></li>
+<li><p>題目還要絕對壓，加上大氣壓。答案要寫清楚是哪一種。</p><p class="pen">$16.7+101.3=118.0$ kPa（絕對壓）</p></li>
+</ol>
+</section>
+
+<section>
+<h2>4. 換你算</h2>
+<p>拿計算機算完再填。填錯會告訴你可能錯在哪。</p>
+<div class="num" data-ans="12.36" data-u="kN/m³" data-err="1.26|這是密度，還沒乘 g。;0.128|是乘 g，不是除以 g。"><p><b>第一題</b>　甘油密度 1260 kg/m³，單位重是多少？</p><p class="why">$1260\times9.81=12361$ N/m³ $=12.36$ kN/m³。</p></div>
+<div class="num" data-ans="71.3" data-u="kPa（絕對壓）" data-err="131.3|真空是比大氣壓少，要用減的。;-30|這是錶壓，題目問絕對壓。"><p><b>第二題</b>　真空表讀數 30 kPa，大氣壓 101.3 kPa。絕對壓是多少？</p><p class="why">真空 30 就是錶壓 $-30$：$101.3-30=71.3$ kPa。</p></div>
+<div class="num" data-ans="101.4" data-u="kPa（錶壓）" data-err="7.456|用成水的單位重了，還要乘比重 13.6。;10.336|忘了乘 9.81。"><p><b>第三題</b>　水銀比重 13.6，上面開口，水銀柱高 0.76 m。底部的錶壓？</p><p class="why">$13.6\times9.81\times0.76=101.4$ kPa，正好是一個大氣壓。所以氣壓計的水銀柱是 76 公分高。</p></div>
+<p>今晚到這裡。明晚：<a href="教材2-往下就加.html">第 2 晚：往下就加</a>。</p>
+<p style="font-size:.8em;opacity:.65">例題與練習題的解答狀態：雙模型一致（Claude、Codex 各自計算）。</p>
+</section>
+</main>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script src="../../read.js"></script>
+<script>
+book()
+const n1 = x => x.toFixed(1).replace('-', '−'), n2 = x => x.toFixed(2).replace('-', '−'), G = 9.81, WA = '#2f7fb0', OIL = '#b98a35', HG = '#9aa7b8'
+const line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash }), tube = (P, k, w) => { c.save(); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); P.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); c.restore() }
+const NAME = [[.68, '汽油'], [.85, '油'], [1, '水'], [1.03, '海水'], [1.26, '甘油'], [13.6, '水銀']]
+fig('sg', {
+  h: 420, vars: { s: ['比重', 0, 5, 1, 4, s => `${NAME[s][0]}（${NAME[s][1]}）`] },
+  out: ({ s }) => { const g = NAME[s][0]; return `單位重 ${g} × 9.81 ＝ <b class="p">${n2(g * G)} kN/m³</b>，密度 ${Math.round(g * 1000)} kg/m³` },
+  draw({ s }) {
+    const [g, name] = NAME[s], k = Math.min(230, 310 / g), y = 356; line([60, y], [740, y], LINE, 4); box(170, y - k, 130, k, { fill: s < 2 ? OIL : s === 5 ? HG : s === 4 ? '#8f7fc0' : WA })
+    for (let q = 0; q < g - 1e-9; q++) { const u = Math.min(1, g - q); box(500, y - (q + u) * k, 130, u * k - 1.5, { fill: WA }) } text(235, y + 34, `1 m 的${name}`, { size: 27 }); text(565, y + 34, `${g} m 的水`, { size: 27, color: GOLD }); text(400, y - 60, '一樣重', { size: 27, color: DIM })
+  }
+})
+fig('gage', {
+  h: 430, vars: { p: ['錶壓', -100, 150, 1, 60, p => `${String(p).replace('-', '−')} kPa`] },
+  out: ({ p }) => `101.3 ${p < 0 ? '−' : '＋'} <b class="h">${Math.abs(p)}</b> ＝ 絕對壓 <b class="v">${n1(101.3 + p)} kPa</b>`,
+  draw({ p }) {
+    const Y = q => 396 - q * 1.42, a = Y(101.3), y = Y(101.3 + p); line([60, 396], [740, 396], DIM, 4); line([60, a], [740, a], BLUE, 3, [10, 7]); text(70, a - 22, '大氣壓', { size: 26, color: BLUE, align: 'left' }); text(70, 374, '完全沒有壓力', { size: 26, color: DIM, align: 'left' })
+    box(330, y, 70, 396 - y, { fill: '#7ee0a055', stroke: GREEN }); if (Math.abs(p) > 5) arrow(470, a, 470, y, PINK, 12); line([330, y], [520, y], INK, 4); text(365, Math.min(372, (y + 396) / 2), '絕對', { size: 25 }); text(500, (a + y) / 2, p < 0 ? '真空（負的錶壓）' : p ? '錶壓' : '', { size: 27, color: PINK, align: 'left' })
+  }
+})
+</script>
+</html>

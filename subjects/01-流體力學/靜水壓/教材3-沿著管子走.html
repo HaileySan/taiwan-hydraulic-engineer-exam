@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 晚：沿著管子走｜流體力學第 1 週</title>
+<body>
+<main>
+<h1>第 3 晚：沿著管子走</h1>
+<p class="lead">約 20 分鐘。壓力計看起來管子彎來彎去，做法只有一種：<b>從一端走到另一端，往下加、往上減</b>。</p>
+<div class="num" data-ans="25.51" data-u="kPa" data-err="29.43|油那 2 m 也用水的單位重了。;15.70|還沒加水那 1 m。"><p><b>先回想昨晚</b>　開口水箱，2 m 的油（比重 0.8）浮在 1 m 的水上。箱底壓力？</p><p class="why">油：$0.8\times9.81\times2=15.70$；水：$9.81$。加起來 25.51 kPa。</p></div>
+
+<section>
+<h2>1. 跟著點走一趟</h2>
+<p>A 管裡是水，接一根 U 形管，下面裝水銀，右邊開口通大氣。右邊的水銀被推得比較高，表示 A 管有壓力。多大？</p>
+<div class="fig" id="walk" data-alt="A 管接 U 形水銀壓力計，一個點沿管子走，旁邊的長條顯示壓力"></div>
+<p>按 ▶ 看點走完全程。右邊長條就是那一點的壓力：<b class="p">往下走變大</b>，<b class="g">往上走變小</b>，橫著走不變。走到開口，剛好變成 0。</p>
+<p>所以從 A 出發，一路記帳，最後等於 0，就能倒推出 $p_A$。</p>
+</section>
+
+<section>
+<h2>2. 抄近路：同一種液體，同高就跳過去</h2>
+<p>水銀往下走到底，再往上走回來，同一段加了又減，白走。所以可以<b>在水銀裡直接橫著跳到對面同一個高度</b>。</p>
+<p>剛才那張圖，只剩三步：</p>
+<table><tr><th>走哪裡</th><th>方向</th><th>記帳</th></tr>
+<tr><td>水，A 管到左邊水銀面</td><td>往下 0.3 m</td><td>$+9.81\times0.3$</td></tr>
+<tr><td>水銀裡，橫著跳到右邊</td><td>同高</td><td>不變</td></tr>
+<tr><td>水銀，到右邊水銀面</td><td>往上 0.2 m</td><td>$-133.4\times0.2$</td></tr></table>
+<p>最後走到開口，壓力是 0：</p>
+<p>$$p_A+\p{2.94}-\g{26.68}=0$$</p>
+<p>所以 $p_A=23.7$ kPa，跟圖上的長條一樣。整理成一條，每一題都用它：</p>
+<p>$$\text{終點}=\text{起點}+\p{\text{往下的 }\gamma h}-\g{\text{往上的 }\gamma h}$$</p>
+<p>管子往上繞一大圈再下來，也一樣：同一種液體裡，<b>只看起點和終點差多高</b>，中間爬多高不重要。</p>
+<div class="ask" data-ok="0"><p>兩點一樣高。哪一種可以直接橫著跳？</p><div><button>水銀到水銀</button><button>水到水銀</button><button>同高都行</button></div><p class="why">昨晚的三個條件：不動、相連、中間是同一種液體。</p></div>
+</section>
+
+<section>
+<h2>3. 兩根水管比壓力：為什麼要減掉水</h2>
+<p>兩根水管一樣高，中間用水銀比壓力差。上面的水兩邊一樣長，抵消；真正不同的，只有<b>中間那一截</b>。</p>
+<div class="fig" id="diff" data-alt="兩根同高的水管，用 U 形管比較壓力差，中間一截左邊是水、右邊是水銀"></div>
+<p>同樣一截高度，<b class="p">右邊是水銀</b>，<b class="g">左邊是水</b>。差多少，就是兩種液體的單位重差多少：</p>
+<p>$$p_A-p_B=(\p{\gamma_m}-\g{\gamma})\,\Delta h$$</p>
+<p>這條只在<b>兩根管子一樣高、裝同一種液體</b>時才能用。其他情形不要套，照第 1 節慢慢走最安全。</p>
+</section>
+
+<section>
+<h2>4. 跟著做一題</h2>
+<p><b>A 管是水，B 管是油（比重 0.85），中間是水銀。尺寸如圖，A 管壓力 20 kPa。求 B 管壓力。</b></p>
+<div class="fig" id="ex" data-alt="A 水管經水銀 U 形管接到 B 油管，標出三段高度：往下 0.5 公尺、往下 0.1 公尺、往上 0.4 公尺"></div>
+<ol class="steps">
+<li><p>先把三種液體換成單位重。</p><p class="pen">$\gamma_w=9.81$ kN/m³<br>$\gamma_m=13.6\times9.81=133.4$ kN/m³<br>$\gamma_o=0.85\times9.81=8.34$ kN/m³</p></li>
+<li><p>用手指從 A 走到 B，把每一段的方向唸出來：水往下 0.5，水銀往下 0.1，油往上 0.4。</p></li>
+<li><p>先只寫式子，不代數字。往下加，往上減。</p><p class="pen">$p_B=p_A+\gamma_w(0.5)$<br>$+\gamma_m(0.1)-\gamma_o(0.4)$</p></li>
+<li><p>代數字。</p><p class="pen">$p_B=20+4.91+13.34-3.34$<br>$=34.9$ kPa（錶壓）</p></li>
+<li><p>檢查方向：右邊的水銀面被壓得比較低，表示 B 推得比較用力，所以 $p_B$ 要比 20 大。對。</p></li>
+</ol>
+<p>寫完再拉滑桿對一次。第 3 步那一行最值錢：正負號都對，就算後面按錯計算機，通常也還拿得到不少分數。</p>
+</section>
+
+<section>
+<h2>5. 換你算</h2>
+<p>這三題故意不給圖。<b>先在紙上畫出管子</b>，標好高度，再走一趟。</p>
+<div class="num" data-ans="12.36" data-u="kPa" data-err="13.34|忘了減掉左邊那一截的水。;14.32|是相減，不是相加。"><p><b>第一題</b>　兩根同高的水管，用水銀壓力計相連，水銀面差 0.1 m。壓力差多少？</p><p class="why">$(133.4-9.81)\times0.1=12.36$ kPa。</p></div>
+<div class="num" data-ans="2.45" data-u="kPa" data-err="30.9|這題沒有水銀。中間是空氣，很輕，當成 0。"><p><b>第二題</b>　兩根同高的水管，上面用倒 U 形管相連，頂部是空氣。兩邊水面差 0.25 m。壓力差多少？</p><p class="why">空氣的重量不計，兩邊水面的壓力一樣。差的就是 0.25 m 的水：$9.81\times0.25=2.45$ kPa，水面高的那邊壓力大。</p></div>
+<div class="num" data-ans="-19.23" data-u="kPa（錶壓）" data-err="-13.34|水那 0.6 m 也要記進去。;-7.46|水那 0.6 m 是往下走，要加，不是減。;7.46|右邊水銀面比較低，所以水銀也是往下走，要加。"><p><b>第三題</b>　A 管裡是水，往下 0.6 m 到左邊水銀面。這次右邊的水銀面比左邊<b>低</b> 0.1 m，上面開口。A 管的錶壓？</p><p class="why">兩段都是往下：$p_A+9.81\times0.6+133.4\times0.1=0$，所以 $p_A=-19.23$ kPa。負的，A 管是真空，把水銀吸上來了。</p></div>
+<p>今晚學的，夠寫 104 年第一題。週末再寫。</p>
+<p>明晚：<a href="教材4-閘門.html">第 4 晚：閘門，多大力、在哪裡</a>。</p>
+<p style="font-size:.8em;opacity:.65">例題與練習題的解答狀態：雙模型一致（Claude、Codex 各自計算）。</p>
+</section>
+</main>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script src="../../read.js"></script>
+<script>
+book()
+const n1 = x => x.toFixed(1).replace('-', '−'), n2 = x => x.toFixed(2).replace('-', '−'), G = 9.81, WA = '#2f7fb0', OIL = '#b98a35', HG = '#9aa7b8'
+const line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash }), tube = (P, k, w) => { c.save(); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); P.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); c.restore() }
+const Z = z => 74 - z * 640, WP = [[130, 0], [230, 0], [230, -.3], [230, -.45], [430, -.45], [430, -.1]].map(([x, z]) => [x, z]), PA = 13.6 * G * .2 - G * .3
+fig('walk', {
+  h: 440, play: 's', vars: { s: ['走到哪', 0, 1, .005, 0, s => `${Math.round(s * 100)}%`] },
+  out: ({ s }) => { const [, z, i, p] = walk(s); return `${['水，橫著走', '水，往下：加', '水銀，往下：加很多', '水銀，橫著走', '水銀，往上：減很多'][i]}　壓力 <b class="p">${n1(p).replace('−0.0', '0.0')} kPa</b>` },
+  draw({ s }) {
+    const Q = WP.map(([x, z]) => [x, Z(z)]); tube([[100, Z(0)], ...Q.slice(1, 5), [430, 30]], '#c9d3df', 46); tube([[100, Z(0)], ...Q.slice(1, 5), [430, 30]], '#0c1420', 36); tube([[100, Z(0)], Q[1], Q[2]], WA, 36); tube(Q.slice(2), HG, 36); dot(100, Z(0), 40, '#c9d3df'); dot(100, Z(0), 34, WA); text(100, Z(0), 'A', { size: 32 })
+    line([150, Z(-.3)], [500, Z(-.3)], '#ffffff66', 2, [8, 8]); line([330, Z(-.1)], [500, Z(-.1)], '#ffffff66', 2, [8, 8]); arrow(170, Z(0) + 34, 170, Z(-.3) - 3, DIM, 3); text(154, Z(-.17), '0.3 m', { size: 25, align: 'right' }); arrow(480, Z(-.3), 480, Z(-.1) + 3, DIM, 3); text(494, Z(-.2), '0.2 m', { size: 25, align: 'left' }); text(462, 46, '開口', { size: 25, color: DIM, align: 'left' }); text(330, Z(-.45) - 40, '水銀', { size: 25 })
+    const [x, z, , p] = walk(s); box(640, 400 - p * 6.6, 70, p * 6.6, { fill: '#ffd166aa', stroke: GOLD }); line([610, 400], [740, 400], DIM, 4); text(675, 386 - p * 6.6 - 8, n1(Math.abs(p)), { size: 28, color: GOLD }); dot(x, Z(z), 14, PINK); dot(x, Z(z), 5, INK)
+  }
+})
+function walk(s) { const L = WP.slice(1).map(([x, z], i) => Math.hypot(x - WP[i][0], (z - WP[i][1]) * 640)), T = L.reduce((a, b) => a + b); let d = s * T, p = PA; for (let i = 0; i < L.length; i++) { const [x, z] = WP[i], [X, Y] = WP[i + 1], g = i < 2 ? G : 13.6 * G; if (d <= L[i] || i === L.length - 1) { const t = Math.min(1, d / L[i]); return [lerp(x, X, t), lerp(z, Y, t), i, p - g * (Y - z) * t] } d -= L[i]; p -= g * (Y - z) } }
+fig('ex', {
+  h: 450, vars: { n: ['走到', 0, 3, 1, 0, n => ['A 管', '左邊水銀面', '右邊水銀面', 'B 管'][n]] },
+  out: ({ n }) => ['A 管 <b>20.0 kPa</b>，下一段？', '水往下 0.5：<b class="p">＋4.9</b>，到 24.9', '水銀往下 0.1：<b class="p">＋13.3</b>，到 38.2', '油往上 0.4：<b class="g">−3.3</b>，到 <b>34.9 kPa</b>'][n],
+  draw({ n }) {
+    const Y = z => 64 - z * 430, a = 270, b = 530; tube([[130, Y(0)], [a, Y(0)], [a, Y(-.78)], [b, Y(-.78)], [b, Y(-.2)], [670, Y(-.2)]], '#c9d3df', 48); tube([[130, Y(0)], [a, Y(0)], [a, Y(-.5)]], WA, 38); tube([[a, Y(-.5)], [a, Y(-.78)], [b, Y(-.78)], [b, Y(-.6)]], HG, 38); tube([[b, Y(-.6)], [b, Y(-.2)], [670, Y(-.2)]], OIL, 38)
+    for (const [x, z, t, k] of [[120, 0, 'A', WA], [680, -.2, 'B', OIL]]) { dot(x, Y(z), 42, '#c9d3df'); dot(x, Y(z), 36, k); text(x, Y(z), t, { size: 32 }) } text(400, Y(-.78) - 42, '水銀', { size: 26 }); text(200, Y(0) - 40, '水', { size: 26 }); text(606, Y(-.2) - 40, '油', { size: 26 })
+    line([a - 90, Y(-.5)], [456, Y(-.5)], '#ffffff66', 2, [8, 8]); line([400, Y(-.6)], [b + 90, Y(-.6)], '#ffffff66', 2, [8, 8]); const D = (x, p, q, t, on, col, r) => { arrow(x, Y(p), x, Y(q), on ? col : DIM, on ? 8 : 3); text(x + (r ? 18 : -18), (Y(p) + Y(q)) / 2, t, { size: 26, color: on ? col : INK, align: r ? 'left' : 'right' }) }
+    D(196, -.07, -.5, '0.5 m', n > 0, GOLD); D(432, -.5, -.6, '0.1 m', n > 1, GOLD); D(604, -.6, -.32, '0.4 m', n > 2, BLUE, 1); line([590, Y(-.2)], [636, Y(-.2)], '#ffffff66', 2, [6, 6]); const [x, z] = [[120, 0], [a, -.5], [b, -.6], [680, -.2]][n]; if (n % 3) { dot(x, Y(z), 13, PINK); dot(x, Y(z), 5, INK) } else { c.beginPath(); c.arc(x, Y(z), 40, 0, 7); c.strokeStyle = PINK; c.lineWidth = 6; c.stroke() }
+  }
+})
+fig('diff', {
+  h: 440, vars: { d: ['水銀面差 Δh', .05, .4, .01, .2, d => `${n2(d)} m`] }, out: ({ d }) => `（133.4 − 9.8）× ${n2(d)} ＝ A 比 B 大 <b class="h">${n1(12.6 * G * d)} kPa</b>`,
+  draw({ d }) {
+    const k = 520, l = 244 + d * k / 2, r = 244 - d * k / 2, xl = 270, xr = 530, y = 84; for (const [x, a, n] of [[xl, 130, 'A'], [xr, 670, 'B']]) { tube([[a, y], [x, y], [x, 250]], '#c9d3df', 50) } tube([[xl, 200], [xl, 396], [xr, 396], [xr, 200]], '#c9d3df', 50); tube([[130, y], [xl, y], [xl, l]], WA, 38); tube([[670, y], [xr, y], [xr, r]], WA, 38); tube([[xl, l], [xl, 396], [xr, 396], [xr, r]], HG, 38)
+    box(xl - 19, r, 38, l - r, { fill: BLUE }); box(xr - 19, r, 38, l - r, { fill: GOLD }); for (const q of [l, r]) line([200, q], [600, q], '#ffffff88', 2, [8, 8]); for (const [a, n] of [[130, 'A'], [670, 'B']]) { dot(a, y, 44, '#c9d3df'); dot(a, y, 38, WA); text(a, y, n, { size: 32 }) } text(196, 244, '水', { size: 28, color: BLUE, align: 'right' }); text(604, 244, '水銀', { size: 28, color: GOLD, align: 'left' }); text(400, 244, 'Δh', { size: 30, math: true })
+  }
+})
+</script>
+</html>

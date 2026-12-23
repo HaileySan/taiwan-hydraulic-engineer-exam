@@ -1,5 +1,7 @@
 // 圖解讀本的共用引擎：一頁分很多節，每節一張可以拉的圖。要先載入 anim.js、lens.js（借用畫圖工具）。
 // 圖：fig('id', { h, vars: { 名稱: [標籤, 最小, 最大, 間隔, 起始, 顯示函式] }, play: '會自己跑的變數', live: 會動, draw(v, 秒), out(v) → 圖下面那行字 })
+// 跟著做：<ol class="steps"><li>…<p class="pen">寫在卷上的那行</p></li></ol>，一次打開一步。
+// 自己算：<div class="num" data-ans="12.36" data-u="kN/m³" data-err="1.26|忘了乘 g;…"><p>題目</p><p class="why">解法</p></div>，差 1% 內算對，打中常見錯的數字會說錯在哪。
 // 算式寫 $…$（行內）或 $$…$$（獨立一行）。支援 \frac \sqrt \int \sum \partial、希臘字母、上下標、\text{}，\p \g \h \v \o{} 上色。
 glow = true
 const GK = { alpha: 'α', gamma: 'γ', delta: 'δ', Delta: 'Δ', theta: 'θ', mu: 'μ', pi: 'π', rho: 'ρ', tau: 'τ', omega: 'ω', partial: '∂', int: '∫', sum: '∑', times: '×', cdot: '·', approx: '≈', Rightarrow: '⇒', to: '→', le: '≤', ne: '≠', div: '÷', infty: '∞', dots: '…' }
@@ -67,6 +69,9 @@ button{font:inherit;color:inherit;background:#22304a;border:0;border-radius:12px
 .use{border-left:3px solid ${BLUE};padding:2px 0 2px 16px;color:#cfe3f2}.use::before{content:"用在流體";display:block;color:${BLUE};font-size:15px;font-weight:650}
 .ask{background:#182236;border-radius:16px;padding:14px 18px 16px;margin:22px 0}.ask p:first-child{margin-top:0;font-weight:600}.ask div{display:flex;flex-wrap:wrap;gap:10px}.ask button{flex:1 1 130px}.ask .yes{background:#2f8f6b}.ask .no{background:#5a4048}.ask .why{display:none;margin-bottom:0}.ask.done .why{display:block}
 .plan{display:grid;gap:8px;margin:18px 0;padding:0;list-style:none}.plan a{display:block;background:#182236;border-radius:12px;padding:10px 16px;text-decoration:none;color:inherit}.plan a:hover{background:#22304a}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:17px;line-height:1.55}th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid #243044;vertical-align:top}th{color:${DIM};font-weight:500;font-size:15px}
+ol.steps{padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;padding:4px 0 4px 46px;position:relative;margin:14px 0}.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:${GOLD};color:${BG};font-weight:700;display:grid;place-content:center;line-height:1}.steps li>:first-child{margin-top:4px}
+.pen{background:#f4efe3;color:#1e2a38;border-radius:10px;padding:8px 14px 10px;overflow-x:auto}.pen::before{content:"寫在卷上";display:block;font-size:13px;color:#77808a;line-height:1.5}.pen b{color:#1e2a38}.pen math[display=block]{font-size:1.2em;margin:4px 0;text-align:left}
+.num{background:#182236;border-radius:16px;padding:14px 18px 16px;margin:22px 0}.num p:first-child{margin-top:0}.num form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.num input{font:inherit;width:130px;min-height:46px;border-radius:12px;border:2px solid #3a4b68;background:#0c1420;color:#fff;padding:2px 14px}.num .say{margin:10px 0 0;min-height:1.8em}.num .why{display:none;margin-bottom:0;border-top:1px solid #2d3a50;padding-top:10px}.num.done .why{display:block}.num .show{background:none;color:${GOLD};padding:4px 8px}.num.done .show{display:none}
 details{background:#182236;border-radius:12px;padding:6px 16px;margin:10px 0}summary{cursor:pointer;min-height:40px;line-height:40px;color:${GOLD}}
 math{font-size:1.12em;font-family:"STIX Two Math","Cambria Math",math}.nb{white-space:nowrap}mfrac{math-style:normal}.nb mfrac{font-size:.86em}math[display=block]{font-size:1.4em;margin:18px 0;overflow-x:auto;overflow-y:hidden;padding:4px 0}mtext{font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;font-size:.8em}
 nav{position:sticky;top:0;z-index:2;background:${BG}f2;border-bottom:1px solid #243044;display:flex;gap:4px;justify-content:safe center;padding:7px 8px;overflow-x:auto;scrollbar-width:none}nav a{flex:0 0 38px;height:36px;display:grid;place-content:center;border-radius:9px;color:${DIM};text-decoration:none;font-size:16px;background:#182236}nav a.seen{color:${GREEN}}nav a.here{background:${GOLD};color:${BG};font-weight:700}
@@ -85,6 +90,20 @@ nav{position:sticky;top:0;z-index:2;background:${BG}f2;border-bottom:1px solid #
   const onscroll = () => { const m = innerHeight * .4; let at = -1; sec.forEach((s, k) => { const r = s.getBoundingClientRect(); if (r.top < m) at = k; if (r.bottom < innerHeight + 40 && r.top < m && !seen.has(k)) { seen.add(k); nav.children[k].classList.add('seen'); try { localStorage[key] = JSON.stringify([...seen]) } catch { } } }); [...nav.children].forEach((a, k) => a.classList.toggle('here', k === at)); if (at >= 0) nav.scrollLeft = nav.children[at].offsetLeft - innerWidth / 2 }
   addEventListener('scroll', onscroll, { passive: true }); onscroll()
   for (const q of main.querySelectorAll('.ask')) q.querySelectorAll('button').forEach((b, k, all) => b.onclick = () => { if (q.classList.contains('done')) return; q.classList.add('done'); all[+q.dataset.ok].classList.add('yes'); if (k !== +q.dataset.ok) b.classList.add('no') })
+  for (const s of main.querySelectorAll('.steps')) {
+    const li = [...s.children], b = document.createElement('button'); let n = 1; const put = () => { li.forEach((e, k) => e.hidden = k >= n); b.textContent = `想好了，看第 ${n + 1} 步（共 ${li.length} 步）`; b.hidden = n >= li.length }
+    s.after(b); b.onclick = () => { n++; put(); li[n - 1].scrollIntoView({ block: 'nearest' }) }; put()
+  }
+  for (const q of main.querySelectorAll('.num')) {
+    const { ans, u, err } = q.dataset, why = q.querySelector('.why'), near = (a, b) => Math.abs(a - b) <= Math.abs(b) * .01 + 1e-9
+    why.insertAdjacentHTML('beforebegin', `<form><input type="text" inputmode="text" autocomplete="off" aria-label="你的答案"><span>${u}</span><button>對答案</button><button type="button" class="show">看解法</button></form><p class="say" role="status"></p>`)
+    const f = q.querySelector('form'), say = q.querySelector('.say'); f.querySelector('.show').onclick = () => q.classList.add('done')
+    f.onsubmit = e => {
+      e.preventDefault(); const x = parseFloat(f.querySelector('input').value.replace(/[−－]/, '-').replace(/,/g, '')); if (isNaN(x)) return say.textContent = '先填一個數字。'
+      if (near(x, +ans)) { q.classList.add('done'); say.innerHTML = '<b class="v">對。</b>'; return } const hit = (err || '').split(';').map(t => t.split('|')).find(t => near(x, +t[0]))
+      say.innerHTML = '<b class="h">還不對。</b>' + (hit ? hit[1] : near(x, ans * 1000) || near(x, ans / 1000) ? '數字對，單位差 1000 倍。' : near(-x, +ans) ? '大小對，正負號反了。' : '先檢查單位，再檢查每一段是加還是減。')
+    }
+  }
   // 會動的圖只在看得到時跑
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, io = new IntersectionObserver(es => es.forEach(e => { FIG.find(f => f.el === e.target).on = e.isIntersecting }))
   FIG.forEach(f => { f.sync(); io.observe(f.el) }); addEventListener('resize', () => FIG.forEach(f => f.paint(performance.now() / 1000)))

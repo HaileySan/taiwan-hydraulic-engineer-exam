@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 晚：閘門，多大力、在哪裡｜流體力學第 1 週</title>
+<body>
+<main>
+<h1>第 4 晚：閘門，多大力、在哪裡</h1>
+<p class="lead">約 20 分鐘。閘門題只問兩件事：<b>水總共推多大力，這支力放在哪裡</b>。兩個都有了，對鉸鏈取力矩就結束。</p>
+<div class="num" data-ans="34.43" data-u="kPa" data-err="29.43|忘了水面上的 5 kPa。;24.43|空氣是正的，要加。"><p><b>先回想第 2 晚</b>　密閉水箱，水面上空氣錶壓 5 kPa。水面下 3 m 的壓力？</p><p class="why">$5+9.81\times3=34.43$ kPa。</p></div>
+
+<section>
+<h2>1. 把壓力圖切成兩塊</h2>
+<p>閘門上緣淺、壓力小；下緣深、壓力大。整片壓力是一個梯形。拉第三支滑桿，把它切開。</p>
+<div class="fig" id="gate" data-alt="垂直閘門上的梯形水壓，可切成長方形與三角形兩塊"></div>
+<ul class="plan"><li><b class="p">長方形</b>　上緣的壓力，整片都有。力在<b>正中間</b></li><li><b class="g">三角形</b>　往下多出來的。力在<b>離底部三分之一</b></li></ul>
+<p>每一塊的力，都是「壓力圖的面積 × 門寬」。門高 $H$、寬 $b$、上緣在水面下 $s$：</p>
+<p>$$\p{F_1=(\gamma s)\times H\times b}$$</p>
+<p>$$\g{F_2=\frac{1}{2}(\gamma H)\times H\times b}$$</p>
+<p>上緣剛好在水面時，長方形不見，只剩三角形。</p>
+</section>
+
+<section>
+<h2>2. 對鉸鏈取力矩</h2>
+<p>鉸鏈自己也會出力，但是不知道多大。<b>對鉸鏈取力矩</b>，它的力臂是 0，就消失了。</p>
+<div class="fig" id="arm" data-alt="閘門的兩支水壓合力，到鉸鏈的力臂，以及另一端需要的力"></div>
+<p>$$F\times H=\p{F_1a_1}+\g{F_2a_2}$$</p>
+<p>把鉸鏈從上面換到下面，力臂要<b>從鉸鏈重新量</b>。三角形離底部三分之一，所以離上緣是三分之二。最多人錯在這裡。</p>
+<div class="ask" data-ok="1"><p>門高 3 m，水面在上緣，鉸鏈在上緣。水的合力離鉸鏈多遠？</p><div><button>1 m</button><button>2 m</button><button>1.5 m</button></div><p class="why">只有三角形，離底部 1 m，所以離上緣的鉸鏈是 2 m。</p></div>
+</section>
+
+<section>
+<h2>3. 課本的公式什麼時候用</h2>
+<p>$$F=\gamma h_cA$$</p>
+<p>$$y_p=y_c+\frac{I_c}{y_cA}$$</p>
+<p>形心的壓力乘面積，就是合力；位置比形心再低一點。直立的門，$h_c$ 和 $y_c$ 是同一個數。長方形的形心在正中間，$I_c=\frac{bh^3}{12}$。</p>
+<table><tr><th>門的形狀</th><th>建議</th></tr><tr><td>長方形</td><td>切兩塊，不用背公式</td></tr><tr><td>三角形、圓形</td><td>用公式，因為每一條的寬度不一樣</td></tr></table>
+<p>用公式有一個陷阱：<b>$y_c$ 和 $y_p$ 要從「壓力是 0 的水面」量起</b>。水面上有氣壓時，就是第 2 晚的假想水面，先抬高 $\frac{p_0}{\gamma}$。</p>
+<p>切兩塊就沒有這個問題：水面上的氣壓，直接加進長方形那一塊。</p>
+</section>
+
+<section>
+<h2>4. 跟著做一題</h2>
+<p><b>垂直閘門高 2 m、寬 1.5 m，上緣在水面下 1 m，鉸鏈在上緣。門外是大氣。在下緣要用多大的力，才能把門關住？</b></p>
+<ol class="steps">
+<li><p>畫門，標上緣和下緣的壓力。</p><p class="pen">上緣 $9.81\times1=9.81$ kPa<br>下緣 $9.81\times3=29.43$ kPa</p></li>
+<li><p>切兩塊，算力。三角形的底邊是「多出來的」壓力：$29.43-9.81=19.62$。</p><p class="pen">$F_1=9.81\times2\times1.5=29.43$ kN<br>$F_2=\frac{1}{2}\times19.62\times2\times1.5=29.43$ kN</p></li>
+<li><p>量力臂，從上緣的鉸鏈量起。</p><p class="pen">$a_1=1$ m<br>$a_2=2\times\frac{2}{3}=1.333$ m</p></li>
+<li><p>對鉸鏈取力矩。</p><p class="pen">$F\times2=29.43\times1+29.43\times1.333$<br>$F\times2=68.67$<br>$F=34.3$ kN，由門外往水的方向推</p></li>
+<li><p>檢查：水總共推 58.9 kN。合力偏下面，下緣要分到一半多一點。34.3 比 29.4 大，合理。</p></li>
+</ol>
+<p>把第 2 節的圖拉到「水面下 1 m、鉸鏈在上緣」，會看到一樣的數字。</p>
+</section>
+
+<section>
+<h2>5. 換你算</h2>
+<div class="num" data-ans="29.43" data-u="kN" data-err="44.15|合力不在正中間，三角形離底部三分之一。;58.86|這是把力臂量成 2 m。鉸鏈在下緣，力臂是 1 m。;88.29|這是水的合力，還要取力矩。"><p><b>第一題</b>　垂直閘門高 3 m、寬 2 m，水面在上緣，鉸鏈在下緣。上緣要用多大的力頂住？</p><p class="why">合力 $\frac{1}{2}\times29.43\times3\times2=88.29$ kN，離鉸鏈 1 m。$F\times3=88.29\times1$，$F=29.43$ kN。</p></div>
+<div class="num" data-ans="3.714" data-u="m" data-err="3.5|這是形心。合力要再低一點。;4|三分之二只能用在純三角形。門在水面下，是梯形。;0.214|這是比形心低多少，再加上形心的深度。"><p><b>第二題</b>　同一扇門（高 3 m、寬 2 m），上緣沉到水面下 2 m。合力在水面下幾公尺？填到小數第二位。</p><p class="why">形心 $2+1.5=3.5$ m，$I_c=\frac{2\times3^3}{12}=4.5$。多出 $\frac{4.5}{3.5\times6}=0.214$，所以是 3.71 m。</p></div>
+<div class="num" data-ans="4.64" data-u="kN" data-err="1.64|忘了水面上的 6 kPa。它整片都在推。;5.45|三角形那塊不在正中間，離鉸鏈是三分之一。;7.64|長方形那塊在正中間，離鉸鏈 0.5 m。;10.9|這是水的合力，還要取力矩。"><p><b>第三題</b>　密閉水箱，水面上的空氣 6 kPa。門高 1 m、寬 1 m，水面在上緣，鉸鏈在下緣。上緣要用多大的力頂住？</p><p class="why">長方形是空氣：$6\times1\times1=6$ kN，離鉸鏈 0.5 m。三角形是水：$\frac{1}{2}\times9.81=4.905$ kN，離鉸鏈 $\frac{1}{3}$ m。<br>$F\times1=3+1.635$，$F=4.64$ kN。</p></div>
+<h3>週末：三題考古題</h3>
+<p>題目在原卷第一題：<a href="../../../exams/109/流體力學.pdf">109 年</a>、<a href="../../../exams/104/流體力學.pdf">104 年</a>、<a href="../../../exams/106/流體力學.pdf">106 年</a>。</p>
+<p>拿白紙先寫，寫完才看下面的解題動畫。卡住 5 分鐘沒進展，就看動畫到那一步，再自己往下寫。</p>
+<ul class="plan"><li><a href="解題-109一.html"><b class="p">109 年第一題</b>　漏水的油桶，約 10 分鐘（第 2 晚）</a></li><li><a href="解題-104一.html"><b class="g">104 年第一題</b>　從 A 走到 B，約 20 分鐘（第 3 晚）</a></li><li><a href="解題-106一.html"><b class="h">106 年第一題</b>　頂住閘門，約 25 分鐘（第 4 晚）</a></li></ul>
+<p>寫完拍照給 agent，說「批改」。</p>
+<p style="font-size:.8em;opacity:.65">例題與練習題的解答狀態：雙模型一致（Claude、Codex 各自計算）。</p>
+</section>
+</main>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script src="../../read.js"></script>
+<script>
+book()
+const n1 = x => x.toFixed(1).replace('-', '−'), n2 = x => x.toFixed(2).replace('-', '−'), G = 9.81, WA = '#2f7fb0', OIL = '#b98a35', HG = '#9aa7b8'
+const line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash }), tube = (P, k, w) => { c.save(); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); P.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); c.restore() }
+const GX = 480, KM = 62
+fig('gate', {
+  h: 440, play: 'q', vars: { s: ['上緣在水面下', 0, 3, .1, 1, s => `${n1(s)} m`], H: ['門高', 2, 3, .1, 2.5, H => `${n1(H)} m`], q: ['切開', 0, 1, .01, 0, q => q < .5 ? '還沒' : '切成兩塊'] },
+  out: ({ s, H, q }) => { const a = G * s * H, b = G * H * H / 2; return q < .5 ? `門寬 1 m：合力 <b class="h">${n1(a + b)} kN</b>` : `<b class="p">長方形 ${n1(a)}</b> ＋ <b class="g">三角形 ${n1(b)}</b> ＝ ${n1(a + b)} kN` },
+  draw({ s, H, q }) {
+    const Y = z => 40 + z * KM, m = 5, a = s * G * m, b = (s + H) * G * m, y0 = Y(s), y1 = Y(s + H); box(30, 40, GX - 30, 400, { fill: '#2f7fb02e' }); line([30, 40], [GX, 40], BLUE, 4); text(60, 64, '水面', { size: 24, align: 'left' }); line([GX, 20], [GX, y0], '#5b6b80', 12); line([GX, y1], [GX, 440], '#5b6b80', 12)
+    const g = q * 26; path([[GX - 8 - a, y0], [GX - 8, y0], [GX - 8, y1], [GX - 8 - a, y1]], { fill: q ? '#ffd16688' : '#5bb8f566', close: true }); path([[GX - 8 - a - g, y0], [GX - 8 - a - g, y1], [GX - 8 - b - g, y1]], { fill: '#5bb8f566', close: true }); path([[GX - 8 - a - g, y0], [GX - 8 - b - g, y1]], { stroke: BLUE, w: 4 }); for (let i = 0; i < 6; i++) { const z = (i + .5) / 6, w = lerp(a, b, z); if (q < .02) arrow(GX - 8 - w, lerp(y0, y1, z), GX - 10, lerp(y0, y1, z), BLUE, 4) } box(GX - 6, y0, 12, y1 - y0, { fill: '#e0a566' })
+    const A = s * H, B = H * H / 2, c1 = s + H / 2, c2 = s + H * 2 / 3, cc = (A * c1 + B * c2) / (A + B), L = f => 30 + f * 9; fade(1 - q * 2, () => { arrow(GX + 14, Y(cc), GX + 14 + L(A + B), Y(cc), PINK, 13); text(GX + 26, Y(cc) - 30, '合力', { size: 27, color: PINK, align: 'left' }) }); fade(q * 2 - 1, () => { if (s) { arrow(GX + 14, Y(c1), GX + 14 + L(A), Y(c1), GOLD, 11); text(GX + 26, Y(c1) - 26, '長方形：正中間', { size: 25, color: GOLD, align: 'left' }) } arrow(GX + 14, Y(c2), GX + 14 + L(B), Y(c2), BLUE, 11); text(GX + 26, Y(c2) + 28, '三角形：離底 ⅓', { size: 25, color: BLUE, align: 'left' }) })
+  }
+})
+fig('arm', {
+  h: 430, vars: { s: ['上緣在水面下', 0, 3, .1, 2, s => `${n1(s)} m`], t: ['鉸鏈', 0, 1, 1, 1, t => t ? '在下緣' : '在上緣'] },
+  out: ({ s, t }) => { const a = G * s * 3, b = G * 3, x = t ? 2 / 3 : 4 / 3; return `<b class="p">${n1(a)}</b>×1 ＋ <b class="g">${n1(b)}</b>×${n2(x)} ＝ ${n1(a + b * x)}，除以 2 ＝ <b class="h">${n1((a + b * x) / 2)} kN</b>` },
+  draw({ s, t }) {
+    const y0 = 80, k = 135, Y = z => y0 + z * k, x = 380, h = t ? Y(2) : Y(0), f = t ? Y(0) : Y(2); box(30, 24, x - 30, 390, { fill: '#2f7fb02e' }); line([x, 24], [x, Y(0)], '#5b6b80', 12); line([x, Y(2)], [x, 414], '#5b6b80', 12); box(x - 7, Y(0), 14, 2 * k, { fill: '#e0a566' }); text(50, 50, '門高 2 m、寬 1.5 m', { size: 25, color: DIM, align: 'left' })
+    if (s) arrow(x - 24 - s * 62, Y(1), x - 12, Y(1), GOLD, 12); arrow(x - 24 - 62, Y(4 / 3), x - 12, Y(4 / 3), BLUE, 12); arrow(x + 150, f, x + 14, f, PINK, 14); text(x + 164, f, '要出的力', { size: 27, color: PINK, align: 'left' }); dot(x, h, 15, INK); dot(x, h, 6, BG); text(x + 28, h + (t ? 24 : -24), '鉸鏈', { size: 27, align: 'left' })
+    const dim = (X, z, col, w) => { line([X - 12, h], [X + 12, h], col, 3); line([X, h], [X, Y(z)], col, 4); line([x + 8, Y(z)], [X + 12, Y(z)], col, 2, [6, 6]); text(X + 14, (h + Y(z)) / 2, w, { size: 25, color: col, align: 'left' }) }; if (s) dim(x + 60, 1, GOLD, '1'); dim(x + (s ? 120 : 60), 4 / 3, BLUE, n2(t ? 2 / 3 : 4 / 3))
+  }
+})
+</script>
+</html>

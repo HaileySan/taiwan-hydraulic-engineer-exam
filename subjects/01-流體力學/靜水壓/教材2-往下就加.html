@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 晚：往下就加｜流體力學第 1 週</title>
+<body>
+<main>
+<h1>第 2 晚：往下就加</h1>
+<p class="lead">約 15 分鐘。今晚只有一條規則：<b>從已知的地方出發，往下走加 $\gamma h$，換一種液體就換一個 $\gamma$</b>。</p>
+<div class="num" data-ans="8.83" data-u="kN/m³" data-err="0.9|這是比重，還沒乘水的單位重。;882.9|比重乘 9.81 就是 kN/m³，不用再乘 100。"><p><b>先回想昨晚</b>　油的比重 0.9，單位重是多少？</p><p class="why">$0.9\times9.81=8.83$ kN/m³。</p></div>
+
+<section>
+<h2>1. 同一種水，同一個高度，壓力就一樣</h2>
+<div class="ask" data-ok="2"><p>三個容器：胖的、細的、斜的，底部相連，水面一樣高。同一個高度，哪裡壓力最大？</p><div><button>胖的，水比較多</button><button>斜的，管子比較長</button><button>都一樣</button></div><p class="why">拉下面的圖對答案。</p></div>
+<div class="fig" id="same" data-alt="三個形狀不同、底部相連的容器，同一高度的壓力相同"></div>
+<p>壓力<b>只看離水面多深</b>，不看容器多寬、水有多少。斜的管子也是量直的深度，不是沿著管子量。</p>
+<p>用這條之前，先確認三件事：<b>水不動、連在一起、中間是同一種液體</b>。缺一個就不能用。</p>
+<div class="ask" data-ok="2"><p>U 形管左邊裝油、右邊裝水。兩邊同一個高度，一邊是油、一邊是水，壓力一樣嗎？</p><div><button>一樣，同高</button><button>一樣，相連</button><button>不能這樣說</button></div><p class="why">中間換了液體，第三個條件不成立。要從同一種液體的那一段開始比。</p></div>
+</section>
+
+<section>
+<h2>2. 換一種液體，就換一個單位重</h2>
+<p>油浮在水上面。從油面往下走，先加油的，再加水的。</p>
+<div class="fig" id="layers" data-alt="油與水分層的水箱，以及壓力隨深度變大的折線"></div>
+<p>右邊的線就是壓力。<b>越重的液體，線往右跑得越快</b>；到了交界，線會折一下，但是不會跳開，因為交界上下是同一個壓力。</p>
+<p>$$p=\p{\gamma_1h_1}+\g{\gamma_2h_2}$$</p>
+</section>
+
+<section>
+<h2>3. 水面上有壓力：當成多一截水</h2>
+<p>密閉的水箱，上面灌了空氣。空氣壓在水面上，<b>底下每一點都多這麼多</b>。</p>
+<div class="fig" id="air" data-alt="密閉水箱的水面上有氣壓，相當於水面往上抬高一截"></div>
+<p>把壓力線往上延長，碰到 0 的地方，就是<b class="h">假想水面</b>。它比真的水面高：</p>
+<p>$$h=\frac{p_0}{\gamma}$$</p>
+<p>題目給「水面上有幾 kPa」時，可以直接加 $p_0$，也可以把水面抬高。兩種答案一樣，後天算閘門時會用到。</p>
+</section>
+
+<section>
+<h2>4. 跟著做一題</h2>
+<p><b>密閉水箱，上面空氣的錶壓 10 kPa。空氣下面是 1.5 m 的油（比重 0.8），再下面是 2 m 的水。求箱底壓力。</b></p>
+<ol class="steps">
+<li><p>畫一條直線，把每一層標上去：空氣、油 1.5 m、水 2 m。先把油換成單位重。</p><p class="pen">$\gamma_o=0.8\times9.81=7.85$ kN/m³</p></li>
+<li><p>從已知的地方出發：油面，壓力等於空氣的 10 kPa。</p><p class="pen">$p_0=10$ kPa</p></li>
+<li><p>往下穿過油，加一段。</p><p class="pen">$p_1=10+7.85\times1.5=21.8$ kPa</p></li>
+<li><p>往下穿過水，再加一段。</p><p class="pen">$p_2=21.8+9.81\times2=41.4$ kPa（錶壓）</p></li>
+<li><p>檢查：全部都當成水是 $10+9.81\times3.5=44.3$。油比較輕，答案應該小一點。41.4，對。</p></li>
+</ol>
+</section>
+
+<section>
+<h2>5. 換你算</h2>
+<div class="num" data-ans="36.30" data-u="kPa" data-err="39.24|油那 3 m 也用水的單位重算了。;26.49|只加了油，水那 1 m 還沒加。;35.32|水那 1 m 也用油的單位重算了。"><p><b>第一題</b>　開口水箱，3 m 的油（比重 0.9）浮在 1 m 的水上。箱底壓力？</p><p class="why">油：$0.9\times9.81\times3=26.49$；水：$9.81\times1=9.81$。加起來 36.30 kPa。</p></div>
+<div class="num" data-ans="24.43" data-u="kPa" data-err="34.43|空氣是真空，要從 −5 開始。;29.43|忘了水面上的空氣。"><p><b>第二題</b>　密閉水箱，水面上是真空 5 kPa，水深 3 m。箱底錶壓？</p><p class="why">$-5+9.81\times3=24.43$ kPa。</p></div>
+<div class="num" data-ans="2.04" data-u="m" data-err="20|這是壓力，要除以水的單位重才是高度。;196.2|要除以 9.81，不是乘。"><p><b>第三題</b>　水面上空氣錶壓 20 kPa，等於水面抬高多少？</p><p class="why">$20\div9.81=2.04$ m。</p></div>
+<p>今晚學的，已經夠寫一題考古題：109 年第一題。週末再寫，先不要看答案。</p>
+<p>明晚：<a href="教材3-沿著管子走.html">第 3 晚：沿著管子走</a>。</p>
+<p style="font-size:.8em;opacity:.65">例題與練習題的解答狀態：雙模型一致（Claude、Codex 各自計算）。</p>
+</section>
+</main>
+<script src="../../anim.js"></script>
+<script src="../../lens.js"></script>
+<script src="../../read.js"></script>
+<script>
+book()
+const n1 = x => x.toFixed(1).replace('-', '−'), n2 = x => x.toFixed(2).replace('-', '−'), G = 9.81, WA = '#2f7fb0', OIL = '#b98a35', HG = '#9aa7b8'
+const line = (a, b, k, w = 3, dash) => path([a, b], { stroke: k, w, dash }), tube = (P, k, w) => { c.save(); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = k; c.lineWidth = w; c.beginPath(); P.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); c.restore() }
+fig('same', {
+  h: 420, play: 'd', vars: { d: ['水面下', 0, 3, .05, 1.2, d => `${n1(d)} m`] }, out: ({ d }) => `三個點都是 9.81 × ${n2(d)} ＝ <b class="p">${n1(G * d)} kPa</b>`,
+  draw({ d }) {
+    const t = 60, b = 330, S = [[[90, t], [90, 380], [710, 380], [710, b], [590, b], [690, t]], [[630, t], [530, b], [420, b], [420, t]], [[390, t], [390, b], [290, b], [290, t]]]
+    path([[90, t], [90, 380], [710, 380], [710, b], [590, b], [690, t], [630, t], [530, b], [420, b], [420, t], [390, t], [390, b], [290, b], [290, t]], { fill: WA, close: true }); for (const q of S) { const e = q.map(z => [...z]); for (const [u, w] of [[0, 1], [e.length - 1, e.length - 2]]) { const r = 26 / (e[w][1] - e[u][1]), dx = e[w][0] - e[u][0]; e[u][1] -= 26; e[u][0] -= dx * r } path(e, { stroke: INK, w: 4 }) }
+    const y = t + d * 90, X = [190, 405, lerp(660, 560, clamp((y - t) / (b - t)))]; line([40, y], [760, y], '#ffffff66', 2, [8, 8]); for (const x of X) { dot(x, y, 13, GOLD); dot(x, y, 5, BG) } for (const [a, e] of [[90, 290], [390, 420], [630, 690]]) line([a, t], [e, t], BLUE, 4)
+  }
+})
+fig('layers', {
+  h: 430, vars: { a: ['油厚', 0, 3, .1, 1.5, a => `${n1(a)} m`], b: ['水厚', 0, 3, .1, 2, b => `${n1(b)} m`], g: ['油的比重', .6, 1, .05, .8, g => n2(g)] },
+  out: ({ a, b, g }) => `油 <b class="p">${n1(g * G * a)}</b> ＋ 水 <b class="g">${n1(G * b)}</b> ＝ 箱底 ${n1(g * G * a + G * b)} kPa`,
+  draw({ a, b, g }) {
+    const k = 58, t = 50, y1 = t + a * k, y2 = y1 + b * k, x = 400, m = 5.2, p1 = g * G * a * m, p2 = p1 + G * b * m; box(70, t, 230, a * k, { fill: OIL }); box(70, y1, 230, b * k, { fill: WA }); path([[70, t - 24], [70, y2], [300, y2], [300, t - 24]], { stroke: INK, w: 5 }); if (a > .4) text(185, (t + y1) / 2, '油', { size: 28 }); if (b > .4) text(185, (y1 + y2) / 2, '水', { size: 28 })
+    path([[x, t], [x + p1, y1], [x, y1]], { fill: '#ffd16644', close: true }); path([[x, y1], [x + p1, y1], [x + p2, y2], [x, y2]], { fill: '#5bb8f544', close: true }); line([x, t - 10], [x, y2], DIM, 3); path([[x, t], [x + p1, y1]], { stroke: GOLD, w: 6 }); path([[x + p1, y1], [x + p2, y2]], { stroke: BLUE, w: 6 }); line([300, y1], [x + p1, y1], '#ffffff55', 2, [7, 7]); dot(x + p1, y1, 7, INK); dot(x + p2, y2, 7, INK); text(x + 14, 22, '壓力往右越大', { size: 24, color: DIM, align: 'left' })
+    if (a > .3) text(x + p1 + 16, y1 - 18, n1(p1 / m), { size: 25, color: GOLD, align: 'left' }); if (b > .3) text(x + p2 + 14, y2 - 14, n1(p2 / m), { size: 25, color: BLUE, align: 'left' })
+  }
+})
+fig('air', {
+  h: 440, play: 'p', vars: { p: ['水面上的空氣', -15, 40, 1, 15, p => `${String(p).replace('-', '−')} kPa`] }, out: ({ p }) => `${String(p).replace('-', '−')} ÷ 9.81 ＝ 水面${p < 0 ? '降低' : '抬高'} <b class="h">${n2(Math.abs(p) / G)} m</b>；箱底 <b class="p">${n1(p + 3 * G)} kPa</b>`,
+  draw({ p }) {
+    const k = 50, s = 250, b = 400, x = 450, m = 4.2, yp = s - p / G * k, X = q => x + q * m; box(80, s - 60, 240, 60, { fill: '#2b3547' }); box(80, s, 240, b - s, { fill: WA }); path([[80, s - 60], [320, s - 60], [320, b], [80, b]], { stroke: INK, w: 5, close: true }); text(200, s - 30, '空氣', { size: 25 }); for (const q of [120, 280]) if (p > 2) arrow(q, s - 40, q, s - 4, GOLD, 5)
+    path([[x, s], [X(p), s], [X(p + 3 * G), b], [x, b]], { fill: '#5bb8f540', close: true }); if (p > 0) path([[x, yp], [X(p), s], [x, s]], { fill: '#ff8fa333', close: true }); line([x, 40], [x, b], DIM, 3); line([x, yp], [X(p), s], PINK, 4, [8, 7]); line([X(p), s], [X(p + 3 * G), b], BLUE, 6); if (Math.abs(p) > 2) { line([60, yp], [x + 60, yp], PINK, 3, [10, 8]); text(x + 72, yp, '假想水面', { size: 25, color: PINK, align: 'left' }) } dot(X(p + 3 * G), b, 7, INK); if (p) dot(X(p), s, 7, INK)
+  }
+})
+</script>
+</html>
