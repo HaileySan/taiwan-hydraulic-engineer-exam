@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水利技師自學教材</title>
+<meta name="description" content="給在職考生的免費教材：水利工程技師六科的觀念動畫、重點教材與逐題詳解，每次 10～40 分鐘。">
+<meta property="og:title" content="水利技師自學教材">
+<meta property="og:description" content="六科觀念動畫、重點教材與逐題詳解，給在職考生，免費。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://haileysan.github.io/taiwan-hydraulic-engineer-exam/site/01.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='10' fill='%2317679f' stroke='%23ffd166' stroke-width='4'/%3E%3Cpath d='M22 22l7 7' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:#10151f;color:#f3efe6;font:17px/1.7 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main,footer{width:min(1120px,100% - 40px);margin:auto}
+a{color:#8fd0fa;text-underline-offset:3px}
+a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ffd166;outline-offset:3px;border-radius:6px}
+h1,h2,h3,p{margin:0;text-wrap:pretty}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:center;padding:44px 0 56px}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.2;font-weight:750;text-wrap:balance}
+.lead{font-size:20px;margin:18px 0 28px;color:#c9d1db;max-width:26em}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.go a{min-height:50px;display:inline-flex;align-items:center;padding:0 24px;border-radius:12px;text-decoration:none;font-weight:700;border:2px solid #ffd166;color:#ffd166}
+.go a:first-child{background:#ffd166;color:#10151f}
+.go a:hover{filter:brightness(1.12)}
+canvas{display:block;width:100%;aspect-ratio:800/560;border-radius:14px;background:#f4efe3;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:12px}
+.ctl input{width:100%;height:32px;accent-color:#ffd166}
+output,#read{font-variant-numeric:tabular-nums}
+#read{color:#c9d1db;min-height:1.7em}
+h2{font-size:28px;line-height:1.3;margin-bottom:6px}
+.sub{color:#a9b4c2;margin-bottom:22px;max-width:44em}
+section{padding:36px 0}
+.six{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 24px}
+.six>li>a{display:block;color:inherit;text-decoration:none}
+.six figure{margin:0;position:relative;transition:transform .25s}.six img{display:block;width:100%;height:auto;aspect-ratio:800/560;border-radius:12px;background:#1a2333}
+.six figcaption{position:absolute;right:10px;bottom:10px;background:#10151fe0;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:600}
+.six>li>a:hover figure{transform:translateY(-4px)}
+.six h3{font-size:21px;line-height:1.35;margin-top:12px}
+.six p{color:#a9b4c2}
+.more{display:flex;flex-wrap:wrap;gap:0 18px}
+.more a{display:inline-flex;align-items:center;min-height:40px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;border-top:1px solid #2b3850}
+.two ul{margin:12px 0 0;padding-left:1.2em}.two li{margin:6px 0}
+footer{color:#a9b4c2;font-size:15px;border-top:1px solid #2b3850;padding-top:22px;padding-bottom:44px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:26px;padding:26px 0 30px}.six{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.six{grid-template-columns:minmax(0,1fr);gap:22px}.six>li>a{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-content:center;grid-template-rows:1fr auto auto 1fr}.six figure{grid-row:1/5}.six h3{margin:0;grid-row:2;font-size:19px}.six p{grid-row:3;font-size:15px;line-height:1.5}.six figcaption{right:6px;bottom:6px;font-size:12px;padding:1px 7px}.more{margin-top:4px}.more a{min-height:44px}.go a{flex:1 1 100%;justify-content:center}.lead{font-size:18px;margin:12px 0 20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.six figure{transition:none}}
+</style>
+<body>
+<main>
+<div class="hero">
+  <div>
+    <h1>水利技師<br>自學教材</h1>
+    <p class="lead">考卷只給你線條。這裡讓你看見線條裡的水怎麼推、怎麼流。給很久沒念書的在職考生，<span style="white-space:nowrap">一次 10～40 分鐘</span>，免費。</p>
+    <div class="go"><a href="subjects/01-流體力學/流體力學的本質.html">先看 3 分鐘動畫</a><a data-gh="subjects/教材目錄.md">讀文字教材</a></div>
+  </div>
+  <div>
+    <canvas id="cv" tabindex="0" role="img" aria-label="水庫、水管和噴泉的剖面圖。拖動放大鏡可以看見水的壓力和流動，方向鍵也能移動。"></canvas>
+    <div class="ctl"><label for="hr">水庫水位</label><input id="hr" type="range" min="6" max="12" step="0.1" value="12"><output id="hv" for="hr">12.0 m</output></div>
+    <p id="read">拖動鏡子，看看水裡的壓力。</p>
+  </div>
+</div>
+
+<section>
+  <h2>六科，各從一張圖開始</h2>
+  <p class="sub">先看動畫知道整科在問什麼，再讀教材、寫考古題。文字教材和詳解會在 GitHub 打開，算式才排得好。</p>
+  <ul class="six" id="six"></ul>
+</section>
+
+<section class="two">
+  <div>
+    <h2>微積分和力學忘光了？</h2>
+    <p>先花幾次 10 分鐘找回感覺，再開始讀流體力學。</p>
+    <ul>
+      <li><a href="subjects/00-基礎數學/微積分.html">微積分，只做兩件事</a></li>
+      <li><a href="subjects/00-基礎數學/力學.html">力學，只問三句話</a></li>
+      <li><a data-gh="subjects/00-基礎數學/小測驗.md">15 題小測驗，看看缺哪一塊</a></li>
+    </ul>
+  </div>
+  <div>
+    <h2>決定要考了？</h2>
+    <p>先弄清楚怎麼考、怎麼算及格，再排進度。</p>
+    <ul>
+      <li><a data-gh="docs/考試事實.md">考試事實：科目、及格標準、免試資格</a></li>
+      <li><a data-gh="docs/總規劃.md">總規劃：每週 8 小時，約 49 週</a></li>
+      <li><a data-gh="exams/README.md">102～115 年歷屆試題與索引</a></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>內容有多可信</h2>
+  <p class="sub">教材與詳解由 AI 撰寫。266 題詳解中，有 265 題是兩個 AI 各自解題、答案一致；<b>還沒有人工逐題核對課本</b>。和課本或現行法規不同時，以課本和法規為準。發現錯誤，請<a data-gh="CONTRIBUTING.md">告訴我們怎麼改</a>。</p>
+</section>
+</main>
+<footer>教材、詳解、動畫與程式採 <a data-gh="LICENSE">CC BY-NC-SA 4.0</a>：可以分享和改作，要註明出處，不能商用。試題來自考選部，不在授權範圍內。<br><a data-gh="">在 GitHub 看全部內容</a></footer>
+
+<script src="subjects/anim.js"></script>
+<script src="subjects/lens.js"></script>
+<script>
+// 文字檔到 GitHub 看（算式會排好）；網頁留在站內
+const GH = 'https://github.com/HaileySan/taiwan-hydraulic-engineer-exam'
+const gh = p => GH + (p ? '/blob/main/' + p.split('/').map(encodeURIComponent).join('/') : '')
+// 科目、資料夾、封面說明、教材份數、詳解題數。份數改了，README 的完成度表也要改
+const SIX = [
+  ['流體力學', '01-流體力學', '一股水，從水庫走到噴泉', 7, 67],
+  ['渠道水力學', '02-渠道水力學', '一道水面，穿過閘門再跳起來', 6, 58],
+  ['水文學', '03-水文學', '一場雨，從山坡流到水庫', 6, 66],
+  ['大地工程學', '04-大地工程學', '房子旁邊，挖了一個坑', 7, 67],
+  ['水資源工程與規劃', '05-水資源工程與規劃', '一座水庫，分給電廠、田和城市', 3, 8],
+  ['水利工程', '06-水利工程', '一座夾在海和河中間的城', 4, 0],
+]
+six.innerHTML = SIX.map(([s, d, t, n, k], i) => `<li><a href="subjects/${d}/${s}的本質.html"><figure><img src="site/0${i + 1}.jpg" width="720" height="504" alt="" loading="lazy"><figcaption>▶ 3 分鐘</figcaption></figure><h3>${s}</h3><p>${t}</p></a>
+<div class="more"><a href="subjects/短片.html#${s}">短片 ${LIST.find(([x]) => x === s)[1].length} 支</a><a data-gh="subjects/${d}/README.md">教材 ${n} 份</a>${k ? `<a data-gh="solutions/${s}/README.md">詳解 ${k} 題</a>` : ''}</div></li>`).join('')
+document.querySelectorAll('[data-gh]').forEach(a => a.href = gh(a.dataset.gh))
+
+// ── 主圖 ── 場景和流體力學的本質頁相同
+const G = 9.81, A2 = Math.PI / 2, XC = [6, 8.5], XE = 12, XO = 14, ZO = 4, Q = Math.PI / 2
+let HR = 12, loss = 0, eye = [330, 300]
+const V2 = () => Math.sqrt(2 * G * Math.max(.01, HR - ZO - loss)), top_ = () => HR - loss
+const half = x => 1 - .29289 * ease((x - XC[0]) / (XC[1] - XC[0]))              // 管子半徑
+const field = Field(`
+float rad(float x){float t=clamp((x-6.)/2.5,0.,1.);return 1.-.29289*t*t*t*(t*(6.*t-15.)+10.);}
+vec4 F(vec2 p){ // U0 水深 U1 出口流速 U2 摩擦損失
+ float H=U[0],V=U[1],hl=U[2],top=H-hl;
+ vec2 t=vec2(0,2)-p;float q=length(t);
+ vec4 o=vec4((H-p.y)/12.,t/q*V*.5*min(1.,1.2/(q*q)),min(-p.x,min(p.y,H-p.y)));
+ if(p.x>0.&&p.x<=12.){float r=rad(p.x),v=V*.5/(r*r);o=vec4((H-hl*p.x/15.-p.y-v*v/19.62)/12.,v,0,r-abs(p.y-2.));}
+ vec2 c=p-vec2(12,4);
+ if(p.x>12.&&p.y<4.){float l=length(c);o=vec4((H-hl*.9-p.y-V*V/19.62)/12.,V*vec2(-c.y,c.x)/l,.7071-abs(l-2.));}
+ if(p.y>=4.&&p.x>10.){float v=sqrt(max(19.62*(top-p.y),0.)),w=min(1.5,.7071*sqrt(V/max(v,.01)));float dj=min(w-abs(p.x-14.),top-p.y);if(dj>o.w)o=vec4(0,0,v,dj);}
+ return o;}`)
+const U = () => [HR, V2(), loss]
+const R = x => [x, 2 + half(x)], pipeTop = () => curve(R, 0, XE, 60), pipeBot = () => curve(x => [x, 2 - half(x)], XE, 0, 60)
+const arc = (r, a, b) => curve(q => [XE + r * Math.sin(q), ZO - r * Math.cos(q)], a, b, 24), RI = 2 - .7071, RO = 2.7071
+function jet() { const t = top_(), w = y => Math.min(1.5, .7071 * Math.sqrt(V2() / Math.sqrt(2 * G * Math.max(.02, t - y)))); return [...curve(y => [XO - w(y), y], ZO, t - .15, 40), ...curve(y => [XO + w(y), y], t - .15, ZO, 40)] }
+// 噴上去再掉下來的水滴，照真的重力加速度跑
+function drops(now, r) {
+  const v = V2(), T = (v + Math.sqrt(v * v + 2 * G * ZO)) / G
+  for (let k = 0; k < 90; k++) {
+    const s = Math.sin(k * 127.1) * 43758.5, f = s - Math.floor(s), t = (now + f * T) % T, side = (k % 2 ? 1 : -1) * (.35 + .9 * ((k * .618) % 1))
+    const x = XO + side * t * .8 + (k % 7 - 3) * .1, y = ZO + v * t - G * t * t / 2
+    if (t > v / G * .55 && (y > ZO || x > 14.85)) dot(...P(x, y), r, glow ? '#cfeeff' : '#5d9dc0')
+  }
+}
+// 整張剖面圖，紙上和鏡子裡共用
+function scene(now, small) {
+  if (!glow) {
+    path(PP([[-40, HR], [0, HR], [0, 0], [-40, 0]]), { fill: WASH, close: true })
+    path([...PP(pipeTop()), ...PP(pipeBot())], { fill: WASH, close: true }); path([...PP(arc(RI, 0, Q)), ...PP(arc(RO, Q, 0))], { fill: WASH, close: true })
+    path(PP(jet()), { fill: '#d3e2e6cc', close: true })
+  }
+  const w = small ? 1.6 : 3.2, ink = col('ink'), stone = glow ? '#33415588' : '#d9d1bf'
+  for (const d of [[[0, 3], [0, 14], [1.8, 14], [3.84, 3]], [[0, 0], [0, 1], [4.21, 1], [4.4, 0]]]) path(PP(d), { fill: stone, stroke: ink, w, close: true })
+  path(PP([...pipeTop(), ...arc(RI, 0, Q)]), { stroke: ink, w }); path(PP([...pipeBot().reverse(), ...arc(RO, 0, Q)]), { stroke: ink, w })
+  path(PP([[-40, HR], [0, HR]]), { stroke: glow ? '#bfe9ff' : '#3c7fa3', w: small ? 1.2 : 2.5 })
+  if (!small) { earth(-40, 0, 0); earth(4.4, 60, 0); level(-6, HR) } else path(PP([[-14, 0], [20, 0]]), { stroke: ink, w })
+  drops(now, small ? 1.3 : 2.3)
+}
+
+let held = false, seenIt = true, moved = false
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches
+c = cv.getContext('2d'); cam = { x: 3.4, y: 6.4, z: 25 }
+// 鏡子中央是什麼：和畫面用同一組公式
+function probe() {
+  const x = cam.x + (eye[0] - 400) / cam.z, y = cam.y + (280 - eye[1]) / cam.z, V = V2(), n = (v, d = 1) => v.toFixed(d)
+  if (x < 0 && y > 0 && y < HR) return `鏡子中央：水深 ${n(HR - y)} m，壓力 ${n(G * (HR - y))} kPa。越深越亮。`
+  if (x >= 0 && x <= XE && Math.abs(y - 2) < half(x)) { const v = V / 2 / half(x) ** 2; return `鏡子中央：流速 ${n(v)} m/s，壓力 ${n(G * (HR - y) - v * v / 2)} kPa。管子越細，水越快。` }
+  if (Math.abs(x - XO) < 1.2 && y >= ZO && y < HR) return `鏡子中央：水以 ${n(Math.sqrt(2 * G * (HR - y)))} m/s 往上衝，最高剛好回到水庫水面。`
+  return '把鏡子移到水裡，看壓力和流速。'
+}
+function paint(now) {
+  const w = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W) }
+  const s = cv.width / W; c.setTransform(s, 0, 0, s, 0, 0)
+  if (!moved && !still) { const k = now * .32; eye = [385 + 265 * Math.sin(k), 335 + 48 * Math.sin(k * 2.3)] }
+  paper(); scene(now)
+  lens(...eye, 118, () => { field(...eye, 118, now, U(), { lines: 6 }); scene(now); path([[eye[0] - 7, eye[1]], [eye[0] + 7, eye[1]]], { stroke: INK, w: 2 }); path([[eye[0], eye[1] - 7], [eye[0], eye[1] + 7]], { stroke: INK, w: 2 }) })
+}
+let tell = 0
+function tick(ms) { if (seenIt && !document.hidden) { paint(still ? 1 : ms / 1000); if (moved && ms - tell > 120) { tell = ms; const t = probe(); if (read.textContent !== t) read.textContent = t } } requestAnimationFrame(tick) }
+const put = (x, y) => { moved = true; eye = [clamp(x, 40, 760), clamp(y, 40, 520)] }
+const spot = e => { const b = cv.getBoundingClientRect(); put((e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H) }
+cv.onpointerdown = e => { held = true; cv.setPointerCapture(e.pointerId); spot(e) }
+cv.onpointermove = e => held && spot(e)
+cv.onpointerup = cv.onpointercancel = () => held = false
+cv.onkeydown = e => { const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key]; if (d) { e.preventDefault(); put(eye[0] + d[0], eye[1] + d[1]) } }
+hr.oninput = () => { HR = +hr.value; hv.textContent = HR.toFixed(1) + ' m'; moved = true }
+new IntersectionObserver(([e]) => seenIt = e.isIntersecting).observe(cv)
+requestAnimationFrame(tick)
+</script>

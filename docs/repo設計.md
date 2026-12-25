@@ -21,6 +21,7 @@
 
 ```
 README.md              入口：從哪裡開始、完成度、可信度
+index.html、site/      網站首頁與六科封面（GitHub Pages 從 main 根目錄發布；.nojekyll 不能刪）
 CONTRIBUTING.md        勘誤與補充
 AGENTS.md、CLAUDE.md   agent 規則，Claude Code 與 Codex 共用
 docs/                  考試事實、命題大綱、總規劃、備考資源

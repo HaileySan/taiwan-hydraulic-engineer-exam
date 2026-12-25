@@ -40,6 +40,6 @@
 - repo 是公開的。不放補習班或出版社的詳解與講義，不大段抄課本，不寫真實姓名、工作單位，不放手寫照片。
 - 個人的日期、進度、錯題、家庭狀況只寫進 `people/<暱稱>/`。它不進 git，不要用 `git add -f` 加進來；教材與文件一律寫「第 N 週」，不寫個人日期。
 - commit 前確認作者欄是匿名信箱（`git config user.email` 是 `@users.noreply.github.com`）。
-- 完成度或狀態變了，同步更新 `README.md` 的完成度表。
+- 完成度或狀態變了，同步更新 `README.md` 的完成度表與網站首頁 `index.html` 的 `SIX`。
 - 一個主題一個 commit。維護者完成後 push 到 `origin main`；其他人送 Pull Request。
 - 需要大量查資料或撰寫時，一次只開一個子 agent，寫完由主 agent 審過再 commit。
